@@ -55,7 +55,7 @@ class qtype_codelab extends question_type {
     public function extra_question_fields() {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
-            'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules'];
+            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules'];
     }
 
     /**
@@ -177,7 +177,7 @@ class qtype_codelab extends question_type {
         foreach (['prefix', 'suffix', 'template', 'solution', 'distractors'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
         }
-        foreach (['showtests', 'noassist', 'parsons', 'aihints'] as $field) {
+        foreach (['showtests', 'noassist', 'nopaste', 'parsons', 'aihints'] as $field) {
             $question->$field = empty($question->$field) ? 0 : 1;
         }
         $question->comparison = self::comparison($question);
@@ -426,6 +426,7 @@ class qtype_codelab extends question_type {
         $question->parsons = !empty($questiondata->options->parsons);
         $question->distractors = (string) ($questiondata->options->distractors ?? '');
         $question->aihints = !empty($questiondata->options->aihints);
+        $question->nopaste = !empty($questiondata->options->nopaste);
         $question->timelimit = self::time_limit($questiondata->options->timelimit ?? 0);
         // Check order and fill-in gaps only for a Parsons problem.
         $question->ordercheck = $question->parsons ? self::order_check($questiondata->options->ordercheck ?? 0) : order::OFF;

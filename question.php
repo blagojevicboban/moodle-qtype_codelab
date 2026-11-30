@@ -60,6 +60,8 @@ class qtype_codelab_question extends question_graded_automatically {
     public $memorylimit = 0;
     /** @var bool code completion and hints are turned off */
     public $noassist = false;
+    /** @var bool pasting and dropping text into the editor of the attempt is blocked */
+    public $nopaste = false;
     /** @var bool a Parsons problem: the student puts the shuffled lines of the solution in order */
     public $parsons = false;
 

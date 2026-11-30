@@ -115,6 +115,13 @@ class qtype_codelab_edit_form extends question_edit_form {
         );
         $mform->addElement(
             'advcheckbox',
+            'nopaste',
+            get_string('nopaste', 'qtype_codelab'),
+            get_string('nopaste_label', 'qtype_codelab')
+        );
+        $mform->addHelpButton('nopaste', 'nopaste', 'qtype_codelab');
+        $mform->addElement(
+            'advcheckbox',
             'aihints',
             get_string('aihints', 'qtype_codelab'),
             get_string('aihints_label', 'qtype_codelab')

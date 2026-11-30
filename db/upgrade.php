@@ -153,5 +153,15 @@ function xmldb_qtype_codelab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120300, 'qtype', 'codelab');
     }
 
+    if ($oldversion < 2026120400) {
+        // Block pasting and dropping text into the editor of the attempt.
+        $table = new xmldb_table('qtype_codelab_options');
+        $field = new xmldb_field('nopaste', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'std');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026120400, 'qtype', 'codelab');
+    }
+
     return true;
 }

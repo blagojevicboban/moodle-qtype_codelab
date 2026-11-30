@@ -278,6 +278,7 @@ class coderunner_importer {
             'cputime' => (string) max(0, (int) self::direct_text($src, 'cputimelimitsecs')),
             'memorylimit' => (string) max(0, (int) self::direct_text($src, 'memlimitmb')),
             'noassist' => '0',
+            'nopaste' => '0',
             'parsons' => '0',
             'distractors' => '',
             'aihints' => '0',

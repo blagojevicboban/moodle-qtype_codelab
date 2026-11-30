@@ -31,7 +31,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 // them and nothing runs when the module loads, so the module is loaded without its import lines.
 const source = read('../../amd/src/attempt.js').replace(/^import .*;$/gm, '');
 const {program, testProgram, prefixLines, matches, firstDifference, displayLines, runPool, PARALLEL_TESTS, tooSlow,
-    seconds, megabytes, isUnitTest} =
+    seconds, megabytes, isUnitTest, blockPasting} =
     await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 const cases = JSON.parse(read('../fixtures/comparison-cases.json'));
@@ -149,4 +149,38 @@ test('unit tests: isUnitTest and testProgram wrap C, C++ and Python assertions',
     assert.match(wrappedC, /_cl_test_a\(\);/);
     const wrappedPy = testProgram('python', 'def add(a, b):\n    return a + b\n', 'assert_eq(add(2, 3), 5)');
     assert.match(wrappedPy, /def assert_eq\(/);
+});
+
+test('blockPasting stops paste and drop before the editor sees them and says why', () => {
+    const listeners = [];
+    const notice = {setAttribute() {}, className: '', textContent: ''};
+    const saved = globalThis.document;
+    globalThis.document = {createElement: () => notice};
+    try {
+        let after = null;
+        // The editor is in a frame: the listeners must go on the document of the frame, not on the host.
+        const frameDocument = {addEventListener: (type, fn, capture) => listeners.push({type, fn, capture})};
+        const host = {
+            after: (el) => {
+                after = el;
+            },
+            querySelector: (selector) => (selector === 'iframe' ? {contentDocument: frameDocument} : null),
+            addEventListener: () => assert.fail('the host does not see the events of the frame'),
+        };
+        blockPasting(host, 'Pasting is off');
+        assert.equal(after, notice);
+        for (const type of ['paste', 'drop']) {
+            const l = listeners.find((x) => x.type === type);
+            assert.ok(l && l.capture === true, `${type} is handled in the capture phase`);
+            const calls = [];
+            l.fn({preventDefault: () => calls.push('prevent'), stopImmediatePropagation: () => calls.push('stop')});
+            assert.deepEqual(calls, ['prevent', 'stop']);
+            assert.equal(notice.textContent, 'Pasting is off');
+            notice.textContent = '';
+        }
+        assert.ok(listeners.some((x) => x.type === 'dragover'));
+        assert.ok(!listeners.some((x) => x.type === 'copy' || x.type === 'cut' || x.type === 'keydown'));
+    } finally {
+        globalThis.document = saved;
+    }
 });

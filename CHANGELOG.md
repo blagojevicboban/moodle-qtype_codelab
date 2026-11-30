@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0 (2026-11-30)
+
+- New question option Block pasting and dropping text into the editor: in the attempt the student has to type the
+  program, with a short notice when a paste is blocked. A deterrent for tests, not a safeguard, because it works in the
+  browser; the similarity report of the class analysis remains the check for copied answers. New field `nopaste`
+  (upgrade), string in all 28 languages, tests. Needs the Moodle upgrade.
+- Also a PHPUnit and JavaScript test for the limit of Check order (1.19.2).
+
 ## 1.19.2 (2026-11-30)
 
 - Check order (Parsons) is limited to 20 asks per user per minute, so the count of lines in place cannot be used to guess

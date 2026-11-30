@@ -356,6 +356,7 @@ const button = (text, style) => {
  * @param {string} config.lang
  * @param {boolean} config.readonly
  * @param {boolean} config.noassist
+ * @param {boolean} [config.nopaste] pasting and dropping text into the editor is blocked
  * @param {string} config.prefix
  * @param {string} config.suffix
  * @param {Array<{stdin: string, expected: string, code: string}>} config.tests tests that are not hidden
@@ -689,6 +690,45 @@ const setupSolutionDiff = (host, answer, config, s) => {
     });
 };
 
+/**
+ * Block pasting and dropping text into the editor, and say why. A deterrent for tests in a quiz: it cannot stop a
+ * student who turns scripts off, and typing, undo and moving lines inside the editor still work.
+ *
+ * @param {HTMLElement} host the element of the editor
+ * @param {string} message what the student sees when a paste is blocked
+ * @param {boolean} [enabled] the question blocks pasting
+ */
+export const blockPasting = (host, message, enabled = true) => {
+    if (!enabled) {
+        return;
+    }
+    const notice = document.createElement('div');
+    notice.className = 'qtype_codelab-nopaste text-muted small mt-1';
+    notice.setAttribute('role', 'status');
+    host.after(notice);
+    const block = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        notice.textContent = message;
+    };
+    // The editor lives in a frame of the same origin (tiny_codelab): its events do not reach the host, so the
+    // listeners go on the document of the frame; the capture phase comes before the handlers of the editor.
+    const frame = host.querySelector('iframe');
+    const target = frame?.contentDocument ?? host;
+    ['paste', 'drop'].forEach((type) => target.addEventListener(type, block, true));
+    target.addEventListener('dragover', (e) => e.preventDefault(), true);
+};
+
+/**
+ * The component that holds a string of the attempt: the tests and the paste notice are of this plugin, the rest of the
+ * editor of tiny_codelab.
+ *
+ * @param {string} key
+ * @returns {string}
+ */
+const stringComponent = (key) => (key.startsWith('test') || ['runtests', 'tooslow', 'nopastenotice'].includes(key)
+    ? 'qtype_codelab' : 'tiny_codelab');
+
 export const init = async(config) => {
     const modes = runModes(config);
     const textarea = document.getElementById(config.textareaid);
@@ -697,9 +737,8 @@ export const init = async(config) => {
     }
     const keys = ['run', 'input', 'output', 'runtests', 'testpassed', 'testfailed', 'testsof', 'testtime', 'testtimemem',
         'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen', 'filescount', 'sqlschema',
-        'comparesolution', 'hidediff'];
-    const values = await getStrings(keys.map((key) => ({key, component: key.startsWith('test') || key === 'runtests'
-        || key === 'tooslow' ? 'qtype_codelab' : 'tiny_codelab'})));
+        'comparesolution', 'hidediff', 'nopastenotice'];
+    const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
 
     const host = document.createElement('div');
@@ -737,6 +776,7 @@ export const init = async(config) => {
         setupSolutionDiff(host, textarea.value, config, s);
         return;
     }
+    blockPasting(host, s.nopastenotice, config.nopaste);
 
     const tools = document.createElement('div');
     tools.className = 'qtype_codelab-tools mt-2';

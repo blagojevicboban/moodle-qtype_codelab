@@ -91,6 +91,7 @@ class qtype_codelab_renderer extends qtype_renderer {
             'lang' => $question->language,
             'readonly' => (bool) $options->readonly,
             'noassist' => (bool) $question->noassist,
+            'nopaste' => !$options->readonly && $question->nopaste,
             // A Parsons problem: the shuffled lines (the same for this attempt each time the page opens).
             'parsons' => $question->parsons && !$options->readonly ? \qtype_codelab\local\parsons::blocks(
                 (string) $question->solution,

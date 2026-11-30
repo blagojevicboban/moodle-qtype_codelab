@@ -83,6 +83,14 @@ moves them with the buttons (also by keyboard). In Python the student also sets 
 and the others the indentation follows the braces. The program made of the lines is the answer: Run, Step and the
 tests use it, and it is graded by the tests as any other answer. The question needs a solution.
 
+## Tests and copying
+
+The option **Block pasting and dropping text into the editor** (in the question form, next to code completion) makes
+the student type the program: pasting and dropping are blocked in the attempt, with a short notice, while typing, undo
+and moving lines inside the editor still work. It discourages copying from other pages in a test, but it runs in the
+browser and cannot stop a student who turns scripts off, so use it together with the **similarity report** of the
+class analysis (Class work, Analysis, also as a CSV export), which lists the pairs of very similar answers of a quiz.
+
 ## Check with penalties
 
 In the quiz settings, under *Question behaviour*, choose **Interactive with multiple tries** or **Adaptive mode**.
