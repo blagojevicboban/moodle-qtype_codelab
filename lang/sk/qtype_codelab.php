@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nie';
 $string['ordercheck_on'] = 'Áno';
 $string['ordercheck_partial'] = 'Áno, s časťou hodnotenia za poradie';
 $string['ordercheckfailed'] = 'Poradie sa nepodarilo skontrolovať.';
+$string['orderchecklimit'] = 'Príliš veľa kontrol poradia za minútu. Chvíľu počkajte a skúste to znova.';
 $string['orderresult'] = 'Riadky na svojom mieste: {$a->placed} z {$a->total}';
 $string['parsons'] = 'Parsonsova úloha';
 $string['parsons_help'] = 'Žiaci program nepíšu: dostanú riadky riešenia zamiešané s klamlivými riadkami a usporiadajú ich (v Pythone aj so správnym odsadením). Program, ktorý zostavia, sa hodnotí testami ako zvyčajne.';

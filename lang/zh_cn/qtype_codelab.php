@@ -153,6 +153,7 @@ $string['ordercheck_off'] = '否';
 $string['ordercheck_on'] = '是';
 $string['ordercheck_partial'] = '是，并按顺序给予部分分';
 $string['ordercheckfailed'] = '无法检查顺序。';
+$string['orderchecklimit'] = '每分钟检查顺序的次数过多。请稍等片刻后重试。';
 $string['orderresult'] = '位置正确的行数：{$a->placed} / {$a->total}';
 $string['parsons'] = 'Parsons 题';
 $string['parsons_help'] = '学生无需从头编写程序：系统会将参考解答的代码行打乱并与干扰行混合，学生需将它们排成正确顺序（在 Python 中还需设置正确缩进）。拼成的程序将照常通过测试评分。';

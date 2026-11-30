@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nu';
 $string['ordercheck_on'] = 'Da';
 $string['ordercheck_partial'] = 'Da, cu punctaj parțial pentru ordine';
 $string['ordercheckfailed'] = 'Ordinea nu a putut fi verificată.';
+$string['orderchecklimit'] = 'Prea multe verificări ale ordinii pe minut. Așteptați puțin și încercați din nou.';
 $string['orderresult'] = 'Linii la locul lor: {$a->placed} din {$a->total}';
 $string['parsons'] = 'Problemă Parsons';
 $string['parsons_help'] = 'Elevii nu scriu programul: primesc liniile soluției amestecate, împreună cu liniile distractor, și le pun în ordine (în Python și cu indentarea corectă). Programul format este notat prin teste ca de obicei.';

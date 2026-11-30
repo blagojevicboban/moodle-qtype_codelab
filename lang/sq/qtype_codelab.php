@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Jo';
 $string['ordercheck_on'] = 'Po';
 $string['ordercheck_partial'] = 'Po, me një pjesë të pikëve për renditjen';
 $string['ordercheckfailed'] = 'Renditja nuk mund të kontrollohej.';
+$string['orderchecklimit'] = 'Shumë kontrolle të renditjes në minutë. Prisni pak dhe provoni përsëri.';
 $string['orderresult'] = 'Rreshta në vendin e duhur: {$a->placed} nga {$a->total}';
 $string['parsons'] = 'Problemi Parsons';
 $string['parsons_help'] = 'Nxënësit nuk e shkruajnë programin: ata marrin rreshtat e zgjidhjes, të përzier, së bashku me rreshtat shpërqendrues, dhe i vendosin në renditjen e duhur (në Python edhe me zhvendosjen e saktë djathtas). Programi që ndërtojnë vlerësohet me teste si zakonisht.';

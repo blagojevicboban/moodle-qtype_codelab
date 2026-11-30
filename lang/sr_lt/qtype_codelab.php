@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Ne';
 $string['ordercheck_on'] = 'Da';
 $string['ordercheck_partial'] = 'Da, sa delom ocene za redosled';
 $string['ordercheckfailed'] = 'Redosled nije mogao da se proveri.';
+$string['orderchecklimit'] = 'Previše provera redosleda u minut. Sačekajte malo i pokušajte ponovo.';
 $string['orderresult'] = 'Redova na svom mestu: {$a->placed} od {$a->total}';
 $string['parsons'] = 'Parsonsov zadatak';
 $string['parsons_help'] = 'Učenici ne pišu program: dobijaju izmešane linije rešenja i linije za zbunjivanje i ređaju ih (u Python-u i sa pravim uvlačenjem). Program koji tako slože ocenjuje se testovima kao i obično.';

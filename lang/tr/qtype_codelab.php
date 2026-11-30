@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Hayır';
 $string['ordercheck_on'] = 'Evet';
 $string['ordercheck_partial'] = 'Evet, sıralama için kısmi puanla';
 $string['ordercheckfailed'] = 'Sıra kontrol edilemedi.';
+$string['orderchecklimit'] = 'Dakikada çok fazla sıra denetimi yapıldı. Biraz bekleyin ve tekrar deneyin.';
 $string['orderresult'] = 'Yerindeki satırlar: {$a->placed} / {$a->total}';
 $string['parsons'] = 'Parsons problemi';
 $string['parsons_help'] = 'Öğrenciler programı yazmaz: çözümün karıştırılmış satırlarını çeldirici satırlarla birlikte alır ve sıraya koyar (Python\'da doğru girintiyle birlikte). Oluşturdukları program her zamanki gibi testlerle değerlendirilir.';

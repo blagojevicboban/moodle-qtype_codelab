@@ -153,6 +153,7 @@ $string['ordercheck_off'] = '아니요';
 $string['ordercheck_on'] = '예';
 $string['ordercheck_partial'] = '예, 순서에 대한 부분 점수 부여';
 $string['ordercheckfailed'] = '순서를 확인할 수 없었습니다.';
+$string['orderchecklimit'] = '1분 동안 순서 확인 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.';
 $string['orderresult'] = '제자리에 있는 줄: {$a->total}개 중 {$a->placed}개';
 $string['parsons'] = 'Parsons 문제';
 $string['parsons_help'] = '학생이 코드를 직접 작성하는 대신, 섞여 있는 모범 답안 줄과 방해 줄을 올바른 순서대로 배열합니다(Python에서는 올바른 들여쓰기 포함). 완성된 프로그램은 일반 문제와 마찬가지로 테스트로 채점됩니다.';

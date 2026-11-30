@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nem';
 $string['ordercheck_on'] = 'Igen';
 $string['ordercheck_partial'] = 'Igen, a sorrendért járó részpontszámmal';
 $string['ordercheckfailed'] = 'A sorrendet nem sikerült ellenőrizni.';
+$string['orderchecklimit'] = 'Túl sok sorrend-ellenőrzés percenként. Várjon egy kicsit, és próbálja újra.';
 $string['orderresult'] = 'Helyükön lévő sorok: {$a->placed} / {$a->total}';
 $string['parsons'] = 'Parsons-feladat';
 $string['parsons_help'] = 'A tanulók nem írják meg a programot: megkapják a megoldás sorait összekeverve, a zavaró sorokkal együtt, és sorba rendezik őket (Pythonban a megfelelő behúzással is). Az általuk összeállított programot a szokásos módon a tesztek értékelik.';

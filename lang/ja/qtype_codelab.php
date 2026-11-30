@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'なし';
 $string['ordercheck_on'] = 'あり';
 $string['ordercheck_partial'] = 'あり（順序に応じた部分点あり）';
 $string['ordercheckfailed'] = '順序を確認できませんでした。';
+$string['orderchecklimit'] = '1分間の順序チェックの回数が多すぎます。しばらく待ってからもう一度お試しください。';
 $string['orderresult'] = '正しい位置にある行: {$a->total} 行中 {$a->placed} 行';
 $string['parsons'] = 'パーソンズ問題';
 $string['parsons_help'] = '学生はプログラムを自分で書く代わりに、シャッフルされた解答例の行（およびダミー行）を正しい順序に並べ替えます（Pythonでは適切なインデントも設定します）。組み立てたプログラムは通常通りテストで採点されます。';

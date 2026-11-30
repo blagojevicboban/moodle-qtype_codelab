@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nee';
 $string['ordercheck_on'] = 'Ja';
 $string['ordercheck_partial'] = 'Ja, met een deelcijfer voor de volgorde';
 $string['ordercheckfailed'] = 'De volgorde kon niet worden gecontroleerd.';
+$string['orderchecklimit'] = 'Te veel controles van de volgorde per minuut. Wacht even en probeer het opnieuw.';
 $string['orderresult'] = 'Regels op de juiste plaats: {$a->placed} van {$a->total}';
 $string['parsons'] = 'Parsons-probleem';
 $string['parsons_help'] = 'Studenten schrijven het programma niet zelf: ze krijgen de regels van de oplossing door elkaar, samen met de afleidingsregels, en zetten ze in de juiste volgorde (in Python ook met de juiste inspringing). Het programma dat ze samenstellen wordt zoals gebruikelijk door de tests beoordeeld.';

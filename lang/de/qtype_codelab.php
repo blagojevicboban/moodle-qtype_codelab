@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nein';
 $string['ordercheck_on'] = 'Ja';
 $string['ordercheck_partial'] = 'Ja, mit Teilpunkten für die Reihenfolge';
 $string['ordercheckfailed'] = 'Die Reihenfolge konnte nicht geprüft werden.';
+$string['orderchecklimit'] = 'Zu viele Reihenfolge-Prüfungen pro Minute. Warten Sie einen Moment und versuchen Sie es erneut.';
 $string['orderresult'] = 'Zeilen an ihrem Platz: {$a->placed} von {$a->total}';
 $string['parsons'] = 'Parsons-Aufgabe';
 $string['parsons_help'] = 'Die Lernenden schreiben das Programm nicht: sie bekommen die Zeilen der Lösung gemischt mit den Ablenkungszeilen und bringen sie in die richtige Reihenfolge (in Python auch mit der richtigen Einrückung). Das Programm, das sie bilden, wird wie gewohnt von den Tests bewertet.';

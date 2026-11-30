@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Ne';
 $string['ordercheck_on'] = 'Da';
 $string['ordercheck_partial'] = 'Da, z delom ocene za vrstni red';
 $string['ordercheckfailed'] = 'Vrstnega reda ni bilo mogoče preveriti.';
+$string['orderchecklimit'] = 'Preveč preverjanj vrstnega reda na minuto. Počakajte malo in poskusite znova.';
 $string['orderresult'] = 'Vrstic na svojem mestu: {$a->placed} od {$a->total}';
 $string['parsons'] = 'Parsonsova naloga';
 $string['parsons_help'] = 'Učenci ne pišejo programa: dobijo vrstice rešitve, premešane z zavajajočimi vrsticami, in jih razvrstijo (v Pythonu tudi s pravilnim zamikom). Program, ki ga sestavijo, se kot običajno oceni s preizkusi.';

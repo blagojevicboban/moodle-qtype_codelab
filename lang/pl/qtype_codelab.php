@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Nie';
 $string['ordercheck_on'] = 'Tak';
 $string['ordercheck_partial'] = 'Tak, z częścią oceny za kolejność';
 $string['ordercheckfailed'] = 'Nie udało się sprawdzić kolejności.';
+$string['orderchecklimit'] = 'Zbyt wiele sprawdzeń kolejności na minutę. Poczekaj chwilę i spróbuj ponownie.';
 $string['orderresult'] = 'Wiersze na miejscu: {$a->placed} z {$a->total}';
 $string['parsons'] = 'Zadanie Parsonsa';
 $string['parsons_help'] = 'Uczniowie nie piszą programu: dostają wiersze rozwiązania wymieszane z wierszami-pułapkami i układają je w kolejności (w Pythonie także z właściwym wcięciem). Program, który ułożą, jest oceniany testami jak zwykle.';

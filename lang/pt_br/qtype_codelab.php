@@ -153,6 +153,7 @@ $string['ordercheck_off'] = 'Não';
 $string['ordercheck_on'] = 'Sim';
 $string['ordercheck_partial'] = 'Sim, com parte da nota pela ordem';
 $string['ordercheckfailed'] = 'Não foi possível verificar a ordem.';
+$string['orderchecklimit'] = 'Muitas verificações da ordem por minuto. Aguarde um pouco e tente novamente.';
 $string['orderresult'] = 'Linhas no lugar certo: {$a->placed} de {$a->total}';
 $string['parsons'] = 'Problema de Parsons';
 $string['parsons_help'] = 'Os alunos não escrevem o programa: eles recebem as linhas da solução embaralhadas com as linhas distratoras e devem colocá-las em ordem (em Python, também com a indentação correta). O programa montado é avaliado pelos testes normalmente.';
