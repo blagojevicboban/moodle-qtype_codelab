@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.2 (2026-11-30)
+
+- Check order (Parsons) is limited to 20 asks per user per minute, so the count of lines in place cannot be used to guess
+  the solution by trial (new cache `orderchecks`, string `orderchecklimit`).
+
 ## 1.19.1 (2026-11-28)
 
 - Export CSV button in the teacher Class work → Analysis tab: downloads a UTF-8 BOM spreadsheet (`codelab-class-analysis.csv`)

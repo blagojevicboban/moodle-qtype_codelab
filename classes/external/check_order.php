@@ -83,6 +83,10 @@ class check_order extends external_api {
         if (!$allowed || $qa->get_state()->is_finished()) {
             throw new \moodle_exception('nopermissions', 'error', '', 'check order');
         }
+        // The number of lines in place is an oracle for guessing the solution: limit the asks per user.
+        if (!self::allow_check((int) $USER->id)) {
+            throw new \moodle_exception('orderchecklimit', 'qtype_codelab');
+        }
         $seed = $params['usageid'] . '/' . $params['slot'];
         return order::check(
             $params['answer'],
@@ -91,6 +95,27 @@ class check_order extends external_api {
             (int) $question->gaps,
             $seed
         );
+    }
+
+    /** @var int Checks of the order one user may ask in a minute. */
+    const PER_MINUTE = 20;
+
+    /**
+     * Count the check and say whether the user may ask now.
+     *
+     * @param int $userid
+     * @return bool
+     */
+    public static function allow_check(int $userid): bool {
+        $cache = \cache::make('qtype_codelab', 'orderchecks');
+        $now = time();
+        $times = array_values(array_filter((array) ($cache->get($userid) ?: []), fn($t) => $t > $now - 60));
+        if (count($times) >= self::PER_MINUTE) {
+            return false;
+        }
+        $times[] = $now;
+        $cache->set($userid, $times);
+        return true;
     }
 
     /**

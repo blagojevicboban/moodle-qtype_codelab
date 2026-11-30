@@ -106,4 +106,29 @@ final class check_order_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         check_order::execute($usageid, 1, self::SOLUTION);
     }
+
+    public function test_the_asks_per_minute_are_limited(): void {
+        $this->resetAfterTest();
+        [, $usageid] = $this->attempt(1);
+        for ($i = 0; $i < check_order::PER_MINUTE; $i++) {
+            $result = check_order::execute($usageid, 1, self::SOLUTION);
+            $this->assertSame(3, $result['placed']);
+        }
+        try {
+            check_order::execute($usageid, 1, self::SOLUTION);
+            $this->fail('The check after the limit must be refused.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('orderchecklimit', $e->errorcode);
+        }
+    }
+
+    public function test_the_limit_is_counted_for_each_user(): void {
+        $this->resetAfterTest();
+        [$student] = $this->attempt(1);
+        for ($i = 0; $i < check_order::PER_MINUTE; $i++) {
+            $this->assertTrue(check_order::allow_check((int) $student->id));
+        }
+        $this->assertFalse(check_order::allow_check((int) $student->id));
+        $this->assertTrue(check_order::allow_check((int) $student->id + 1000));
+    }
 }
