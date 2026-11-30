@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.1 (2026-11-30)
+
+- Same as 1.20.0 with a fixed install.xml (a doubled quote in the comment of the rules field stopped a new install).
+  Build number raised because 2026120400 was already taken on the Marketplace by a failed upload.
+
 ## 1.20.0 (2026-11-30)
 
 - New question option Block pasting and dropping text into the editor: in the attempt the student has to type the
