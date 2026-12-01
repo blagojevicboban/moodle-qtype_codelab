@@ -172,6 +172,13 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('testcoden', 'qtype_codelab'),
                 ['rows' => 2, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
             ),
+            // SQL: data of this test, run after the hidden code and before the answer.
+            $mform->createElement(
+                'textarea',
+                'testsetup',
+                get_string('testsetupn', 'qtype_codelab'),
+                ['rows' => 2, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
+            ),
             $mform->createElement(
                 'textarea',
                 'teststdin',
@@ -186,11 +193,14 @@ class qtype_codelab_edit_form extends question_edit_form {
             ),
             $mform->createElement('group', 'testoptions', '', [
                 $mform->createElement('advcheckbox', 'testhidden', '', get_string('testhidden', 'qtype_codelab')),
+                $mform->createElement('advcheckbox', 'teststatecheck', '', get_string('teststatecheck', 'qtype_codelab')),
                 $mform->createElement('text', 'testweight', get_string('testweight', 'qtype_codelab'), ['size' => 4]),
             ], ' ', false),
         ];
         $options = [
             'testcode' => ['type' => PARAM_RAW, 'helpbutton' => ['testcode', 'qtype_codelab']],
+            'testsetup' => ['type' => PARAM_RAW, 'helpbutton' => ['testsetupn', 'qtype_codelab'],
+                'hideif' => ['language', 'neq', 'mysql']],
             'teststdin' => ['type' => PARAM_RAW],
             'testexpected' => ['type' => PARAM_RAW],
             // No default here: it would win over the saved weights; data_preprocessing() fills in 1.
@@ -293,6 +303,8 @@ class qtype_codelab_edit_form extends question_edit_form {
             $question->teststdin[$i] = $tc['stdin'];
             $question->testexpected[$i] = $tc['expected'];
             $question->testcode[$i] = $tc['code'];
+            $question->testsetup[$i] = $tc['setup'] ?? '';
+            $question->teststatecheck[$i] = empty($tc['statecheck']) ? 0 : 1;
             $question->testhidden[$i] = $tc['hidden'] ? 1 : 0;
             $question->testweight[$i] = $tc['weight'];
         }

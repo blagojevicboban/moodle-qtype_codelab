@@ -129,7 +129,7 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return string
      */
     public function results_key(string $answer): string {
-        $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix);
+        $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix, (string) $this->language);
         return sha1(json_encode([$this->language, $program, $this->tests, $this->comparison, (float) $this->tolerance,
             (int) $this->cputime, (int) $this->memorylimit, $this->files, (string) $this->compiler, (string) $this->std]));
     }
@@ -148,7 +148,7 @@ class qtype_codelab_question extends question_graded_automatically {
         if (!$this->has_tests() || trim($answer) === '') {
             return [];
         }
-        $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix);
+        $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix, (string) $this->language);
         $key = $this->results_key($answer);
         if (isset($this->resultcache[$key])) {
             return grader::apply_time_limit($this->resultcache[$key], (float) $this->timelimit);

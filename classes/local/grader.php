@@ -29,6 +29,12 @@ class grader {
     /** Statuses meaning the server could not check the program: the answer is then left for the teacher. */
     const SANDBOX_FAILURES = ['error', 'busy', 'notconfigured', 'nolanguage', 'quota', 'suspended', 'expired'];
 
+    /** SQL: place of the data of a test, between the hidden code before the answer and the answer (see program()). */
+    const DATA_MARKER = '-- {{CODELAB_DATA}}';
+
+    /** SQL: statement before the test code of a test that checks the state of the database (see after_check()). */
+    const CHECK_STATEMENT = "SELECT '#CODELAB-CHECK#' AS codelab_check;";
+
     /** Place of the test code in the hidden code (see test_program()). */
     const MARKER = '{{TEST}}';
 
@@ -99,7 +105,8 @@ class grader {
      *
      * @param string|null $json
      * @return array list of ['stdin' => string, 'expected' => string, 'code' => string, 'hidden' => bool,
-     *     'weight' => float]
+     *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
+     *     test code counts)]
      */
     public static function decode_tests(?string $json): array {
         $tests = json_decode((string) $json, true);
@@ -115,6 +122,8 @@ class grader {
                 'code' => rtrim(self::unix((string) ($tc['code'] ?? '')), "\n"),
                 'hidden' => !empty($tc['hidden']),
                 'weight' => $weight,
+                'setup' => rtrim(self::unix((string) ($tc['setup'] ?? '')), "\n"),
+                'statecheck' => !empty($tc['statecheck']),
             ];
         }
         return $out;
@@ -126,12 +135,108 @@ class grader {
      * @param string $prefix
      * @param string $code
      * @param string $suffix
+     * @param string $lang SQL (mysql) gets the place of the data of a test after the hidden code (DATA_MARKER)
      * @return string
      */
-    public static function program(string $prefix, string $code, string $suffix): string {
+    public static function program(string $prefix, string $code, string $suffix, string $lang = ''): string {
         // Text areas of forms send Windows line ends; programs and their input use \n.
         $parts = array_map(fn($p) => rtrim(self::unix($p), "\n"), [$prefix, $code, $suffix]);
+        if ($lang === 'mysql') {
+            array_splice($parts, 1, 0, [self::DATA_MARKER]);
+        }
         return implode("\n", array_filter($parts, fn($p) => $p !== '')) . "\n";
+    }
+
+    /**
+     * SQL: the program of one test with the data of the test where the program has DATA_MARKER (the line goes away
+     * without data), and with CHECK_STATEMENT before the test code when only the state of the database counts.
+     *
+     * @param string $program
+     * @param array $tc test with 'setup', 'statecheck' and 'code'
+     * @return array [program, test code]
+     */
+    public static function sql_test_parts(string $program, array $tc): array {
+        $data = rtrim(self::unix((string) ($tc['setup'] ?? '')), "\n");
+        $marker = self::DATA_MARKER . "\n";
+        if (strpos($program, $marker) !== false) {
+            $program = str_replace($marker, $data === '' ? '' : $data . "\n", $program);
+        }
+        $code = (string) ($tc['code'] ?? '');
+        if (!empty($tc['statecheck'])) {
+            $code = self::CHECK_STATEMENT . "\n" . $code;
+        }
+        return [$program, $code];
+    }
+
+    /**
+     * SQL: the output after CHECK_STATEMENT (the table of the marker included), so that only the test code counts.
+     *
+     * @param string $output
+     * @return string
+     */
+    public static function after_check(string $output): string {
+        $output = self::unix($output);
+        $pos = strrpos($output, '#CODELAB-CHECK#');
+        if ($pos === false) {
+            return $output;
+        }
+        $rest = substr($output, $pos);
+        $nl = strpos($rest, "\n");
+        $rest = $nl === false ? '' : substr($rest, $nl + 1);
+        // The lower border of the table of the marker.
+        if (preg_match('/^\+[-+]+\+\n?/', $rest, $m)) {
+            $rest = substr($rest, strlen($m[0]));
+        }
+        return $rest;
+    }
+
+    /**
+     * SQL: the rows of the result tables of the mariadb client (lines "| a | b |" without the header of each table).
+     *
+     * @param string $output
+     * @return string[]
+     */
+    public static function table_rows(string $output): array {
+        $rows = [];
+        $borders = 0;
+        foreach (explode("\n", self::unix($output)) as $line) {
+            $line = rtrim($line);
+            if (preg_match('/^\+[-+]+\+$/', $line)) {
+                // Border lines: the first two of a table frame its header.
+                $borders++;
+                continue;
+            }
+            if ($line === '' || $line[0] !== '|') {
+                $borders = 0;
+                continue;
+            }
+            if ($borders >= 2) {
+                $rows[] = preg_replace('/\s+/', ' ', $line);
+            }
+        }
+        return $rows;
+    }
+
+    /**
+     * SQL: rows that are missing from the output and rows that should not be there, each row counted as often as it
+     * appears.
+     *
+     * @param string $expected
+     * @param string $got
+     * @return array ['missing' => string[], 'extra' => string[]]
+     */
+    public static function row_difference(string $expected, string $got): array {
+        $missing = self::table_rows($expected);
+        $extra = [];
+        foreach (self::table_rows($got) as $row) {
+            $i = array_search($row, $missing, true);
+            if ($i === false) {
+                $extra[] = $row;
+            } else {
+                array_splice($missing, $i, 1);
+            }
+        }
+        return ['missing' => $missing, 'extra' => $extra];
     }
 
     /**
@@ -403,20 +508,23 @@ class grader {
         // With test code every test is another program, so a compilation error may belong to one test only.
         $sameprogram = !array_filter($tests, fn($tc) => ($tc['code'] ?? '') !== '');
         foreach ($tests as $tc) {
+            [$tprogram, $tcode] = $lang === 'mysql' ? self::sql_test_parts($program, $tc) : [$program, $tc['code'] ?? ''];
             $run = $this->jobe->run(
                 $lang,
-                self::test_program($lang, $program, $tc['code'] ?? ''),
+                self::test_program($lang, $tprogram, $tcode),
                 $tc['stdin'],
                 $files,
                 $compiler,
                 $std
             );
             $isunit = unittest::is_unit_test($lang, $tc['code'] ?? '') && trim($tc['expected']) === '';
+            // SQL that checks the state of the database: only the output of the test code counts.
+            $got = $lang === 'mysql' && !empty($tc['statecheck']) ? self::after_check($run['stdout']) : $run['stdout'];
             $results[] = [
                 'status' => $run['status'],
                 'passed' => $run['status'] === 'ok'
-                    && ($isunit || self::matches($tc['expected'], $run['stdout'], $comparison, $tolerance)),
-                'got' => $run['stdout'],
+                    && ($isunit || self::matches($tc['expected'], $got, $comparison, $tolerance)),
+                'got' => $got,
                 'cmpinfo' => $run['cmpinfo'],
                 'stderr' => $run['stderr'],
                 'time' => isset($run['time']) ? (float) $run['time'] : null,

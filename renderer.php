@@ -240,13 +240,18 @@ class qtype_codelab_renderer extends qtype_renderer {
                     'limit' => format_float((float) $question->timelimit, 2, true, true),
                 ]), 'qtype_codelab-slow text-danger');
             }
+            // SQL: the rows that are missing and the rows that should not be there.
+            $rowdiff = '';
+            if ($question->language === 'mysql' && !$r['passed'] && $r['status'] === 'ok') {
+                $rowdiff = $this->row_difference($tc['expected'], $r['got']);
+            }
             $table->data[] = array_merge(
                 [$i + 1],
                 $withcode ? [html_writer::tag('pre', s($tc['code'] ?? ''))] : [],
                 [
                     html_writer::tag('pre', s($tc['stdin'])),
                     $this->output_lines($tc['expected'], $differs),
-                    $this->output_lines($got, $differs) . $slow,
+                    $this->output_lines($got, $differs) . $slow . $rowdiff,
                     $mark,
                 ]
             );
@@ -278,6 +283,27 @@ class qtype_codelab_renderer extends qtype_renderer {
      */
     public static function megabytes(int $kb): string {
         return format_float(max(0.1, $kb / 1024), 1);
+    }
+
+    /**
+     * SQL: the rows of the expected result that are missing from the output and the rows that should not be there, or
+     * nothing when the outputs have no result tables or the same rows (only their order differs).
+     *
+     * @param string $expected
+     * @param string $got
+     * @return string
+     */
+    protected function row_difference(string $expected, string $got): string {
+        $diff = grader::row_difference($expected, $got);
+        if (!$diff['missing'] && !$diff['extra']) {
+            return '';
+        }
+        return $this->render_from_template('qtype_codelab/rowdiff', [
+            'missing' => array_map(fn($row) => ['row' => $row], $diff['missing']),
+            'extra' => array_map(fn($row) => ['row' => $row], $diff['extra']),
+            'missingcount' => count($diff['missing']),
+            'extracount' => count($diff['extra']),
+        ]);
     }
 
     /**

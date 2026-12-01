@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.22.0 (2026-12-01)
+
+- SQL tests with their own data: a test may have SQL (INSERT, UPDATE, DELETE) that runs after the hidden code and
+  before the answer, so the same query is checked on several sets of data and copying the expected rows does not pass.
+- SQL tests that check the state of the database: with the option compare only the output of the test code, only the
+  output of the test code (for example SELECT * FROM book ORDER BY id) counts, so INSERT, UPDATE, DELETE and CREATE
+  TABLE answers are graded by the result in the database. This also grades schema (DDL) questions.
+- Feedback of a failed SQL test lists the missing rows and the rows that should not be there.
+- The SQL typing help knows the tables of the hidden prefix (requires tiny_codelab 1.37.0).
+
 ## 1.21.0 (2026-12-01)
 
 - Interactive ER diagram in MySQL question editing and attempts: teachers can visually build and edit the hidden SQL

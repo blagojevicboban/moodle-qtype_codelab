@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_codelab/rowdiff
+
+    SQL: the rows of the expected result that are missing from the output of the answer and the rows that should not
+    be there, under the output of a failed test.
+
+    Context variables required for this template:
+    * missing - list of {row} missing from the output
+    * extra - list of {row} that should not be in the output
+    * missingcount - number of missing rows
+    * extracount - number of extra rows
+
+    Example context (json):
+    {
+        "missing": [{"row": "| 3 | Dervis i smrt | 1966 |"}],
+        "extra": [{"row": "| 1 | Na Drini cuprija | 1945 |"}],
+        "missingcount": 1,
+        "extracount": 1
+    }
+}}
+<div class="qtype_codelab-rowdiff small mt-2">
+    {{#missingcount}}
+    <div class="qtype_codelab-rowdiff-missing">
+        <div class="fw-bold text-danger">{{#str}}rowsmissing, qtype_codelab, {{missingcount}}{{/str}}</div>
+        <pre class="qtype_codelab-output mb-1">{{#missing}}{{row}}
+{{/missing}}</pre>
+    </div>
+    {{/missingcount}}
+    {{#extracount}}
+    <div class="qtype_codelab-rowdiff-extra">
+        <div class="fw-bold text-warning-emphasis">{{#str}}rowsextra, qtype_codelab, {{extracount}}{{/str}}</div>
+        <pre class="qtype_codelab-output mb-1">{{#extra}}{{row}}
+{{/extra}}</pre>
+    </div>
+    {{/extracount}}
+</div>

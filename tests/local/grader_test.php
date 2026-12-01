@@ -82,7 +82,8 @@ final class grader_test extends \advanced_testcase {
     public function test_decode_tests(): void {
         $tests = grader::decode_tests('[{"stdin":"1","expected":"2"},{"stdin":"x","expected":"y","hidden":1,"weight":"3"},5]');
         $this->assertCount(2, $tests);
-        $this->assertSame(['stdin' => '1', 'expected' => '2', 'code' => '', 'hidden' => false, 'weight' => 1.0], $tests[0]);
+        $this->assertSame(['stdin' => '1', 'expected' => '2', 'code' => '', 'hidden' => false, 'weight' => 1.0,
+            'setup' => '', 'statecheck' => false], $tests[0]);
         $this->assertTrue($tests[1]['hidden']);
         $this->assertSame(3.0, $tests[1]['weight']);
         $this->assertSame([], grader::decode_tests('not json'));
@@ -289,6 +290,47 @@ final class grader_test extends \advanced_testcase {
         $results = (new grader($jobe))->run_tests('c', "int f(void) { return 5; }\n", $tests);
         $this->assertSame(['compile', 'ok'], array_column($results, 'status'));
         $this->assertSame(2, $jobe->runs);
+    }
+
+    /**
+     * SQL: the data of each test goes between the hidden code and the answer, a state check compares only the output
+     * after the marker, and the row difference finds missing and extra rows.
+     */
+    public function test_sql_data_state_check_and_rows(): void {
+        $program = grader::program("CREATE TABLE t (id INT);", "SELECT COUNT(*) FROM t;", '', 'mysql');
+        $this->assertSame("CREATE TABLE t (id INT);\n" . grader::DATA_MARKER . "\nSELECT COUNT(*) FROM t;\n", $program);
+        [$withdata] = grader::sql_test_parts($program, ['setup' => 'INSERT INTO t VALUES (1), (2);', 'code' => '']);
+        $this->assertSame("CREATE TABLE t (id INT);\nINSERT INTO t VALUES (1), (2);\nSELECT COUNT(*) FROM t;\n", $withdata);
+        [$nodata] = grader::sql_test_parts($program, ['setup' => '', 'code' => '']);
+        $this->assertSame("CREATE TABLE t (id INT);\nSELECT COUNT(*) FROM t;\n", $nodata);
+        [, $code] = grader::sql_test_parts($program, ['statecheck' => true, 'code' => 'SELECT * FROM t;']);
+        $this->assertSame(grader::CHECK_STATEMENT . "\nSELECT * FROM t;", $code);
+        // Other languages do not get the marker.
+        $this->assertSame("a\nb\n", grader::program('a', 'b', '', 'python'));
+
+        // The fake server "runs" SQL: it prints the student's table, the marker table and the state.
+        $student = "+----+\n| n  |\n+----+\n|  9 |\n+----+\n";
+        $marker = "+-----------------+\n| codelab_check   |\n+-----------------+\n| #CODELAB-CHECK# |\n+-----------------+\n";
+        $state = "+----+\n| id |\n+----+\n|  1 |\n|  2 |\n+----+\n";
+        $jobe = self::fake_jobe(fn($lang, $code) => ['stdout' => $student .
+            (strpos($code, '#CODELAB-CHECK#') !== false ? $marker . $state : '')]);
+        $tests = grader::decode_tests(json_encode([
+            ['code' => 'SELECT * FROM t;', 'statecheck' => true, 'setup' => 'INSERT INTO t VALUES (1);', 'expected' => $state],
+            ['code' => '', 'expected' => $state],
+        ]));
+        $this->assertSame('INSERT INTO t VALUES (1);', $tests[0]['setup']);
+        $this->assertTrue($tests[0]['statecheck']);
+        $this->assertFalse($tests[1]['statecheck']);
+        $results = (new grader($jobe))->run_tests('mysql', $program, $tests);
+        $this->assertSame([true, false], array_column($results, 'passed'));
+        $this->assertSame($state, $results[0]['got']);
+
+        $this->assertSame(['| 1 |', '| 2 |'], grader::table_rows($state));
+        $diff = grader::row_difference($state, "+----+\n| id |\n+----+\n|  2 |\n|  3 |\n+----+\n");
+        $this->assertSame(['| 1 |'], $diff['missing']);
+        $this->assertSame(['| 3 |'], $diff['extra']);
+        $same = grader::row_difference($state, "+----+\n| id |\n+----+\n|  2 |\n|  1 |\n+----+\n");
+        $this->assertSame(['missing' => [], 'extra' => []], $same);
     }
 
     public function test_zero_weights(): void {

@@ -126,7 +126,8 @@ class qtype_codelab extends question_type {
             $stdin = grader::unix((string) $stdin);
             $expected = grader::unix((string) ($form->testexpected[$i] ?? ''));
             $code = rtrim(grader::unix((string) ($form->testcode[$i] ?? '')), "\n");
-            if (trim($stdin) === '' && trim($expected) === '' && trim($code) === '') {
+            $setup = rtrim(grader::unix((string) ($form->testsetup[$i] ?? '')), "\n");
+            if (trim($stdin) === '' && trim($expected) === '' && trim($code) === '' && trim($setup) === '') {
                 continue;
             }
             $weight = $form->testweight[$i] ?? 1;
@@ -136,6 +137,8 @@ class qtype_codelab extends question_type {
                 'code' => $code,
                 'hidden' => !empty($form->testhidden[$i]),
                 'weight' => is_numeric($weight) ? max(0.0, (float) $weight) : 1.0,
+                'setup' => $setup,
+                'statecheck' => !empty($form->teststatecheck[$i]),
             ];
         }
         return $tests;
@@ -237,7 +240,8 @@ class qtype_codelab extends question_type {
         $program = grader::program(
             (string) ($question->prefix ?? ''),
             (string) $question->solution,
-            (string) ($question->suffix ?? '')
+            (string) ($question->suffix ?? ''),
+            $lang
         );
         $grader = $grader ?? new grader(self::jobe_for($question));
         $subset = array_map(fn($i) => $tests[$i], $missing);
@@ -284,7 +288,8 @@ class qtype_codelab extends question_type {
             $tcode = (string) ($data['testcode'][$i] ?? '');
             if ($expected !== '' || \qtype_codelab\local\unittest::is_unit_test($lang, $tcode)) {
                 $tests[$i] = ['stdin' => grader::unix((string) $stdin), 'expected' => $expected,
-                    'code' => $tcode, 'hidden' => false, 'weight' => 1.0];
+                    'code' => $tcode, 'hidden' => false, 'weight' => 1.0,
+                    'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i])];
             }
         }
         if (!$tests) {
@@ -293,7 +298,8 @@ class qtype_codelab extends question_type {
         $program = grader::program(
             (string) ($data['prefix'] ?? ''),
             (string) $data['solution'],
-            (string) ($data['suffix'] ?? '')
+            (string) ($data['suffix'] ?? ''),
+            $lang
         );
         $grader = $grader ?? new grader(self::jobe_for((object) $data));
         $results = $grader->run_tests(
