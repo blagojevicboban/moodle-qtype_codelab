@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.0 (2026-12-01)
+
+- No explanations of Python, Java and C# errors in questions without typing help (noassist), so exam questions stay
+  without hints (requires tiny_codelab 1.42.0, which shows them by default).
+
 ## 1.22.1 (2026-12-01)
 
 - The missing and extra rows of a failed SQL test no longer count the header of a second result table as a row.
