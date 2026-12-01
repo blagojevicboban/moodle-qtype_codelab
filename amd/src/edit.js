@@ -21,7 +21,82 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+import {getString} from 'core/str';
 import {createEditor} from 'tiny_codelab/monaco';
+
+/**
+ * Attach a lazy-loaded ER diagram editor next to the SQL prefix editor when language is MySQL.
+ *
+ * @param {HTMLElement} afterEl element to place the toggle and ER host after
+ * @param {HTMLSelectElement|null} select language select element
+ * @param {Object} prefixEditor CodeEditor instance for id_prefix
+ * @param {HTMLTextAreaElement} textarea underlying id_prefix textarea
+ */
+const wirePrefixEr = async(afterEl, select, prefixEditor, textarea) => {
+    const label = await getString('erdiagram', 'tiny_codelab');
+    const wrap = document.createElement('div');
+    wrap.className = 'mt-2';
+    wrap.hidden = !select || select.value !== 'mysql';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'btn btn-sm btn-outline-secondary';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = label;
+
+    const host = document.createElement('div');
+    host.className = 'tiny_codelab-er-host mt-2';
+    host.hidden = true;
+    wrap.append(toggle, host);
+    afterEl.after(wrap);
+
+    let diagram = null;
+    let timer = null;
+
+    toggle.addEventListener('click', async() => {
+        if (!host.hidden) {
+            host.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        host.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        if (!diagram) {
+            const {ErDiagram} = await import('tiny_codelab/erdiagram');
+            diagram = new ErDiagram({
+                host,
+                editable: true,
+                lockSetup: false,
+                onSqlEdit: (edit) => {
+                    if (edit.range) {
+                        prefixEditor.replaceRange(edit.range.start, edit.range.end, edit.replacement);
+                    } else {
+                        prefixEditor.replaceRange(0, prefixEditor.getValue().length, edit.sql);
+                    }
+                    textarea.value = prefixEditor.getValue();
+                },
+                getSql: () => prefixEditor.getValue(),
+                getSetup: () => '',
+            });
+            await diagram.init();
+        } else {
+            diagram.update(prefixEditor.getValue(), '');
+            diagram.fitToView();
+        }
+    });
+
+    prefixEditor.onChange((val) => {
+        if (!diagram || host.hidden) {
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => diagram.update(val, ''), 300);
+    });
+
+    select?.addEventListener('change', () => {
+        wrap.hidden = select.value !== 'mysql';
+    });
+};
 
 export const init = async() => {
     const select = document.getElementById('id_language');
@@ -45,6 +120,9 @@ export const init = async() => {
                 textarea.value = value;
             });
             editors.push(editor);
+            if (textarea.id === 'id_prefix') {
+                await wirePrefixEr(host, select, editor, textarea);
+            }
         } catch (e) {
             // The editor could not be loaded: the text area stays.
             host.remove();

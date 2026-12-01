@@ -35,7 +35,7 @@ import {getStrings} from 'core/str';
 import Ajax from 'core/ajax';
 import Templates from 'core/templates';
 import {addClassWork} from './classwork';
-import {hasSqlSchema, renderSqlSchema} from 'tiny_codelab/sqlschema';
+import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
 
 /**
@@ -616,14 +616,17 @@ const renderTestItem = async({i, tc, result, unitFail, config, s}) => {
 };
 
 /**
- * Optional Tables button and schema panel for MySQL questions with a hidden CREATE TABLE prefix.
+ * Optional Tables & ER diagram button and panel for MySQL questions.
  *
  * @param {Object} config
  * @param {Object<string, string>} s
+ * @param {Object} parts
+ * @param {Object} parts.editor
+ * @param {function(): string} parts.getMain
  * @returns {{tablesButton: ?HTMLButtonElement, schemaPanel: ?HTMLElement}}
  */
-const setupSqlSchema = (config, s) => {
-    if (config.lang !== 'mysql' || !hasSqlSchema(config.prefix)) {
+const setupSqlSchema = (config, s, {editor, getMain}) => {
+    if (config.lang !== 'mysql') {
         return {tablesButton: null, schemaPanel: null};
     }
     const tablesButton = button(s.sqlschema, 'btn-secondary');
@@ -631,18 +634,26 @@ const setupSqlSchema = (config, s) => {
     schemaPanel.className = 'tiny_codelab-sqlschema mt-2';
     schemaPanel.hidden = true;
     tablesButton.setAttribute('aria-expanded', 'false');
-    let rendered = false;
+    let controller = null;
     tablesButton.addEventListener('click', async() => {
         if (!schemaPanel.hidden) {
             schemaPanel.hidden = true;
             tablesButton.setAttribute('aria-expanded', 'false');
             return;
         }
-        if (!rendered) {
-            rendered = await renderSqlSchema(schemaPanel, config.prefix);
+        schemaPanel.hidden = false;
+        tablesButton.setAttribute('aria-expanded', 'true');
+        if (!controller) {
+            controller = await mountSqlSchemaPanel(schemaPanel, {
+                setup: config.prefix || '',
+                getCode: getMain,
+                editor,
+                editable: !config.readonly,
+                storageKey: `q_${config.questionid || ''}`,
+            });
+        } else {
+            controller.refresh();
         }
-        schemaPanel.hidden = !rendered;
-        tablesButton.setAttribute('aria-expanded', String(rendered));
     });
     return {tablesButton, schemaPanel};
 };
@@ -799,7 +810,7 @@ export const init = async(config) => {
     const stepButton = steps ? button(s.step, 'btn-secondary') : null;
     const stopButton = browser || remote ? button(s.stop, 'btn-danger') : null;
     const testsButton = config.tests.length ? button(s.runtests, 'btn-secondary') : null;
-    const {tablesButton, schemaPanel} = setupSqlSchema(config, s);
+    const {tablesButton, schemaPanel} = setupSqlSchema(config, s, {editor, getMain});
     const panel = document.createElement('div');
     panel.className = 'tiny_codelab-console mt-2';
     // A scrolling region reachable by the keyboard, not live: the end of a run is read in a live region next to it

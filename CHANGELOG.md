@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.0 (2026-12-01)
+
+- Interactive ER diagram in MySQL question editing and attempts: teachers can visually build and edit the hidden SQL
+  prefix schema with the ER diagram editor, and students get a Tables / ER diagram switcher in quiz attempts with live
+  JOIN highlighting, Schema Linter warnings and bidirectional DDL editing (requires tiny_codelab 1.36.0).
+
 ## 1.20.1 (2026-11-30)
 
 - Same as 1.20.0 with a fixed install.xml (a doubled quote in the comment of the rules field stopped a new install).
