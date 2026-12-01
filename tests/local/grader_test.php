@@ -326,6 +326,8 @@ final class grader_test extends \advanced_testcase {
         $this->assertSame($state, $results[0]['got']);
 
         $this->assertSame(['| 1 |', '| 2 |'], grader::table_rows($state));
+        // Two tables one after the other: the header of the second is not a row.
+        $this->assertSame(['| 9 |', '| 1 |', '| 2 |'], grader::table_rows($student . $state));
         $diff = grader::row_difference($state, "+----+\n| id |\n+----+\n|  2 |\n|  3 |\n+----+\n");
         $this->assertSame(['| 1 |'], $diff['missing']);
         $this->assertSame(['| 3 |'], $diff['extra']);

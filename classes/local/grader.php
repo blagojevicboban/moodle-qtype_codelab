@@ -198,19 +198,22 @@ class grader {
      */
     public static function table_rows(string $output): array {
         $rows = [];
-        $borders = 0;
+        // A table is: border, header, border, rows, border; the next table may follow at once.
+        $state = 'none';
+        $next = ['none' => 'header', 'header' => 'header', 'headed' => 'rows', 'rows' => 'none'];
         foreach (explode("\n", self::unix($output)) as $line) {
             $line = rtrim($line);
             if (preg_match('/^\+[-+]+\+$/', $line)) {
-                // Border lines: the first two of a table frame its header.
-                $borders++;
+                $state = $next[$state];
                 continue;
             }
             if ($line === '' || $line[0] !== '|') {
-                $borders = 0;
+                $state = 'none';
                 continue;
             }
-            if ($borders >= 2) {
+            if ($state === 'header') {
+                $state = 'headed';
+            } else if ($state === 'rows') {
                 $rows[] = preg_replace('/\s+/', ' ', $line);
             }
         }

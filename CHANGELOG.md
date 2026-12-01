@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.1 (2026-12-01)
+
+- The missing and extra rows of a failed SQL test no longer count the header of a second result table as a row.
+
 ## 1.22.0 (2026-12-01)
 
 - SQL tests with their own data: a test may have SQL (INSERT, UPDATE, DELETE) that runs after the hidden code and
