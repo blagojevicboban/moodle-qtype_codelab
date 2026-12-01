@@ -770,6 +770,8 @@ export const init = async(config) => {
             maxLines: 40,
             label: s.editorlabel,
             pyodide: config.readonly ? '' : config.pyodide,
+            // SQL: the tables of the hidden prefix for the typing help (tiny_codelab 1.37).
+            sqlSetup: () => config.prefix || '',
             // Breakpoints where Step exists: Python in the browser, C and C++ on the interactive server.
             breakpoints: !config.readonly && modes.steps,
         });
