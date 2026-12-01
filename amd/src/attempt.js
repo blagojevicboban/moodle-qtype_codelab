@@ -850,6 +850,11 @@ export const init = async(config) => {
         }
     };
 
+    // Explanations of Python, Java and C# errors under the console (tiny_codelab/errorhint): not in questions without
+    // typing help (noassist), where the student shows what they know.
+    const errorHints = !config.noassist;
+    const hintOptions = {lang: config.lang, errorHints};
+
     // Python in the browser or the interactive server: the same Run, Step and Stop.
     let session = null;
     if (browser || remote) {
@@ -864,6 +869,7 @@ export const init = async(config) => {
             // As Run on the server: the call of the first test with test code, after the student's lines.
             program: () => testProgram(config.lang, code(), config.tests.find((tc) => tc.code)?.code || ''),
             offset: prefixLines(config.prefix),
+            errorHints,
             onState: (state) => {
                 busy(state !== 'idle');
                 runButton.disabled = state === 'running';
@@ -910,7 +916,7 @@ export const init = async(config) => {
             // A question with function tests has no main of its own: Run calls the function as the first test does.
             const first = config.tests.find((tc) => tc.code)?.code || '';
             await showResult(panel, await run(config.lang, testProgram(config.lang, code(), first), stdin.value,
-                config.contextid, questionFiles, config.compiler || '', config.std || ''));
+                config.contextid, questionFiles, config.compiler || '', config.std || ''), hintOptions);
         } catch (e) {
             await showError(panel, e);
         } finally {
@@ -939,7 +945,7 @@ export const init = async(config) => {
                 const unitFail = isAssertFail(result);
                 if (result.status !== 'ok' && !unitFail) {
                     // A compilation error or a server problem: show it as a normal run.
-                    await showResult(panel, result);
+                    await showResult(panel, result, hintOptions);
                     return;
                 }
                 const {item, ok} = await renderTestItem({i, tc, result, unitFail, config, s});
