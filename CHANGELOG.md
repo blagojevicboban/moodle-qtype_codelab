@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.26.0 (2026-12-02)
+
+- Suggest edge cases (AI) in the question form, when the AI subsystem of the site offers text generation: the question
+  text and the model solution are sent to the AI provider (no data of students), which suggests 5 to 8 inputs only;
+  the model solution is run on each, and its output becomes the expected output. A suggestion where the solution fails
+  is shown with the error. The chosen ones fill empty tests as hidden tests of weight 1; nothing is saved until the
+  form is saved. The AI policy of the site is accepted first when needed.
+- Check with random inputs: a few lines of Python in the new advanced field Input generator print one input; it runs
+  20 times with other seeds, the model solution runs on each input, and the inputs where it fails are marked, so a
+  wrong model solution is caught before students see the question. The generator is not saved.
+
 ## 1.25.0 (2026-12-02)
 
 - How an answer was written: while a student answers, snapshots of the code are kept with the attempt (every 25

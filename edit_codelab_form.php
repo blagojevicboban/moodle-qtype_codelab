@@ -173,6 +173,22 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addElement('header', 'testsheader', get_string('tests', 'qtype_codelab'));
         $mform->setExpanded('testsheader');
         $mform->addElement('static', 'testsnote', '', get_string('tests_desc', 'qtype_codelab'));
+        // New tests from the model solution: edge cases suggested by the AI, or random inputs of a generator (amd suggest).
+        $mform->addElement(
+            'textarea',
+            'generator',
+            get_string('generator', 'qtype_codelab'),
+            ['rows' => 4, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
+        );
+        $mform->setType('generator', PARAM_RAW);
+        $mform->addHelpButton('generator', 'generator', 'qtype_codelab');
+        $mform->setAdvanced('generator');
+        $ai = \qtype_codelab\local\suggest::available($this->context);
+        $mform->addElement('static', 'suggesttests', '', \html_writer::div(
+            '',
+            'qtype_codelab-suggest',
+            ['data-region' => 'suggest-tests', 'data-ai' => $ai ? 1 : 0, 'data-contextid' => $this->context->id]
+        ));
         // HTML/CSS/JS: the test code is a JavaScript assertion on the page.
         $mform->addElement('static', 'webtestsnote', '', get_string('webtests_desc', 'qtype_codelab'));
         $mform->hideIf('webtestsnote', 'language', 'neq', 'web');
@@ -291,6 +307,7 @@ class qtype_codelab_edit_form extends question_edit_form {
 
         $this->add_interactive_settings();
         $PAGE->requires->js_call_amd('qtype_codelab/edit', 'init');
+        $PAGE->requires->js_call_amd('qtype_codelab/suggest', 'init');
     }
 
     /**

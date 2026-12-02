@@ -39,6 +39,12 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/quiz:viewreports',
     ],
+    'qtype_codelab_suggest_tests' => [
+        'classname' => \qtype_codelab\external\suggest_tests::class,
+        'description' => 'Tests for the question form: edge cases from the AI or random inputs, run on the model solution.',
+        'type' => 'write',
+        'ajax' => true,
+    ],
     'qtype_codelab_check_order' => [
         'classname' => \qtype_codelab\external\check_order::class,
         'description' => 'Check order of a Parsons problem in an attempt: how many lines are in their place.',
