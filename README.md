@@ -18,6 +18,10 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
 
 > **Live demo:** [demo.codelabedu.com](https://demo.codelabedu.com) (look around as a guest, or use `teacher` / `student` with password `Demo-2026`; reset every night)
 
+> **Video:** [CodeLab for Moodle in 2 minutes](https://youtu.be/BUF-3pVR1Rk)
+
+![CodeLab for Moodle interactive demo](docs/screenshots/hero.gif)
+
 ## The teacher sets
 
 - the language (only those that can run on the site are offered), the starting code and a model solution;
