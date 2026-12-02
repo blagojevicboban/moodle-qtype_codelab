@@ -18,9 +18,17 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
 
 > **Live demo:** [demo.codelabedu.com](https://demo.codelabedu.com) (look around as a guest, or use `teacher` / `student` with password `Demo-2026`; reset every night)
 
-> **Video:** [CodeLab for Moodle in 2 minutes](https://youtu.be/BUF-3pVR1Rk)
+> **Video:** [CodeLab for Moodle — Live Coding, Debugger, Memory View & Auto-Grading](https://youtu.be/gtgCy4W-2Dc)
 
 ![CodeLab for Moodle interactive demo](docs/screenshots/hero.gif)
+
+## Screenshots
+
+| HTML / CSS / JS Quiz Question | Answer Timeline & Test Results |
+|---|---|
+| ![Web question grading](docs/screenshots/web-question.png) | ![Answer timeline](docs/screenshots/answer-timeline.png) |
+
+![Visual Debugger & Memory View](docs/screenshots/binary-tree.png)
 
 ## The teacher sets
 
