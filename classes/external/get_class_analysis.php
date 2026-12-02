@@ -235,6 +235,11 @@ class get_class_analysis extends external_api {
                 'userb' => new external_value(PARAM_TEXT, 'Second student'),
                 'percent' => new external_value(PARAM_INT, 'Token similarity percent'),
                 'shared' => new external_value(PARAM_INT, 'Shared fingerprint count'),
+                'parts' => new external_multiple_structure(new external_single_structure([
+                    'linesa' => new external_value(PARAM_TEXT, 'Lines of the first answer, from-to'),
+                    'linesb' => new external_value(PARAM_TEXT, 'Lines of the second answer, from-to'),
+                    'percent' => new external_value(PARAM_INT, 'Similarity of the two parts'),
+                ]), 'Parts that match (functions, in any order)', VALUE_DEFAULT, []),
             ]), 'Pairs of submissions with high token similarity', VALUE_DEFAULT, []),
         ]);
     }

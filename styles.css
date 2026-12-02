@@ -283,3 +283,77 @@
     background: var(--bs-body-bg, #fff);
     border-color: var(--bs-border-color, #dee2e6);
 }
+
+/* How the answer was written: the timeline of the review (qtype_codelab/history). */
+.qtype_codelab-history-marks {
+    position: relative;
+    height: .6rem;
+    margin: 0 .5rem .25rem;
+}
+
+.qtype_codelab-history-mark {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: .6rem;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #6a737b;
+}
+
+.qtype_codelab-history-paste {
+    background: #ca3120;
+}
+
+.qtype_codelab-history-check {
+    background: #357a32;
+}
+
+.qtype_codelab-history-test,
+.qtype_codelab-history-run {
+    background: #0f6cbf;
+}
+
+.qtype_codelab-history-code {
+    max-height: 24rem;
+    overflow: auto;
+    padding: .25rem 0;
+    border: 1px solid #dee2e6;
+    border-radius: .25rem;
+    background: #f8f9fa;
+    font-size: .8125rem;
+    white-space: pre;
+}
+
+.qtype_codelab-history-line {
+    padding-right: .5rem;
+}
+
+.qtype_codelab-history-changed {
+    background: #fff3cd;
+}
+
+.qtype_codelab-history-number {
+    display: inline-block;
+    min-width: 2.5rem;
+    padding-right: .5rem;
+    color: #6a737b;
+    text-align: right;
+    user-select: none;
+}
+
+.qtype_codelab-history-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+}
+
+.qtype_codelab-history-facts dt {
+    font-weight: normal;
+    color: #6a737b;
+}
+
+.qtype_codelab-history-facts dd {
+    margin: 0;
+    font-weight: bold;
+}

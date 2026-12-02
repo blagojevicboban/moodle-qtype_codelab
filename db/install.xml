@@ -31,6 +31,7 @@
         <FIELD NAME="std" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="C/C++ language standard (c99..c23, c++11..c++23; empty for default)."/>
         <FIELD NAME="nopaste" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 to block pasting and dropping text into the editor of the attempt."/>
         <FIELD NAME="rules" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON code constraints: forbid, require, penalty."/>
+        <FIELD NAME="history" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 to record how the answer was written (snapshots kept with the attempt) for the timeline of the review."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

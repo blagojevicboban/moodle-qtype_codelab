@@ -55,7 +55,7 @@ class qtype_codelab extends question_type {
     public function extra_question_fields() {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
-            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules'];
+            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history'];
     }
 
     /**
@@ -187,6 +187,8 @@ class qtype_codelab extends question_type {
         foreach (['showtests', 'noassist', 'nopaste', 'parsons', 'aihints'] as $field) {
             $question->$field = empty($question->$field) ? 0 : 1;
         }
+        // Recorded unless turned off (questions saved by scripts and imports without the field keep it on).
+        $question->history = isset($question->history) && empty($question->history) ? 0 : 1;
         $question->comparison = self::comparison($question);
         $question->tolerance = self::tolerance($question->tolerance ?? null);
         $question->cputime = self::limit($question->cputime ?? 0);
@@ -437,6 +439,7 @@ class qtype_codelab extends question_type {
         $question->distractors = (string) ($questiondata->options->distractors ?? '');
         $question->aihints = !empty($questiondata->options->aihints);
         $question->nopaste = !empty($questiondata->options->nopaste);
+        $question->history = !isset($questiondata->options->history) || !empty($questiondata->options->history);
         $question->timelimit = self::time_limit($questiondata->options->timelimit ?? 0);
         // Check order and fill-in gaps only for a Parsons problem.
         $question->ordercheck = $question->parsons ? self::order_check($questiondata->options->ordercheck ?? 0) : order::OFF;

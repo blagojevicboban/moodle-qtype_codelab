@@ -62,6 +62,8 @@ class qtype_codelab_question extends question_graded_automatically {
     public $noassist = false;
     /** @var bool pasting and dropping text into the editor of the attempt is blocked */
     public $nopaste = false;
+    /** @var bool how the answer was written is recorded for the timeline of the review */
+    public $history = true;
     /** @var bool a Parsons problem: the student puts the shuffled lines of the solution in order */
     public $parsons = false;
 
@@ -119,7 +121,9 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return array
      */
     public function get_expected_data() {
-        return ['answer' => PARAM_RAW];
+        // The snapshots of the code since the page was opened (classes/local/history.php), not part of the answer.
+        return \qtype_codelab\local\history::enabled((bool) $this->history)
+            ? ['answer' => PARAM_RAW, 'history' => PARAM_RAW] : ['answer' => PARAM_RAW];
     }
 
     /**

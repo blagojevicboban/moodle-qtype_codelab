@@ -38,6 +38,7 @@ import {addClassWork} from './classwork';
 import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
+import {record} from 'qtype_codelab/history';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -892,6 +893,9 @@ export const init = async(config) => {
             testsButton.disabled = value;
         }
     };
+
+    // How the answer is written, for the timeline of the review (qtype_codelab/history), when the question records it.
+    record({fieldid: config.history, read: getMain, editor, runs: [runButton, testsButton]});
 
     // Explanations of Python, Java and C# errors under the console (tiny_codelab/errorhint): not in questions without
     // typing help (noassist), where the student shows what they know.

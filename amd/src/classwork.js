@@ -27,7 +27,8 @@ import {getStrings} from 'core/str';
 
 const KEYS = ['classwork', 'classanswers', 'classanalysis', 'classempty', 'classexportcsv', 'classhidenames', 'classshownames',
     'classnotgraded', 'classsummary', 'classpending', 'classother', 'classunchecked', 'classtest', 'classtesthidden',
-    'classwrong', 'classmessages', 'classgrades', 'classsimilar', 'classsimilarnote', 'classemptyoutput', 'classstudent'];
+    'classwrong', 'classmessages', 'classgrades', 'classsimilar', 'classsimilarnote', 'classemptyoutput', 'classstudent',
+    'classsimilarpart'];
 
 /** Refresh of the answers while the panel is open, in milliseconds. */
 const REFRESH = 10000;
@@ -236,7 +237,11 @@ export const drawAnalysis = (host, r, s) => {
         host.append(el('p', 'qtype_codelab-class-note small text-muted mb-1', s.classsimilarnote));
         const simList = el('ul', 'qtype_codelab-class-similar');
         r.similar.forEach((p) => {
-            simList.append(el('li', '', `${p.usera} \u2014 ${p.userb}: ${p.percent} %`));
+            const item = el('li', '', `${p.usera} \u2014 ${p.userb}: ${p.percent} %`);
+            // The parts that match (functions in any order), with their lines in each answer.
+            (p.parts || []).forEach((part) => item.append(el('div', 'small text-muted', s.classsimilarpart
+                .replace('{$a->a}', part.linesa).replace('{$a->b}', part.linesb).replace('{$a->percent}', String(part.percent)))));
+            simList.append(item);
         });
         host.append(simList);
     }

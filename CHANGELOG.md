@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.25.0 (2026-12-02)
+
+- How an answer was written: while a student answers, snapshots of the code are kept with the attempt (every 25
+  seconds when the code changed, at once after an insertion of more than 50 characters, at each Run, Run the tests and
+  Check), as line differences in a hidden field sent with the answer. Nothing is stored outside the question attempt,
+  so backup, restore, privacy export and deletion come with the question engine.
+- In the review, teachers who can see the reports of the quiz get a timeline: a slider over the snapshots with the
+  code and the lines changed since the snapshot before, marks of large insertions, runs and checks, and the runs,
+  checks, minutes and the share of the answer inserted at once (a warning above half).
+- Students see a notice that the history is recorded. A question option History of writing (on by default) and a site
+  setting turn it off.
+- Similarity of the class analysis: comments and strings of each language (Python docstrings, SQL # and --, text blocks
+  of Java and C#, and the comments of Lua, Haskell, Pascal, Octave, Scheme and others), the keywords of each family of
+  languages, and functions in any order (each part of one answer with the best part of the other); each similar pair
+  lists the lines of the parts that match.
+
 ## 1.24.1 (2026-12-02)
 
 - HTML / CSS / JS questions (language web): the answer is a page, and each test is a JavaScript assertion run on it in

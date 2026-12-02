@@ -77,6 +77,9 @@ final class question_test extends \advanced_testcase {
         $this->assertSame('print(1)', $q->summarise_response(['answer' => 'print(1)']));
         $this->assertSame(['answer' => 'print(1)'], $q->un_summarise_response('print(1)'));
         $this->assertSame(['answer' => $q->solution], $q->get_correct_response());
+        // The history of writing is sent with the answer when the question records it (the default).
+        $this->assertSame(['answer' => PARAM_RAW, 'history' => PARAM_RAW], $q->get_expected_data());
+        $q->history = false;
         $this->assertSame(['answer' => PARAM_RAW], $q->get_expected_data());
     }
 

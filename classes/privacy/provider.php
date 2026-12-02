@@ -60,6 +60,8 @@ class provider implements
             'code' => 'privacy:metadata:runner:code',
             'stdin' => 'privacy:metadata:runner:stdin',
         ], 'privacy:metadata:runner');
+        // How an answer was written (the snapshots of the timeline) is kept with the attempt by the question engine.
+        $collection->link_subsystem('core_question', 'privacy:metadata:history');
         // Python in the attempt runs in the browser, which loads Pyodide from the address in the settings.
         $collection->add_external_location_link('pyodide', [
             'ipaddress' => 'privacy:metadata:pyodide:ipaddress',

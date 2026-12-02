@@ -39,4 +39,10 @@ if ($ADMIN->fulltree) {
         \qtype_codelab\local\question_jobe::MAX_MEMORY,
         PARAM_INT
     ));
+    $settings->add(new admin_setting_configcheckbox(
+        'qtype_codelab/history',
+        new lang_string('historysetting', 'qtype_codelab'),
+        new lang_string('historysetting_desc', 'qtype_codelab'),
+        1
+    ));
 }

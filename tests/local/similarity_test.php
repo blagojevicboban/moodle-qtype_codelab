@@ -111,4 +111,46 @@ C;
         ], 'python');
         $this->assertSame([], $tiny);
     }
+
+    /**
+     * Functions in another order still match, with the lines of the matching parts; docstrings and comments of each
+     * language do not count, and another algorithm with the same names does not match.
+     */
+    public function test_reordered_functions_docstrings_and_parts(): void {
+        $f = "def mean(xs):\n    \"\"\"Average of a list.\"\"\"\n    total = 0\n    for x in xs:\n        total += x\n"
+            . "    return total / len(xs)\n";
+        $g = "def biggest(xs):\n    best = xs[0]\n    for x in xs:\n        if x > best:\n            best = x\n"
+            . "    return best\n";
+        $a = $f . "\n" . $g . "\nprint(mean([1, 2, 3]), biggest([4, 5]))\n";
+        $b = "# my homework\n" . str_replace(['xs', 'total', 'best'], ['nums', 's', 'm'], $g) . "\n"
+            . str_replace(
+                ['Average of a list.', 'xs', 'total'],
+                ['Computes the arithmetic mean of the numbers.', 'v', 'acc'],
+                $f
+            ) . "\nprint(mean([1, 2, 3]), biggest([4, 5]))\n";
+        $other = "def mean(xs):\n    if not xs:\n        return 0\n    return sum(xs) / len(xs)\n\n"
+            . "def biggest(xs):\n    return sorted(xs)[-1] if xs else None\n\nprint(mean([1, 2, 3]), biggest([4, 5]))\n";
+        $pairs = similarity::find_pairs([
+            ['name' => 'A', 'code' => $a], ['name' => 'B', 'code' => $b], ['name' => 'C', 'code' => $other],
+        ], 'python');
+        $this->assertCount(1, $pairs, json_encode($pairs));
+        $this->assertSame(['A', 'B'], [$pairs[0]['usera'], $pairs[0]['userb']]);
+        $this->assertGreaterThanOrEqual(90, $pairs[0]['percent']);
+        $lines = array_map(fn($p) => $p['linesa'] . ' ' . $p['linesb'], $pairs[0]['parts']);
+        $this->assertContains('1-6 9-14', $lines, json_encode($pairs[0]['parts']));
+        $this->assertContains('8-13 2-7', $lines, json_encode($pairs[0]['parts']));
+
+        // Docstrings are strings, comment signs in strings are text, and keywords are those of the language.
+        $python = "def f():\n    \"\"\"Doc # not a comment\n    more\"\"\"\n    return '#x'  # comment\n";
+        $this->assertSame(['def', 'ID', '(', ')', ':', 'STR', 'return', 'STR'], similarity::tokenize($python, 'python'));
+        $this->assertSame(
+            ['select', 'ID', 'from', 'ID', ';'],
+            similarity::tokenize("SELECT a -- the column\nFROM t; # the table\n/* note */", 'mysql')
+        );
+        $this->assertSame(['string', 'ID', '=', 'STR', ';'], similarity::tokenize("String s = \"\"\"\n  text\n  \"\"\";", 'java'));
+        // The word select is a keyword of SQL, not of Python.
+        $this->assertSame(['ID', '=', 'NUM'], similarity::tokenize('select = 1', 'python'));
+        // Lines of the tokens stay after a multi-line string.
+        $this->assertSame(4, similarity::tokens("x = '''a\nb\nc'''\ny = 1", 'python')[3][1]);
+    }
 }

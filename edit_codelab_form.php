@@ -122,6 +122,14 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addHelpButton('nopaste', 'nopaste', 'qtype_codelab');
         $mform->addElement(
             'advcheckbox',
+            'history',
+            get_string('history', 'qtype_codelab'),
+            get_string('history_label', 'qtype_codelab')
+        );
+        $mform->setDefault('history', 1);
+        $mform->addHelpButton('history', 'history', 'qtype_codelab');
+        $mform->addElement(
+            'advcheckbox',
             'aihints',
             get_string('aihints', 'qtype_codelab'),
             get_string('aihints_label', 'qtype_codelab')

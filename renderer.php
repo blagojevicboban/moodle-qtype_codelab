@@ -24,6 +24,7 @@
 
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\grader;
+use qtype_codelab\local\history;
 
 /**
  * Renders the question text, the code editor (a text area that qtype_codelab/attempt turns into a Monaco editor) and,
@@ -62,11 +63,20 @@ class qtype_codelab_renderer extends qtype_renderer {
             $attrs['readonly'] = 'readonly';
         }
         $label = html_writer::label(get_string('answerlabel', 'qtype_codelab', $langname), $inputname);
+        // How the answer is written is recorded (the timeline of the review): the snapshots since this page opened.
+        $recording = !$options->readonly && history::enabled((bool) $question->history);
+        $historyfield = '';
+        if ($recording) {
+            $historyfield = html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $qa->get_qt_field_name('history'),
+                'id' => $qa->get_qt_field_name('history'), 'value' => ''])
+                . html_writer::div(get_string('historynotice', 'qtype_codelab'), 'qtype_codelab-historynotice text-muted small');
+        }
         $result .= html_writer::div(
-            $label . html_writer::tag('textarea', s($answer), $attrs),
+            $label . html_writer::tag('textarea', s($answer), $attrs) . $historyfield,
             'ablock qtype_codelab-answer',
             ['id' => $inputname . '_codelab']
         );
+        $result .= $this->timeline($qa, $options);
 
         if ($qa->get_state() == question_state::$invalid) {
             // An answer with code is invalid only when Jobe failed during Check (see is_complete_response); the
@@ -92,6 +102,7 @@ class qtype_codelab_renderer extends qtype_renderer {
             'readonly' => (bool) $options->readonly,
             'noassist' => (bool) $question->noassist,
             'nopaste' => !$options->readonly && $question->nopaste,
+            'history' => $recording ? $qa->get_qt_field_name('history') : '',
             // A Parsons problem: the shuffled lines (the same for this attempt each time the page opens).
             'parsons' => $question->parsons && !$options->readonly ? \qtype_codelab\local\parsons::blocks(
                 (string) $question->solution,
@@ -147,6 +158,42 @@ class qtype_codelab_renderer extends qtype_renderer {
             return null;
         }
         return ['cmid' => (int) $cm->id, 'slot' => (int) $qa->get_slot()];
+    }
+
+    /**
+     * The timeline of how the answer was written, in the review for those who may see the reports of the quiz.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return string HTML
+     */
+    protected function timeline(question_attempt $qa, question_display_options $options): string {
+        if (!$options->readonly || !$this->class_work($qa)) {
+            return '';
+        }
+        $snapshots = history::snapshots($qa->get_step_iterator(), (string) $qa->get_question()->template);
+        if (!$snapshots) {
+            return '';
+        }
+        $stats = history::stats($snapshots, (string) $qa->get_last_qt_var('answer'));
+        $id = html_writer::random_id('qtype_codelab_timeline');
+        $this->page->requires->js_call_amd(
+            'qtype_codelab/history',
+            'init',
+            [$id, $snapshots, grader::unix((string) $qa->get_question()->template)]
+        );
+        return $this->render_from_template('qtype_codelab/timeline', [
+            'id' => $id,
+            'count' => count($snapshots),
+            'facts' => [
+                ['label' => get_string('historyruns', 'qtype_codelab'), 'value' => $stats['runs'] + $stats['tests']],
+                ['label' => get_string('historychecks', 'qtype_codelab'), 'value' => $stats['checks']],
+                ['label' => get_string('historyminutes', 'qtype_codelab'), 'value' => $stats['minutes']],
+                ['label' => get_string('historypastes', 'qtype_codelab'), 'value' => $stats['pastes']],
+                ['label' => get_string('historypasted', 'qtype_codelab'), 'value' => $stats['pasted'] . ' %'],
+            ],
+            'warning' => $stats['pasted'] >= 50,
+        ]);
     }
 
     /**
