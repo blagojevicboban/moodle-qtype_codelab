@@ -25,6 +25,14 @@ import {getString} from 'core/str';
 import {createEditor} from 'tiny_codelab/monaco';
 
 /**
+ * The language of the editors: an HTML/CSS/JS question (web) is written as HTML.
+ *
+ * @param {string} lang
+ * @returns {string}
+ */
+const editorLanguage = (lang) => (lang === 'web' ? 'html' : lang);
+
+/**
  * Attach a lazy-loaded ER diagram editor next to the SQL prefix editor when language is MySQL.
  *
  * @param {HTMLElement} afterEl element to place the toggle and ER host after
@@ -110,7 +118,7 @@ export const init = async() => {
             const label = document.querySelector(`label[for="${textarea.id}"]`);
             const editor = await createEditor(host, {
                 value: textarea.value,
-                lang: select ? select.value : 'c',
+                lang: select ? editorLanguage(select.value) : 'c',
                 minLines: 6,
                 maxLines: 25,
                 label: label ? label.textContent.trim() : '',
@@ -128,5 +136,6 @@ export const init = async() => {
             host.remove();
         }
     }
-    select?.addEventListener('change', () => editors.forEach((editor) => editor.setLanguage(select.value)));
+    select?.addEventListener('change', () => editors.forEach((editor) =>
+        editor.setLanguage(editorLanguage(select.value))));
 };

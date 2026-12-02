@@ -254,6 +254,10 @@ class grader {
      */
     public static function test_program(string $lang, string $program, string $code): string {
         $code = rtrim(self::unix($code), "\n");
+        // HTML/CSS/JS: the page and the assertion of the test (a page may have main( in its script).
+        if ($lang === 'web') {
+            return unittest::wrap('web', $program, $code);
+        }
         if (strpos($program, self::MARKER) !== false) {
             // The test code takes the indentation of the marker's line.
             return preg_replace_callback('/^([ \t]*)(.*?)' . preg_quote(self::MARKER, '/') . '/m', function ($m) use ($code) {

@@ -439,6 +439,20 @@
             "program": "a = 1\n",
             "code": "print(a)\r\n\r\n",
             "result": "a = 1\nprint(a)\n"
+        },
+        {
+            "name": "HTML/CSS/JS: the page and the assertion (quotes, a slash, Cyrillic, a tab)",
+            "lang": "web",
+            "program": "<h1 class=\"t\">Здраво</h1>\n<script>\tlet a = '</b>';</script>\n",
+            "code": "expect($('h1').textContent).toBe('Здраво');\r\n\r\n",
+            "result": "require('codelab-web.cjs').test(\"<h1 class=\\\"t\\\">Здраво</h1>\\n<script>\\tlet a = '</b>';</script>\\n\", async ({$, $$, text, style, click, type, submit, wait, expect, window, document}) => {\nexpect($('h1').textContent).toBe('Здраво');\n});\n"
+        },
+        {
+            "name": "HTML/CSS/JS: main( in the page does not change the program, the marker is not used",
+            "lang": "web",
+            "program": "<script>function main() {}</script>{{TEST}}\n",
+            "code": "click('#a');",
+            "result": "require('codelab-web.cjs').test(\"<script>function main() {}</script>{{TEST}}\\n\", async ({$, $$, text, style, click, type, submit, wait, expect, window, document}) => {\nclick('#a');\n});\n"
         }
     ],
     "program": [

@@ -61,6 +61,22 @@ final class unittest_test extends \basic_testcase {
     }
 
     /**
+     * HTML/CSS/JS: every non-empty test code is an assertion, wrapped with the page for the runner.
+     */
+    public function test_web_assertions(): void {
+        $this->assertTrue(unittest::is_unit_test('web', "expect(\$('h1').textContent).toBe('Hi');"));
+        $this->assertFalse(unittest::is_unit_test('web', ''));
+        $this->assertFalse(unittest::is_unit_test('web', "  \n"));
+        $program = grader::test_program('web', "<h1>Hi</h1>\n<script>function main() {}</script>\n", "click('#a');\n");
+        $this->assertStringStartsWith("require('codelab-web.cjs').test(\"<h1>Hi</h1>\\n<script>function main() {}</script>\\n\"",
+            $program);
+        $helpers = '$, $$, text, style, click, type, submit, wait, expect, window, document';
+        $this->assertStringContainsString("async ({" . $helpers . "}) => {\nclick('#a');\n});\n", $program);
+        // Invalid UTF-8 in a page does not break the program.
+        $this->assertStringContainsString('�', unittest::web("a\xffb", ''));
+    }
+
+    /**
      * Unit tests pass on exit status ok even when expected output is empty, and fail on assertion failure.
      */
     public function test_grader_unit_test_pass_and_fail(): void {

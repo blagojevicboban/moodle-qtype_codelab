@@ -45,7 +45,7 @@ class qtype_codelab extends question_type {
     /** Languages in the order they are offered. */
     const LANGUAGES = ['c', 'cpp', 'python', 'java', 'csharp', 'javascript', 'pascal', 'php', 'mysql',
         'typescript', 'bash', 'go', 'rust', 'r', 'ruby', 'lua', 'kotlin', 'perl', 'octave',
-        'julia', 'scheme', 'dart', 'scala', 'elixir', 'swift', 'haskell'];
+        'julia', 'scheme', 'dart', 'scala', 'elixir', 'swift', 'haskell', 'web'];
 
     /**
      * Extra fields kept in qtype_codelab_options (also used for backup, restore, import and export).
@@ -107,6 +107,10 @@ class qtype_codelab extends question_type {
         $options = [];
         foreach (array_intersect(self::LANGUAGES, $offered) as $lang) {
             $options[$lang] = get_string('lang_' . $lang, 'qtype_codelab');
+        }
+        // HTML/CSS/JS graded with assertions in jsdom: only when the CodeLab runner (0.30.0) reports it.
+        if (\tiny_codelab\local\interactive::graded_available('web') || $current === 'web') {
+            $options['web'] = get_string('lang_web', 'qtype_codelab');
         }
         return $options;
     }

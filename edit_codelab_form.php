@@ -165,6 +165,9 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addElement('header', 'testsheader', get_string('tests', 'qtype_codelab'));
         $mform->setExpanded('testsheader');
         $mform->addElement('static', 'testsnote', '', get_string('tests_desc', 'qtype_codelab'));
+        // HTML/CSS/JS: the test code is a JavaScript assertion on the page.
+        $mform->addElement('static', 'webtestsnote', '', get_string('webtests_desc', 'qtype_codelab'));
+        $mform->hideIf('webtestsnote', 'language', 'neq', 'web');
         $repeated = [
             $mform->createElement(
                 'textarea',

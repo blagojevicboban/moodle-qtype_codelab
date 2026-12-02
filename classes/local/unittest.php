@@ -45,6 +45,10 @@ class unittest {
         if ($testcode === '') {
             return false;
         }
+        // HTML/CSS/JS: every test is an assertion on the page (runner 0.30.0, web/codelab-web.cjs).
+        if ($lang === 'web') {
+            return trim($testcode) !== '';
+        }
         if ($lang === 'c' || $lang === 'cpp') {
             return (bool) preg_match(self::C_PATTERN, $testcode);
         }
@@ -52,6 +56,23 @@ class unittest {
             return (bool) preg_match(self::PY_PATTERN, $testcode);
         }
         return false;
+    }
+
+    /** The helpers an assertion of an HTML/CSS/JS test can use (web/codelab-web.cjs of the runner). */
+    const WEB_HELPERS = '$, $$, text, style, click, type, submit, wait, expect, window, document';
+
+    /**
+     * The program of an HTML/CSS/JS test: the page (the answer with the hidden code) as a JSON string, and the assertion
+     * run on it in jsdom by the CodeLab runner. It prints PASS, or FAIL: <message> on the standard error.
+     *
+     * @param string $html
+     * @param string $assertion JavaScript
+     * @return string
+     */
+    public static function web(string $html, string $assertion): string {
+        $page = json_encode($html, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        return "require('codelab-web.cjs').test(" . $page . ', async ({' . self::WEB_HELPERS . "}) => {\n"
+            . rtrim($assertion, "\n") . "\n});\n";
     }
 
     /**
@@ -63,6 +84,9 @@ class unittest {
      * @return string
      */
     public static function wrap(string $lang, string $program, string $testcode): string {
+        if ($lang === 'web') {
+            return self::web($program, $testcode);
+        }
         if ($lang === 'python') {
             return $program . "\n" . self::python_harness() . "\n" . $testcode . "\n";
         }

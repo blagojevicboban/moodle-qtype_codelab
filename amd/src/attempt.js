@@ -37,6 +37,23 @@ import Templates from 'core/templates';
 import {addClassWork} from './classwork';
 import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
+import {showWebPreview} from 'tiny_codelab/webpreview';
+
+/**
+ * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
+ *
+ * @param {string} lang
+ * @returns {string}
+ */
+export const editorLanguage = (lang) => (lang === 'web' ? 'html' : lang);
+
+/**
+ * Whether the program of a question reads input (SQL and HTML/CSS/JS do not).
+ *
+ * @param {string} lang
+ * @returns {boolean}
+ */
+const readsInput = (lang) => !['mysql', 'web'].includes(lang);
 
 /**
  * The program that is run: hidden code before and after the student's code (as grader::program on the server).
@@ -67,11 +84,29 @@ export const isUnitTest = (lang, testcode) => {
     if (!code) {
         return false;
     }
+    // HTML/CSS/JS: every test is an assertion on the page.
+    if (lang === 'web') {
+        return code.trim() !== '';
+    }
     if (lang === 'c' || lang === 'cpp') {
         return UNIT_C_RE.test(code);
     }
     return lang === 'python' && UNIT_PY_RE.test(code);
 };
+
+/** The helpers of an assertion of an HTML/CSS/JS test (unittest::WEB_HELPERS). */
+const WEB_HELPERS = '$, $$, text, style, click, type, submit, wait, expect, window, document';
+
+/**
+ * The program of an HTML/CSS/JS test (as unittest::web on the server): the page as a JSON string and the assertion,
+ * run in jsdom by the CodeLab runner 0.30.
+ *
+ * @param {string} html
+ * @param {string} assertion
+ * @returns {string}
+ */
+export const webTest = (html, assertion) => "require('codelab-web.cjs').test(" + JSON.stringify(html) +
+    `, async ({${WEB_HELPERS}}) => {\n${String(assertion || '').replace(/\n+$/, '')}\n});\n`;
 
 /**
  * Self-contained unit-test harness for C, C++ or Python (mirrors unittest::wrap on the server).
@@ -82,6 +117,9 @@ export const isUnitTest = (lang, testcode) => {
  * @returns {string}
  */
 const wrapUnitTest = (lang, whole, code) => {
+    if (lang === 'web') {
+        return webTest(whole, code);
+    }
     if (lang === 'python') {
         const harness = [
             'import sys as _cl_sys',
@@ -176,6 +214,9 @@ const wrapUnitTest = (lang, whole, code) => {
  */
 export const testProgram = (lang, whole, testcode) => {
     const code = (testcode || '').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+    if (lang === 'web') {
+        return webTest(whole, code);
+    }
     const at = whole.indexOf(MARKER);
     if (at >= 0) {
         const linestart = whole.lastIndexOf('\n', at) + 1;
@@ -530,7 +571,8 @@ const setupFileTabs = ({host, editor, config, textarea, parsons, s}) => {
     const tabs = questionFiles.length ? createFileTabs({
         host,
         editor,
-        lang: config.lang,
+        // HTML/CSS/JS: the main tab is index.html.
+        lang: editorLanguage(config.lang),
         initialMain: textarea.value,
         files: questionFiles,
         readOnlyMain: config.readonly || Boolean(parsons),
@@ -694,7 +736,7 @@ const setupSolutionDiff = (host, answer, config, s) => {
             diff = await createDiffEditor(box, {
                 original: answer,
                 modified: config.solution,
-                lang: config.lang,
+                lang: editorLanguage(config.lang),
                 label: s.comparesolution,
             });
         }
@@ -761,7 +803,7 @@ export const init = async(config) => {
     try {
         editor = await createEditor(host, {
             value: textarea.value,
-            lang: config.lang,
+            lang: editorLanguage(config.lang),
             // A Parsons problem is answered with the lines: the editor shows the program they make.
             readOnly: config.readonly || Boolean(parsons),
             noassist: config.noassist,
@@ -821,8 +863,9 @@ export const init = async(config) => {
     panel.tabIndex = 0;
     panel.setAttribute('aria-label', s.output);
     panel.hidden = true;
-    // SQL reads no input.
-    stdinLabel.hidden = stdin.hidden = config.lang === 'mysql';
+    // SQL and HTML/CSS/JS read no input (the class d-block would show the hidden label).
+    stdinLabel.hidden = stdin.hidden = !readsInput(config.lang);
+    stdinLabel.classList.toggle('d-block', !stdinLabel.hidden);
     tools.append(stdinLabel, stdin, runButton);
     [stepButton, stopButton, testsButton, tablesButton].filter(Boolean).forEach((b) => tools.append(b));
     const vars = document.createElement('div');
@@ -901,6 +944,21 @@ export const init = async(config) => {
     }
 
     runButton.addEventListener('click', async() => {
+        if (config.lang === 'web') {
+            // HTML/CSS/JS: Run shows the page (the Web Lab of tiny_codelab); the tests run it in jsdom on the server.
+            vars.hidden = true;
+            const offset = prefixLines(config.prefix);
+            editor.highlightLine(null);
+            await showWebPreview(panel, code(), questionFiles, {
+                onLine: (file, line) => {
+                    if (file === 'index.html' && line > offset) {
+                        editor.highlightLine(line - offset);
+                        editor.focus();
+                    }
+                },
+            });
+            return;
+        }
         if (session) {
             if (session.state === 'paused') {
                 session.resume();
