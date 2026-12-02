@@ -68,8 +68,8 @@ final class unittest_test extends \basic_testcase {
         $this->assertFalse(unittest::is_unit_test('web', ''));
         $this->assertFalse(unittest::is_unit_test('web', "  \n"));
         $program = grader::test_program('web', "<h1>Hi</h1>\n<script>function main() {}</script>\n", "click('#a');\n");
-        $this->assertStringStartsWith("require('codelab-web.cjs').test(\"<h1>Hi</h1>\\n<script>function main() {}</script>\\n\"",
-            $program);
+        $start = "require('codelab-web.cjs').test(\"<h1>Hi</h1>\\n<script>function main() {}</script>\\n\"";
+        $this->assertStringStartsWith($start, $program);
         $helpers = '$, $$, text, style, click, type, submit, wait, expect, window, document';
         $this->assertStringContainsString("async ({" . $helpers . "}) => {\nclick('#a');\n});\n", $program);
         // Invalid UTF-8 in a page does not break the program.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.24.0 (2026-12-02)
+## 1.24.1 (2026-12-02)
 
 - HTML / CSS / JS questions (language web): the answer is a page, and each test is a JavaScript assertion run on it in
   jsdom by the CodeLab runner 0.30, for example expect($('h1').textContent).toBe('Hello'); click('#add');
@@ -8,7 +8,7 @@
   the link and script elements of the page or added at the end. A failed assertion, or an error of a script with its
   file and line, fails the test like a unit test; hidden tests, weights and penalties work as for other languages.
 - In the attempt, Run shows the page (the Web Lab of tiny_codelab) and Run tests checks the visible tests on the
-  runner. The language is offered only when the runner reports it (requires tiny_codelab 1.45.1).
+  runner. The language is offered only when the runner reports it (requires tiny_codelab 1.45.2).
 
 ## 1.23.0 (2026-12-01)
 
