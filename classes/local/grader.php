@@ -260,13 +260,14 @@ class grader {
         if ($lang === 'web') {
             return unittest::wrap('web', $program, $code);
         }
-        // An HTTP server (it may have its own main()): the test follows the program, or takes the marker's place.
-        $http = unittest::is_http_test($lang, $code);
-        if ($http && strpos($program, self::MARKER) === false) {
+        // JavaScript and TypeScript (a program may have its own main()): the test follows the program, or takes the
+        // marker's place.
+        $js = unittest::is_js_test($lang, $code);
+        if ($js && strpos($program, self::MARKER) === false) {
             return unittest::wrap($lang, $program, $code);
         }
-        if ($http) {
-            $code = unittest::http($lang, $code);
+        if ($js) {
+            $code = unittest::js($lang, $code);
         }
         if (strpos($program, self::MARKER) !== false) {
             // The test code takes the indentation of the marker's line.

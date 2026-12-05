@@ -29,11 +29,17 @@ namespace qtype_codelab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class unittest {
+    /** Languages with assertion helpers: the editing form has the function call fields for them. */
+    const CALL_LANGUAGES = ['c', 'cpp', 'python', 'javascript', 'typescript'];
+
     /** Pattern matching C/C++ unit-test macros in test code. */
     const C_PATTERN = '/\b(?:TEST|ASSERT_EQ|ASSERT_NE|ASSERT_TRUE|ASSERT_FALSE|ASSERT_NEAR|ASSERT_STREQ)\s*\(/';
 
     /** Pattern matching Python unit-test helpers in test code. */
     const PY_PATTERN = '/\b(?:assert_eq|assert_ne|assert_true|assert_false|assert_near)\s*\(/';
+
+    /** Pattern matching the helpers of JavaScript and TypeScript tests (not methods such as t.assertTrue()). */
+    const JS_PATTERN = '/(?<![.\w$])(?:assertEq|assertNe|assertTrue|assertFalse|assertNear)\s*\(/';
 
     /** Pattern matching a call of request() (not of a method such as http.request()) in test code. */
     const HTTP_PATTERN = '/(?<![.\w$])request\s*\(/';
@@ -67,6 +73,33 @@ class unittest {
     }
 
     /**
+     * Whether a test is code of JavaScript or TypeScript that needs a harness: assertions or requests to a server.
+     *
+     * @param string $lang
+     * @param string $testcode
+     * @return bool
+     */
+    public static function is_js_test(string $lang, string $testcode): bool {
+        return self::is_http_test($lang, $testcode)
+            || (($lang === 'javascript' || $lang === 'typescript') && preg_match(self::JS_PATTERN, $testcode));
+    }
+
+    /**
+     * The code that follows a JavaScript or TypeScript program for a test (see is_js_test()). The helpers of the
+     * assertions are in a block of their own with the test code, so they do not clash with names of the program.
+     *
+     * @param string $lang javascript or typescript
+     * @param string $testcode
+     * @return string
+     */
+    public static function js(string $lang, string $testcode): string {
+        if (self::is_http_test($lang, $testcode)) {
+            return self::http($lang, $testcode);
+        }
+        return "{\n" . self::js_harness($lang) . "\n" . rtrim($testcode, "\n") . "\n}";
+    }
+
+    /**
      * Whether a test's code uses unit-test assertions for the given language.
      *
      * @param string $lang
@@ -87,7 +120,7 @@ class unittest {
         if ($lang === 'python') {
             return (bool) preg_match(self::PY_PATTERN, $testcode);
         }
-        return self::is_http_test($lang, $testcode);
+        return self::is_js_test($lang, $testcode);
     }
 
     /** The helpers an assertion of an HTML/CSS/JS test can use (web/codelab-web.cjs of the runner). */
@@ -119,8 +152,8 @@ class unittest {
         if ($lang === 'web') {
             return self::web($program, $testcode);
         }
-        if (self::is_http_test($lang, $testcode)) {
-            return rtrim($program, "\n") . "\n" . self::http($lang, $testcode) . "\n";
+        if (self::is_js_test($lang, $testcode)) {
+            return rtrim($program, "\n") . "\n" . self::js($lang, $testcode) . "\n";
         }
         if ($lang === 'python') {
             return $program . "\n" . self::python_harness() . "\n" . $testcode . "\n";
@@ -139,6 +172,65 @@ class unittest {
         $body = '    ' . str_replace("\n", "\n    ", $testcode);
         return $program . "\n" . $harness . "\nstatic void _cl_run(void)\n{\n" . $body . "\n}\n"
             . $main . "\n{\n    _cl_run();\n    return _cl_fail;\n}\n";
+    }
+
+    /**
+     * JavaScript and TypeScript assertion helpers; assertEq compares arrays, objects, Map and Set by value. They need
+     * only the process of Node.js, so they run on Jobe as on the CodeLab runner.
+     *
+     * @param string $lang javascript or typescript
+     * @return string
+     */
+    protected static function js_harness(string $lang): string {
+        return implode("\n", [
+            $lang === 'typescript' ? 'const _clProcess = (globalThis as any).process;'
+                : 'const _clProcess = globalThis.process;',
+            'const _clTag = (v) => Object.prototype.toString.call(v);',
+            'const _clEntries = (v) => { const list = []; v.forEach((value, key) => list.push([key, value]));',
+            '    return list; };',
+            'const _clSame = (a, b) => {',
+            '    if (a === b || (a !== a && b !== b)) { return true; }',
+            '    if (!a || !b || typeof a !== \'object\' || typeof b !== \'object\' || _clTag(a) !== _clTag(b)) {',
+            '        return false; }',
+            '    if (_clTag(a) === \'[object Date]\') { return _clSame(a.getTime(), b.getTime()); }',
+            '    if (_clTag(a) === \'[object RegExp]\') { return String(a) === String(b); }',
+            '    if (_clTag(a) === \'[object Map]\') { return a.size === b.size && _clEntries(a).every(([k, v]) =>',
+            '        b.has(k) && _clSame(v, b.get(k))); }',
+            '    if (_clTag(a) === \'[object Set]\') { return a.size === b.size && _clEntries(a).every(([v]) =>',
+            '        _clEntries(b).some(([w]) => _clSame(v, w))); }',
+            '    const keys = Object.keys(a);',
+            '    return keys.length === Object.keys(b).length && a.length === b.length',
+            '        && keys.every((k) => Object.prototype.hasOwnProperty.call(b, k) && _clSame(a[k], b[k]));',
+            '};',
+            'const _clShow = (v, depth = 0) => {',
+            '    if (typeof v === \'string\') { return JSON.stringify(v); }',
+            '    if (typeof v === \'bigint\') { return String(v) + \'n\'; }',
+            '    if (typeof v === \'function\') { return \'a function\'; }',
+            '    if (!v || typeof v !== \'object\') { return String(v); }',
+            '    if (typeof v.then === \'function\') { return \'a promise (use await)\'; }',
+            '    if (_clTag(v) === \'[object Date]\' || _clTag(v) === \'[object RegExp]\') { return String(v); }',
+            '    if (depth > 4) { return \'...\'; }',
+            '    const show = (x) => _clShow(x, depth + 1);',
+            '    if (Array.isArray(v)) { return \'[\' + v.map(show).join(\', \') + \']\'; }',
+            '    if (_clTag(v) === \'[object Map]\') { return \'Map {\' + _clEntries(v).map(([k, x]) => show(k) +',
+            '        \' => \' + show(x)).join(\', \') + \'}\'; }',
+            '    if (_clTag(v) === \'[object Set]\') { return \'Set {\' + _clEntries(v).map(([x]) =>',
+            '        show(x)).join(\', \') + \'}\'; }',
+            '    return \'{\' + Object.keys(v).map((k) => k + \': \' + show(v[k])).join(\', \') + \'}\';',
+            '};',
+            'const _clFail = (text, msg) => { _clProcess.stderr.write(\'FAIL: \' + text + (msg ? \': \' + msg : \'\') +',
+            '    \'\\n\'); _clProcess.exit(1); };',
+            'const assertTrue = (c, msg = \'\') => { if (!c) { _clFail(\'expected true, got \' + _clShow(c), msg); }',
+            '    };',
+            'const assertFalse = (c, msg = \'\') => { if (c) { _clFail(\'expected false, got \' + _clShow(c), msg); }',
+            '    };',
+            'const assertEq = (a, b, msg = \'\') => { if (!_clSame(a, b)) { _clFail(\'expected \' + _clShow(b) +',
+            '    \', got \' + _clShow(a), msg); } };',
+            'const assertNe = (a, b, msg = \'\') => { if (_clSame(a, b)) { _clFail(\'expected a value other than \' +',
+            '    _clShow(b), msg); } };',
+            'const assertNear = (a, b, eps = 1e-6, msg = \'\') => { if (!(Math.abs(a - b) <= eps)) {',
+            '    _clFail(\'expected \' + b + \' +- \' + eps + \', got \' + _clShow(a), msg); } };',
+        ]);
     }
 
     /**

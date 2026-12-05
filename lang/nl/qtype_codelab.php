@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'De modeloplossing faalde op deze invoer:';
 $string['template'] = 'Startcode';
 $string['template_help'] = 'Code waarmee studenten in de editor beginnen; mag leeg zijn.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumenten';
+$string['testcalln'] = 'Test {no}: functieaanroep';
+$string['testcalln_help'] = 'Een functie van het antwoord, de argumenten en het verwachte resultaat, geschreven in de taal van de vraag. Ze vullen de testcode met één controle (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), die u kunt aanpassen. Deze drie velden worden niet bewaard. In JavaScript en TypeScript kan de testcode <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> gebruiken; <code>assertEq</code> vergelijkt arrays en objecten op waarde.';
 $string['testcode'] = 'Testcode';
 $string['testcode_help'] = 'Code die in deze test wordt uitgevoerd, bijvoorbeeld een aanroep van de functie die de student schrijft: <code>printf("%d\\n", sum(2, 3));</code> of <code>print(sum(2, 3))</code>. Mag leeg zijn.
 
@@ -275,6 +278,7 @@ De test kan ook invoer hebben. Studenten zien de testcode van de niet-verborgen 
 $string['testcoden'] = 'Test {no}: testcode';
 $string['testexpected'] = 'Verwachte uitvoer';
 $string['testfailed'] = 'Test {$a}: gefaald';
+$string['testfunction'] = 'Functie';
 $string['testgot'] = 'Uitvoer';
 $string['testhidden'] = 'Verborgen voor studenten';
 $string['testinputn'] = 'Test {no}: invoer';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Verwachte inhoud van het uitvoerbestand';
 $string['testoutfile'] = 'Uitvoerbestand';
 $string['testoutfile_help'] = 'Naam van een bestand dat het programma moet schrijven, bijvoorbeeld <code>results.csv</code>. De test slaagt als de uitvoer en de inhoud van het bestand allebei zijn zoals verwacht; ze worden op dezelfde manier vergeleken. Laat de inhoud leeg om die uit de oplossing te halen. Vereist de CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: geslaagd';
+$string['testresult'] = 'Verwacht resultaat';
 $string['tests'] = 'Tests';
 $string['tests_desc'] = 'Elke test geeft het programma een invoer en vergelijkt de uitvoer met de verwachte uitvoer. Laat de verwachte uitvoer leeg om deze uit de oplossing te halen. Zonder tests beoordeelt de docent de antwoorden.';
 $string['testsetupn'] = 'Gegevens voor deze test (SQL)';

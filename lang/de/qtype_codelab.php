@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Die Musterlösung scheiterte bei dieser Eingabe:'
 $string['template'] = 'Startcode';
 $string['template_help'] = 'Code, mit dem die Lernenden im Editor beginnen; kann leer sein.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumente';
+$string['testcalln'] = 'Test {no}: Funktionsaufruf';
+$string['testcalln_help'] = 'Eine Funktion der Antwort, ihre Argumente und das erwartete Ergebnis, geschrieben in der Sprache der Frage. Daraus entsteht der Testcode mit einer Prüfung (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), den Sie ändern können. Diese drei Felder werden nicht gespeichert. In JavaScript und TypeScript kann der Testcode <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> verwenden; <code>assertEq</code> vergleicht Arrays und Objekte nach ihrem Wert.';
 $string['testcode'] = 'Testcode';
 $string['testcode_help'] = 'Code, der in diesem Test läuft, zum Beispiel ein Aufruf der Funktion, die der Lernende schreibt: <code>printf("%d\\n", sum(2, 3));</code> oder <code>print(sum(2, 3))</code>. Er kann leer sein.
 
@@ -275,6 +278,7 @@ Der Test kann auch eine Eingabe haben. Die Lernenden sehen den Testcode der nich
 $string['testcoden'] = 'Test {no}: Testcode';
 $string['testexpected'] = 'Erwartete Ausgabe';
 $string['testfailed'] = 'Test {$a}: nicht bestanden';
+$string['testfunction'] = 'Funktion';
 $string['testgot'] = 'Ausgabe';
 $string['testhidden'] = 'Vor den Lernenden verborgen';
 $string['testinputn'] = 'Test {no}: Eingabe';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Erwarteter Inhalt der Ausgabedatei';
 $string['testoutfile'] = 'Ausgabedatei';
 $string['testoutfile_help'] = 'Name einer Datei, die das Programm schreiben muss, zum Beispiel <code>results.csv</code>. Der Test ist bestanden, wenn Ausgabe und Inhalt der Datei wie erwartet sind; beide werden auf dieselbe Weise verglichen. Lassen Sie den Inhalt leer, um ihn aus der Lösung zu übernehmen. Benötigt den CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: bestanden';
+$string['testresult'] = 'Erwartetes Ergebnis';
 $string['tests'] = 'Tests';
 $string['tests_desc'] = 'Jeder Test gibt dem Programm eine Eingabe und vergleicht seine Ausgabe mit der erwarteten Ausgabe. Lassen Sie die erwartete Ausgabe leer, um sie aus der Lösung zu übernehmen. Ohne Tests bewertet die Lehrkraft die Antworten.';
 $string['testsetupn'] = 'Daten für diesen Test (SQL)';

@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'La solución modelo falló con esta entrada:';
 $string['template'] = 'Código inicial';
 $string['template_help'] = 'Código desde el que empiezan los estudiantes en el editor; puede estar vacío.';
 $string['test'] = 'Prueba';
+$string['testarguments'] = 'Argumentos';
+$string['testcalln'] = 'Prueba {no}: llamada a una función';
+$string['testcalln_help'] = 'Una función de la respuesta, sus argumentos y el resultado esperado, escritos en el lenguaje de la pregunta. Con ellos se rellena el código de la prueba con una comprobación (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), que se puede editar. Estos tres campos no se guardan. En JavaScript y TypeScript el código de la prueba puede usar <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compara arrays y objetos por valor.';
 $string['testcode'] = 'Código de la prueba';
 $string['testcode_help'] = 'Código que se ejecuta en esta prueba, por ejemplo una llamada a la función que escribe el estudiante: <code>printf("%d\\n", sum(2, 3));</code> o <code>print(sum(2, 3))</code>. Puede estar vacío.
 
@@ -275,6 +278,7 @@ La prueba también puede tener una entrada. Los estudiantes ven el código de la
 $string['testcoden'] = 'Prueba {no}: código de la prueba';
 $string['testexpected'] = 'Salida esperada';
 $string['testfailed'] = 'Prueba {$a}: no superada';
+$string['testfunction'] = 'Función';
 $string['testgot'] = 'Salida';
 $string['testhidden'] = 'Oculta a los estudiantes';
 $string['testinputn'] = 'Prueba {no}: entrada';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Contenido esperado del archivo de salida';
 $string['testoutfile'] = 'Archivo de salida';
 $string['testoutfile_help'] = 'Nombre de un archivo que el programa debe escribir, por ejemplo <code>results.csv</code>. La prueba se supera cuando la salida y el contenido del archivo son los esperados; ambos se comparan de la misma forma. Deje el contenido vacío para tomarlo de la solución. Requiere CodeLab runner.';
 $string['testpassed'] = 'Prueba {$a}: superada';
+$string['testresult'] = 'Resultado esperado';
 $string['tests'] = 'Pruebas';
 $string['tests_desc'] = 'Cada prueba da una entrada al programa y compara su salida con la salida esperada. Deje vacía la salida esperada para tomarla de la solución. Sin pruebas, el profesor califica las respuestas.';
 $string['testsetupn'] = 'Datos de esta prueba (SQL)';

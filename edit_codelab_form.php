@@ -193,6 +193,18 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addElement('static', 'webtestsnote', '', get_string('webtests_desc', 'qtype_codelab'));
         $mform->hideIf('webtestsnote', 'language', 'neq', 'web');
         $repeated = [
+            // A function call: fills the test code with one assertion (amd functioncall); not saved.
+            $mform->createElement('group', 'testcall', get_string('testcalln', 'qtype_codelab'), [
+                $mform->createElement('text', 'testfunction', '', ['size' => 14, 'class' => 'font-monospace',
+                    'placeholder' => get_string('testfunction', 'qtype_codelab'),
+                    'aria-label' => get_string('testfunction', 'qtype_codelab')]),
+                $mform->createElement('text', 'testarguments', '', ['size' => 20, 'class' => 'font-monospace',
+                    'placeholder' => get_string('testarguments', 'qtype_codelab'),
+                    'aria-label' => get_string('testarguments', 'qtype_codelab')]),
+                $mform->createElement('text', 'testresult', '', ['size' => 14, 'class' => 'font-monospace',
+                    'placeholder' => get_string('testresult', 'qtype_codelab'),
+                    'aria-label' => get_string('testresult', 'qtype_codelab')]),
+            ], ' ', false),
             $mform->createElement(
                 'textarea',
                 'testcode',
@@ -237,6 +249,10 @@ class qtype_codelab_edit_form extends question_edit_form {
             ], ' ', false),
         ];
         $options = [
+            'testfunction' => ['type' => PARAM_RAW],
+            'testarguments' => ['type' => PARAM_RAW],
+            'testresult' => ['type' => PARAM_RAW],
+            'testcall' => ['helpbutton' => ['testcalln', 'qtype_codelab']],
             'testcode' => ['type' => PARAM_RAW, 'helpbutton' => ['testcode', 'qtype_codelab']],
             'testsetup' => ['type' => PARAM_RAW, 'helpbutton' => ['testsetupn', 'qtype_codelab'],
                 'hideif' => ['language', 'neq', 'mysql']],
@@ -249,7 +265,7 @@ class qtype_codelab_edit_form extends question_edit_form {
             'testweight' => ['type' => PARAM_FLOAT],
         ];
         $count = max(self::START_TESTS, count($this->question->options->testlist ?? []) + 1);
-        $this->repeat_elements(
+        $repeats = $this->repeat_elements(
             $repeated,
             $count,
             $options,
@@ -259,6 +275,14 @@ class qtype_codelab_edit_form extends question_edit_form {
             get_string('addtests', 'qtype_codelab'),
             true
         );
+
+        // The function call fields only for the languages with assertion helpers.
+        $without = array_diff(array_keys($languages), \qtype_codelab\local\unittest::CALL_LANGUAGES);
+        for ($i = 0; $i < $repeats; $i++) {
+            foreach ($without as $other) {
+                $mform->hideIf("testcall[$i]", 'language', 'eq', $other);
+            }
+        }
 
         $mform->addElement(
             'advcheckbox',
@@ -323,6 +347,7 @@ class qtype_codelab_edit_form extends question_edit_form {
         $this->add_interactive_settings();
         $PAGE->requires->js_call_amd('qtype_codelab/edit', 'init');
         $PAGE->requires->js_call_amd('qtype_codelab/suggest', 'init');
+        $PAGE->requires->js_call_amd('qtype_codelab/functioncall', 'init');
     }
 
     /**

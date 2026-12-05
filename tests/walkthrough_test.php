@@ -194,6 +194,18 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringContainsString("qtype_codelab-line-diff\">2\u{00B7}\u{21B5}</span>", $this->currentoutput);
     }
 
+    public function test_feedback_of_function_tests_has_no_input_columns(): void {
+        $q = $this->make_question();
+        $q->tests = [['stdin' => '', 'expected' => '', 'code' => 'assert_eq(twice(2), 4)', 'hidden' => false, 'weight' => 1]];
+        $q->extra = ['status' => 'runtime', 'passed' => false, 'got' => '', 'stderr' => "FAIL: expected 4, got 2\n"];
+        $this->start_attempt_at_question($q, 'adaptive', 1);
+        $this->check(self::WRONG);
+        $this->render();
+        $this->assertStringContainsString('assert_eq(twice(2), 4)', $this->currentoutput);
+        $this->assertStringContainsString('FAIL: expected 4, got 2', $this->currentoutput);
+        $this->assertStringNotContainsString(get_string('testexpected', 'qtype_codelab'), $this->currentoutput);
+    }
+
     public function test_feedback_shows_the_output_file(): void {
         $q = $this->make_question();
         $q->tests[0] += ['outfile' => 'out.csv', 'outexpected' => 'total,4'];

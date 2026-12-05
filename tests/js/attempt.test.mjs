@@ -24,6 +24,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -34,6 +35,9 @@ const {program, testProgram, prefixLines, matches, firstDifference, displayLines
     seconds, megabytes, isUnitTest, blockPasting,
     fileAfter} =
     await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+
+const {functionCall} = await import('data:text/javascript;base64,' +
+    Buffer.from(read('../../amd/src/functioncall.js')).toString('base64'));
 
 const cases = JSON.parse(read('../fixtures/comparison-cases.json'));
 
@@ -195,3 +199,27 @@ test('fileAfter(): the file the program wrote, or the input file it left unchang
     assert.equal(fileAfter({}, given, 'out.csv'), null);
     assert.equal(fileAfter({}, undefined, 'out.csv'), null);
 });
+
+test('JavaScript assertions: the program of a test runs and compares by value', () => {
+    const run = (code) => spawnSync(process.execPath, ['-'], {input: testProgram('javascript',
+        'const pair = (a) => [a, {b: new Set([a])}];\n', code), encoding: 'utf8'});
+    const ok = run('assertEq(pair(1), [1, {b: new Set([1])}]);\nassertNe(pair(1), pair(2));\n' +
+        'assertNear(0.1 + 0.2, 0.3);\nassertEq(NaN, NaN);\nassertTrue(1);\nassertFalse(0);');
+    assert.equal(ok.status, 0, ok.stderr);
+    const wrong = run('assertEq(pair(1), [1, {b: new Set([2])}]);\nconsole.log("not reached");');
+    assert.equal(wrong.status, 1);
+    assert.equal(wrong.stderr, 'FAIL: expected [1, {b: Set {2}}], got [1, {b: Set {1}}]\n');
+    assert.equal(wrong.stdout, '');
+    assert.equal(run('assertEq(Promise.resolve(1), 1, "sum");').stderr, 'FAIL: expected 1, got a promise (use await): sum\n');
+});
+
+test('functionCall() writes one assertion in the syntax of the language', () => {
+    assert.equal(functionCall('python', 'add', '2, 3', '5'), 'assert_eq(add(2, 3), 5)');
+    assert.equal(functionCall('javascript', ' add ', '2, 3', '5'), 'assertEq(add(2, 3), 5);');
+    assert.equal(functionCall('c', 'add', '2, 3', '5'), 'ASSERT_EQ(add(2, 3), 5);');
+    assert.equal(functionCall('cpp', 'greet', '', '"Hi"'), 'ASSERT_STREQ(greet(), "Hi");');
+    assert.equal(functionCall('java', 'add', '1', '1'), '');
+    assert.equal(functionCall('python', '', '1', '1'), '');
+    assert.equal(functionCall('python', 'f', '1', ' '), '');
+});
+

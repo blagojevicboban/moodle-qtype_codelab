@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Vzorové řešení selhalo na tomto vstupu:';
 $string['template'] = 'Počáteční kód';
 $string['template_help'] = 'Kód, ze kterého žáci začínají v editoru; může být prázdný.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumenty';
+$string['testcalln'] = 'Test {no}: volání funkce';
+$string['testcalln_help'] = 'Funkce z odpovědi, její argumenty a očekávaný výsledek, zapsané v jazyce otázky. Vytvoří z nich kód testu s jedním ověřením (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), který lze upravit. Tato tři pole se neukládají. V JavaScriptu a TypeScriptu může kód testu používat <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porovnává pole a objekty podle hodnoty.';
 $string['testcode'] = 'Kód testu';
 $string['testcode_help'] = 'Kód spuštěný v tomto testu, například volání funkce, kterou píše žák: <code>printf("%d\\n", sum(2, 3));</code> nebo <code>print(sum(2, 3))</code>. Může být prázdný.
 
@@ -275,6 +278,7 @@ Test může mít i vstup. Žáci vidí kód testů, které nejsou skryté.';
 $string['testcoden'] = 'Test {no}: kód testu';
 $string['testexpected'] = 'Očekávaný výstup';
 $string['testfailed'] = 'Test {$a}: neprošel';
+$string['testfunction'] = 'Funkce';
 $string['testgot'] = 'Výstup';
 $string['testhidden'] = 'Skryté před žáky';
 $string['testinputn'] = 'Test {no}: vstup';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Očekávaný obsah výstupního souboru';
 $string['testoutfile'] = 'Výstupní soubor';
 $string['testoutfile_help'] = 'Název souboru, který má program zapsat, například <code>results.csv</code>. Test projde, když výstup i obsah souboru odpovídají očekávání; porovnávají se stejným způsobem. Obsah nechte prázdný, aby se převzal z řešení. Vyžaduje CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: prošel';
+$string['testresult'] = 'Očekávaný výsledek';
 $string['tests'] = 'Testy';
 $string['tests_desc'] = 'Každý test dá programu vstup a porovná jeho výstup s očekávaným výstupem. Nechte očekávaný výstup prázdný, aby se vzal z řešení. Bez testů odpovědi hodnotí učitel.';
 $string['testsetupn'] = 'Data pro tento test (SQL)';

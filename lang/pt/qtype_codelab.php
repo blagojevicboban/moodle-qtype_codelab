@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'A solução modelo falhou nesta entrada:';
 $string['template'] = 'Código inicial';
 $string['template_help'] = 'Código com que os alunos começam no editor; pode estar vazio.';
 $string['test'] = 'Teste';
+$string['testarguments'] = 'Argumentos';
+$string['testcalln'] = 'Teste {no}: chamada de função';
+$string['testcalln_help'] = 'Uma função da resposta, os seus argumentos e o resultado esperado, escritos na linguagem da pergunta. Preenchem o código do teste com uma verificação (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), que pode editar. Estes três campos não são guardados. Em JavaScript e TypeScript o código do teste pode usar <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compara arrays e objetos por valor.';
 $string['testcode'] = 'Código do teste';
 $string['testcode_help'] = 'Código executado neste teste, por exemplo uma chamada da função que o aluno escreve: <code>printf("%d\\n", sum(2, 3));</code> ou <code>print(sum(2, 3))</code>. Pode estar vazio.
 
@@ -275,6 +278,7 @@ O teste também pode ter uma entrada. Os alunos veem o código dos testes que n�
 $string['testcoden'] = 'Teste {no}: código do teste';
 $string['testexpected'] = 'Saída esperada';
 $string['testfailed'] = 'Teste {$a}: falhou';
+$string['testfunction'] = 'Função';
 $string['testgot'] = 'Saída';
 $string['testhidden'] = 'Oculto aos alunos';
 $string['testinputn'] = 'Teste {no}: entrada';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Conteúdo esperado do ficheiro de saída';
 $string['testoutfile'] = 'Ficheiro de saída';
 $string['testoutfile_help'] = 'Nome de um ficheiro que o programa deve escrever, por exemplo <code>results.csv</code>. O teste passa quando a saída e o conteúdo do ficheiro são os esperados; são comparados da mesma forma. Deixe o conteúdo vazio para o obter da solução. Requer o CodeLab runner.';
 $string['testpassed'] = 'Teste {$a}: passou';
+$string['testresult'] = 'Resultado esperado';
 $string['tests'] = 'Testes';
 $string['tests_desc'] = 'Cada teste dá uma entrada ao programa e compara a sua saída com a saída esperada. Deixe a saída esperada vazia para a tirar da solução. Sem testes, o professor avalia as respostas.';
 $string['testsetupn'] = 'Dados deste teste (SQL)';
