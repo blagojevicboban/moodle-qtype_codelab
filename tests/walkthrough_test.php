@@ -58,6 +58,8 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
             public $runs = 0;
             /** @var float|null seconds of each run, as the CodeLab runner reports them; null as from Jobe */
             public $time = null;
+            /** @var array more fields of each result, for example of an output file */
+            public $extra = [];
 
             /**
              * Fixed results instead of a run on Jobe.
@@ -80,7 +82,7 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
                         'got' => $answer === walkthrough_test::WRONG ? "2 \n" : '', 'cmpinfo' => '', 'stderr' => '',
                         'time' => $this->time,
                     ];
-                    $this->resultcache[$key] = array_fill(0, count($this->tests), $result);
+                    $this->resultcache[$key] = array_fill(0, count($this->tests), $this->extra + $result);
                 }
                 return \qtype_codelab\local\grader::apply_time_limit($this->resultcache[$key], (float) $this->timelimit);
             }
@@ -190,6 +192,30 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertSame(2, substr_count($this->currentoutput, 'qtype_codelab-line-diff'));
         $this->assertStringContainsString('qtype_codelab-line-diff">4</span>', $this->currentoutput);
         $this->assertStringContainsString("qtype_codelab-line-diff\">2\u{00B7}\u{21B5}</span>", $this->currentoutput);
+    }
+
+    public function test_feedback_shows_the_output_file(): void {
+        $q = $this->make_question();
+        $q->tests[0] += ['outfile' => 'out.csv', 'outexpected' => 'total,4'];
+        $q->extra = ['passed' => false, 'file' => 'total,5', 'filepassed' => false];
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        $this->process_submission(['answer' => self::RIGHT]);
+        $this->finish();
+        $this->render();
+        $this->assertStringContainsString(get_string('outfilename', 'qtype_codelab', 'out.csv'), $this->currentoutput);
+        $this->assertStringContainsString('qtype_codelab-line-diff">total,4</span>', $this->currentoutput);
+        $this->assertStringContainsString('qtype_codelab-line-diff">total,5</span>', $this->currentoutput);
+    }
+
+    public function test_feedback_says_that_the_output_file_is_missing(): void {
+        $q = $this->make_question();
+        $q->tests[0] += ['outfile' => 'out.csv', 'outexpected' => 'total,4'];
+        $q->extra = ['passed' => false, 'file' => null, 'filepassed' => false];
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        $this->process_submission(['answer' => self::RIGHT]);
+        $this->finish();
+        $this->render();
+        $this->assertStringContainsString(get_string('outfilemissing', 'qtype_codelab', 'out.csv'), $this->currentoutput);
     }
 
     public function test_time_limit_fails_a_right_but_slow_answer(): void {

@@ -31,7 +31,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 // them and nothing runs when the module loads, so the module is loaded without its import lines.
 const source = read('../../amd/src/attempt.js').replace(/^import .*;$/gm, '');
 const {program, testProgram, prefixLines, matches, firstDifference, displayLines, runPool, PARALLEL_TESTS, tooSlow,
-    seconds, megabytes, isUnitTest, blockPasting} =
+    seconds, megabytes, isUnitTest, blockPasting,
+    fileAfter} =
     await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 const cases = JSON.parse(read('../fixtures/comparison-cases.json'));
@@ -183,4 +184,14 @@ test('blockPasting stops paste and drop before the editor sees them and says why
     } finally {
         globalThis.document = saved;
     }
+});
+
+test('fileAfter(): the file the program wrote, or the input file it left unchanged', () => {
+    const given = [{name: 'in.csv', text: 'a'}, {name: 'log.txt', text: 'old'}];
+    const result = {files: [{name: 'log.txt', text: 'new'}, {name: 'out.csv', text: ''}]};
+    assert.equal(fileAfter(result, given, 'out.csv'), '');
+    assert.equal(fileAfter(result, given, 'log.txt'), 'new');
+    assert.equal(fileAfter(result, given, 'in.csv'), 'a');
+    assert.equal(fileAfter({}, given, 'out.csv'), null);
+    assert.equal(fileAfter({}, undefined, 'out.csv'), null);
 });

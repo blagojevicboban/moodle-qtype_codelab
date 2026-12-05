@@ -401,7 +401,8 @@ const button = (text, style) => {
  * @param {boolean} [config.nopaste] pasting and dropping text into the editor is blocked
  * @param {string} config.prefix
  * @param {string} config.suffix
- * @param {Array<{stdin: string, expected: string, code: string}>} config.tests tests that are not hidden
+ * @param {Array<{stdin: string, expected: string, code: string, outfile: string, outexpected: string}>} config.tests
+ *     tests that are not hidden
  * @param {string} config.comparison exact, spaces, numbers or regex
  * @param {number} config.tolerance for the comparison numbers
  * @param {number} config.contextid
@@ -612,6 +613,43 @@ const formatStats = (time, memory, s) => {
 };
 
 /**
+ * The text of a file after a run: as the program wrote it, or the input file of this name that it left as it was (as
+ * grader::file_after on the server).
+ *
+ * @param {{files: (Array<{name: string, text: string}>|undefined)}} result run result
+ * @param {Array<{name: string, text: string}>} given input files of the question
+ * @param {string} name
+ * @returns {?string} null when there is no such file
+ */
+export const fileAfter = (result, given, name) =>
+    [...(result.files || []), ...(given || [])].find((file) => file.name === name)?.text ?? null;
+
+/**
+ * Add the comparison of an expected and an actual text to a test item.
+ *
+ * @param {HTMLElement} item
+ * @param {Object} config question config
+ * @param {Object} texts
+ * @param {string} texts.expected
+ * @param {?string} texts.got null when there is no file
+ * @param {string} [texts.stdin]
+ * @param {string} [texts.title] heading of the comparison (the output file)
+ * @param {string} [texts.missing] shown instead of the actual text when got is null
+ */
+const addComparison = async(item, config, {expected, got, stdin = '', title = '', missing = ''}) => {
+    const differs = got === null ? null : firstDifference(expected, got, config.comparison);
+    const {html, js} = await Templates.renderForPromise('qtype_codelab/testcompare', {
+        title,
+        stdin,
+        expected: {lines: displayLines(expected, differs)},
+        got: {lines: got === null ? [{text: missing, differs: true}] : displayLines(got, differs)},
+    });
+    const detail = document.createElement('div');
+    item.append(detail);
+    Templates.replaceNodeContents(detail, html, js);
+};
+
+/**
  * Render one test result item in "Run the tests".
  *
  * @param {Object} args
@@ -625,7 +663,10 @@ const formatStats = (time, memory, s) => {
  */
 const renderTestItem = async({i, tc, result, unitFail, config, s}) => {
     const unitTest = isUnitTest(config.lang, tc.code) && tc.expected.trim() === '';
-    const same = !unitFail && (unitTest || matches(tc.expected, result.stdout, config.comparison, config.tolerance));
+    const printed = !unitFail && (unitTest || matches(tc.expected, result.stdout, config.comparison, config.tolerance));
+    const file = tc.outfile ? fileAfter(result, config.files, tc.outfile) : null;
+    const wrote = !tc.outfile || (file !== null && matches(tc.outexpected, file, config.comparison, config.tolerance));
+    const same = printed && wrote;
     const time = typeof result.time === 'number' ? result.time : null;
     const memory = typeof result.memory === 'number' && result.memory > 0 ? result.memory : null;
     const slow = tooSlow(time, config.timelimit);
@@ -644,16 +685,15 @@ const renderTestItem = async({i, tc, result, unitFail, config, s}) => {
         detail.className = 'mb-1 small text-danger';
         detail.textContent = (result.stderr || '').trim();
         item.append(detail);
-    } else if (!same) {
-        const differs = firstDifference(tc.expected, result.stdout, config.comparison);
-        const {html, js} = await Templates.renderForPromise('qtype_codelab/testcompare', {
-            stdin: tc.stdin,
-            expected: {lines: displayLines(tc.expected, differs)},
-            got: {lines: displayLines(result.stdout, differs)},
-        });
-        const detail = document.createElement('div');
-        item.append(detail);
-        Templates.replaceNodeContents(detail, html, js);
+    } else {
+        if (!printed) {
+            await addComparison(item, config, {stdin: tc.stdin, expected: tc.expected, got: result.stdout});
+        }
+        if (!wrote) {
+            await addComparison(item, config, {expected: tc.outexpected, got: file,
+                title: s.outfilename.replace('{$a}', tc.outfile),
+                missing: s.outfilemissing.replace('{$a}', tc.outfile)});
+        }
     }
     return {item, ok};
 };
@@ -780,8 +820,8 @@ export const blockPasting = (host, message, enabled = true) => {
  * @param {string} key
  * @returns {string}
  */
-const stringComponent = (key) => (key.startsWith('test') || ['runtests', 'tooslow', 'nopastenotice'].includes(key)
-    ? 'qtype_codelab' : 'tiny_codelab');
+const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile')
+    || ['runtests', 'tooslow', 'nopastenotice'].includes(key) ? 'qtype_codelab' : 'tiny_codelab');
 
 export const init = async(config) => {
     const modes = runModes(config);
@@ -791,7 +831,7 @@ export const init = async(config) => {
     }
     const keys = ['run', 'input', 'output', 'runtests', 'testpassed', 'testfailed', 'testsof', 'testtime', 'testtimemem',
         'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen', 'filescount', 'sqlschema',
-        'comparesolution', 'hidediff', 'nopastenotice'];
+        'comparesolution', 'hidediff', 'nopastenotice', 'outfilename', 'outfilemissing'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
 

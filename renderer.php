@@ -92,7 +92,8 @@ class qtype_codelab_renderer extends qtype_renderer {
         if ($question->showtests && !$options->readonly) {
             foreach ($question->tests as $tc) {
                 if (!$tc['hidden']) {
-                    $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? ''];
+                    $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? '',
+                        'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? ''];
                 }
             }
         }
@@ -292,13 +293,29 @@ class qtype_codelab_renderer extends qtype_renderer {
             if ($question->language === 'mysql' && !$r['passed'] && $r['status'] === 'ok') {
                 $rowdiff = $this->row_difference($tc['expected'], $r['got']);
             }
+            // The output file of the test, under both outputs.
+            $wantfile = '';
+            $gotfile = '';
+            if (($tc['outfile'] ?? '') !== '') {
+                $text = $r['file'] ?? null;
+                $line = empty($r['filepassed']) && $text !== null
+                    ? grader::first_difference($tc['outexpected'], $text, $question->comparison) : null;
+                $title = html_writer::div(
+                    s(get_string('outfilename', 'qtype_codelab', $tc['outfile'])),
+                    'qtype_codelab-outfile small fw-bold'
+                );
+                $wantfile = $title . $this->output_lines($tc['outexpected'], $line);
+                $gotfile = $title . ($text === null
+                    ? html_writer::div(s(get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])), 'text-danger')
+                    : $this->output_lines($text, $line));
+            }
             $table->data[] = array_merge(
                 [$i + 1],
                 $withcode ? [html_writer::tag('pre', s($tc['code'] ?? ''))] : [],
                 [
                     html_writer::tag('pre', s($tc['stdin'])),
-                    $this->output_lines($tc['expected'], $differs),
-                    $this->output_lines($got, $differs) . $slow . $rowdiff,
+                    $this->output_lines($tc['expected'], $differs) . $wantfile,
+                    $this->output_lines($got, $differs) . $gotfile . $slow . $rowdiff,
                     $mark,
                 ]
             );
