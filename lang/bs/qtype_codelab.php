@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Bilježi kako se pišu odgovori u pitanjima sa
 $string['historyslider'] = 'Snimak';
 $string['historytitle'] = 'Kako je odgovor pisan (snimaka: {$a})';
 $string['historywarning'] = 'Više od pola ovog odgovora ubačeno je odjednom.';
+$string['httpneedsrunner'] = 'Test HTTP servera (request) moguć je samo kada se programi ovog jezika ocjenjuju na CodeLab runneru.';
 $string['importcr'] = 'Uvoz iz CodeRunner XML-a';
 $string['importcr_category'] = 'Ciljna kategorija pitanja';
 $string['importcr_done'] = 'Uvezeno {$a->converted} CodeLab pitanja ({$a->skipped} preskočeno).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Kod koji se izvršava u ovom testu, na primjer poziv
 * Ako kod poslije učenikova programa ima oznaku <code>{{TEST}}</code>, na primjer u funkciji main koju vi pišete, kod testa dolazi na njezino mjesto.
 * Inače C ili C++ program bez funkcije main dobija je: <code>int main(void) { test code return 0; }</code>.
 * U ostalim jezicima kod testa dodaje se na kraj programa.
+* U JavaScriptu i TypeScriptu kod testa koji poziva <code>request(</code> testira HTTP server koji program pokreće, na primjer <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (potreban je CodeLab runner).
 
 Test može imati i ulaz. Učenici vide kod testova koji nisu skriveni.';
 $string['testcoden'] = 'Test {no}: kod testa';

@@ -73,6 +73,32 @@ const MARKER = '{{TEST}}';
 const UNIT_C_RE = /\b(?:TEST|ASSERT_EQ|ASSERT_NE|ASSERT_TRUE|ASSERT_FALSE|ASSERT_NEAR|ASSERT_STREQ)\s*\(/;
 const UNIT_PY_RE = /\b(?:assert_eq|assert_ne|assert_true|assert_false|assert_near)\s*\(/;
 
+/** A call of request(), not of a method such as http.request() (unittest::HTTP_PATTERN). */
+const HTTP_RE = /(?<![.\w$])request\s*\(/;
+
+/**
+ * Whether a test sends requests to the HTTP server of the program (as unittest::is_http_test on the server).
+ *
+ * @param {string} lang
+ * @param {string} testcode
+ * @returns {boolean}
+ */
+const isHttpTest = (lang, testcode) => (lang === 'javascript' || lang === 'typescript') &&
+    HTTP_RE.test(testcode) && !testcode.includes('codelab-http.cjs');
+
+/**
+ * The code after the program of an HTTP server test (as unittest::http on the server), run by the CodeLab runner.
+ *
+ * @param {string} lang javascript or typescript
+ * @param {string} assertion
+ * @returns {string}
+ */
+const httpTest = (lang, assertion) => {
+    const file = lang === 'typescript' ? '/box/prog.ts' : '/box/prog.js';
+    return `;(typeof require === 'function' ? require : process.getBuiltinModule('module').createRequire('${file}'))` +
+        `('codelab-http.cjs').test(async ({request, expect}) => {\n${assertion.replace(/\n+$/, '')}\n});`;
+};
+
 /**
  * Whether a test's code uses unit-test assertions (as unittest::is_unit_test on the server).
  *
@@ -92,7 +118,10 @@ export const isUnitTest = (lang, testcode) => {
     if (lang === 'c' || lang === 'cpp') {
         return UNIT_C_RE.test(code);
     }
-    return lang === 'python' && UNIT_PY_RE.test(code);
+    if (lang === 'python') {
+        return UNIT_PY_RE.test(code);
+    }
+    return isHttpTest(lang, code);
 };
 
 /** The helpers of an assertion of an HTML/CSS/JS test (unittest::WEB_HELPERS). */
@@ -218,11 +247,16 @@ export const testProgram = (lang, whole, testcode) => {
     if (lang === 'web') {
         return webTest(whole, code);
     }
+    const http = isHttpTest(lang, code);
+    const added = http ? httpTest(lang, code) : code;
     const at = whole.indexOf(MARKER);
+    if (http && at < 0) {
+        return `${whole.replace(/\n+$/, '')}\n${added}\n`;
+    }
     if (at >= 0) {
         const linestart = whole.lastIndexOf('\n', at) + 1;
         const indent = whole.slice(linestart, at).match(/^[ \t]*/)[0];
-        return whole.slice(0, at) + code.split('\n').join('\n' + indent) + whole.slice(at + MARKER.length);
+        return whole.slice(0, at) + added.split('\n').join('\n' + indent) + whole.slice(at + MARKER.length);
     }
     if (code === '') {
         return whole;

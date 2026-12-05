@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Καταγραφή του τρόπου γρα�
 $string['historyslider'] = 'Στιγμιότυπο';
 $string['historytitle'] = 'Πώς γράφτηκε η απάντηση ({$a} στιγμιότυπα)';
 $string['historywarning'] = 'Πάνω από το μισό αυτής της απάντησης εισήχθη μαζί.';
+$string['httpneedsrunner'] = 'Η δοκιμή διακομιστή HTTP (request) είναι δυνατή μόνο όταν τα προγράμματα αυτής της γλώσσας βαθμολογούνται στο CodeLab runner.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Κώδικας που εκτελείται σε αυ
 * Αν ο κώδικας μετά το πρόγραμμα του μαθητή περιέχει τον δείκτη <code>{{TEST}}</code>, για παράδειγμα μέσα σε μια main που γράφετε, ο κώδικας δοκιμής παίρνει τη θέση του.
 * Διαφορετικά, ένα πρόγραμμα C ή C++ χωρίς main αποκτά μία: <code>int main(void) { κώδικας δοκιμής return 0; }</code>.
 * Σε άλλες γλώσσες ο κώδικας δοκιμής προστίθεται στο τέλος του προγράμματος.
+* Σε JavaScript και TypeScript, ο κώδικας δοκιμής που καλεί <code>request(</code> ελέγχει τον διακομιστή HTTP που ξεκινά το πρόγραμμα, για παράδειγμα <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (απαιτεί το CodeLab runner).
 
 Η δοκιμή μπορεί επίσης να έχει είσοδο. Οι μαθητές βλέπουν τον κώδικα δοκιμής των μη κρυφών δοκιμών.';
 $string['testcoden'] = 'Δοκιμή {no}: κώδικας δοκιμής';

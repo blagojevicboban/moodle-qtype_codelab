@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Înregistrează cum sunt scrise răspunsurile 
 $string['historyslider'] = 'Instantaneu';
 $string['historytitle'] = 'Cum a fost scris răspunsul ({$a} instantanee)';
 $string['historywarning'] = 'Peste jumătate din acest răspuns a fost inserată deodată.';
+$string['httpneedsrunner'] = 'Un test al unui server HTTP (request) este posibil doar când programele în acest limbaj sunt notate pe CodeLab runner.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Cod rulat în acest test, de exemplu un apel al func
 * Dacă codul de după programul elevului conține marcajul <code>{{TEST}}</code>, de exemplu în interiorul unui main scris de dumneavoastră, codul de test îi ia locul.
 * Altfel, un program C sau C++ fără main primește unul: <code>int main(void) { test code return 0; }</code>.
 * În alte limbaje, codul de test este adăugat la sfârșitul programului.
+* În JavaScript și TypeScript, codul de test care apelează <code>request(</code> testează serverul HTTP pornit de program, de exemplu <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (necesită CodeLab runner).
 
 Testul poate avea și date de intrare. Elevii văd codul de test pentru testele care nu sunt ascunse.';
 $string['testcoden'] = 'Test {no}: cod de test';

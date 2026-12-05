@@ -77,6 +77,26 @@ final class unittest_test extends \basic_testcase {
     }
 
     /**
+     * JavaScript and TypeScript: test code that calls request() tests the HTTP server of the program.
+     */
+    public function test_http_assertions(): void {
+        $code = "expect((await request('GET', '/')).status).toBe(200);";
+        $this->assertTrue(unittest::is_unit_test('javascript', $code));
+        $this->assertTrue(unittest::is_unit_test('typescript', 'const r = await request ("GET", "/");'));
+        $this->assertFalse(unittest::is_unit_test('javascript', 'console.log(sum(2, 3));'));
+        $this->assertFalse(unittest::is_unit_test('javascript', 'http.request(options);'));
+        $this->assertFalse(unittest::is_unit_test('javascript', 'myrequest(1);'));
+        $this->assertFalse(unittest::is_unit_test('python', $code));
+        // Test code that loads the helper itself is run as it is.
+        $own = "require('codelab-http.cjs').test(({request}) => request('GET', '/'));";
+        $this->assertFalse(unittest::is_unit_test('javascript', $own));
+        $program = unittest::wrap('javascript', "listen()\n", $code);
+        $this->assertStringStartsWith("listen()\n;(typeof require === 'function'", $program);
+        $this->assertStringContainsString("createRequire('/box/prog.js')", $program);
+        $this->assertStringEndsWith("async ({request, expect}) => {\n{$code}\n});\n", $program);
+    }
+
+    /**
      * Unit tests pass on exit status ok even when expected output is empty, and fail on assertion failure.
      */
     public function test_grader_unit_test_pass_and_fail(): void {

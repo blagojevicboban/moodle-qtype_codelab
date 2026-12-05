@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Zaznamenávat, jak vznikají odpovědi v otáz
 $string['historyslider'] = 'Snímek';
 $string['historytitle'] = 'Jak vznikla odpověď (snímků: {$a})';
 $string['historywarning'] = 'Více než polovina této odpovědi byla vložena najednou.';
+$string['httpneedsrunner'] = 'Test serveru HTTP (request) lze provést, jen když se programy tohoto jazyka hodnotí na CodeLab runneru.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Kód spuštěný v tomto testu, například volání
 * Pokud kód za programem žáka obsahuje značku <code>{{TEST}}</code>, například ve funkci main, kterou píšete vy, kód testu přijde na její místo.
 * Jinak program v C nebo C++ bez funkce main dostane jednu: <code>int main(void) { test code return 0; }</code>.
 * V ostatních jazycích se kód testu přidá na konec programu.
+* V JavaScriptu a TypeScriptu kód testu, který volá <code>request(</code>, testuje server HTTP spuštěný programem, například <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (vyžaduje CodeLab runner).
 
 Test může mít i vstup. Žáci vidí kód testů, které nejsou skryté.';
 $string['testcoden'] = 'Test {no}: kód testu';

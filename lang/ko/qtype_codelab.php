@@ -119,6 +119,7 @@ $string['historysetting_desc'] = '이 옵션이 켜진 문제에서 답안 작�
 $string['historyslider'] = '스냅숏';
 $string['historytitle'] = '답안 작성 과정 (스냅숏 {$a}개)';
 $string['historywarning'] = '이 답안의 절반 이상이 한 번에 삽입되었습니다.';
+$string['httpneedsrunner'] = 'HTTP 서버 테스트(request)는 이 언어의 프로그램을 CodeLab runner에서 채점할 때만 가능합니다.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = '이 테스트에서 실행할 코드입니다(예: �
 * 학생 프로그램 뒤의 코드에 <code>{{TEST}}</code> 표시자가 있으면(예: 직접 작성한 main 내부), 그 자리에 테스트 코드가 들어갑니다.
 * 그렇지 않으면 main이 없는 C 또는 C++ 프로그램에 자동으로 <code>int main(void) { test code return 0; }</code>가 추가됩니다.
 * 다른 언어에서는 테스트 코드가 프로그램 끝에 추가됩니다.
+* JavaScript와 TypeScript에서 <code>request(</code>를 호출하는 테스트 코드는 프로그램이 시작한 HTTP 서버를 테스트합니다(예: <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code>, CodeLab runner 필요).
 
 테스트에는 입력을 함께 둘 수도 있습니다. 숨김 처리되지 않은 테스트의 테스트 코드는 학생에게 보입니다.';
 $string['testcoden'] = '테스트 {no}: 테스트 코드';

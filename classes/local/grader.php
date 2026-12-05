@@ -260,6 +260,14 @@ class grader {
         if ($lang === 'web') {
             return unittest::wrap('web', $program, $code);
         }
+        // An HTTP server (it may have its own main()): the test follows the program, or takes the marker's place.
+        $http = unittest::is_http_test($lang, $code);
+        if ($http && strpos($program, self::MARKER) === false) {
+            return unittest::wrap($lang, $program, $code);
+        }
+        if ($http) {
+            $code = unittest::http($lang, $code);
+        }
         if (strpos($program, self::MARKER) !== false) {
             // The test code takes the indentation of the marker's line.
             return preg_replace_callback('/^([ \t]*)(.*?)' . preg_quote(self::MARKER, '/') . '/m', function ($m) use ($code) {
@@ -500,6 +508,17 @@ class grader {
     }
 
     /**
+     * Whether HTTP servers of programs of a language can be tested: the helper that sends the requests is part of the
+     * CodeLab runner.
+     *
+     * @param string $lang javascript or typescript
+     * @return bool
+     */
+    public static function tests_servers(string $lang): bool {
+        return \tiny_codelab\local\backend::on_runner($lang);
+    }
+
+    /**
      * The text of a file after a run: as the program wrote it, or the input file of this name that it left as it was.
      *
      * @param array $run result of a run, with 'files' (the files created or changed) when there are any
@@ -542,8 +561,11 @@ class grader {
         string $std = ''
     ): array {
         $results = [];
-        // Without the runner a test of an output file cannot be checked: the teacher grades the answer.
-        if (array_filter($tests, fn($tc) => ($tc['outfile'] ?? '') !== '') && !self::checks_files($lang)) {
+        // Without the runner a test of an output file or of an HTTP server cannot be checked: the teacher grades the
+        // answer.
+        $needsfiles = array_filter($tests, fn($tc) => ($tc['outfile'] ?? '') !== '');
+        $needsserver = array_filter($tests, fn($tc) => unittest::is_http_test($lang, $tc['code'] ?? ''));
+        if (($needsfiles && !self::checks_files($lang)) || ($needsserver && !self::tests_servers($lang))) {
             return array_map(fn() => ['status' => 'notconfigured', 'passed' => false, 'got' => '', 'cmpinfo' => '',
                 'stderr' => '', 'time' => null, 'memory' => null], $tests);
         }

@@ -119,6 +119,7 @@ $string['historysetting_desc'] = '在启用此选项的题目中记录答案的�
 $string['historyslider'] = '快照';
 $string['historytitle'] = '答案的编写过程（{$a} 个快照）';
 $string['historywarning'] = '此答案超过一半是一次插入的。';
+$string['httpneedsrunner'] = '只有当该语言的程序在 CodeLab runner 上评分时才能测试 HTTP 服务器（request）。';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = '在此测试中运行的代码，例如调用学生�
 * 如果学生程序后的后置代码包含标记 <code>{{TEST}}</code>（例如在你编写的 main 函数中），测试代码将替换该标记。
 * 否则，没有 main 函数的 C 或 C++ 程序会自动包裹为：<code>int main(void) { test code return 0; }</code>。
 * 在其他语言中，测试代码会追加到程序末尾。
+* 在 JavaScript 和 TypeScript 中，调用 <code>request(</code> 的测试代码会测试程序启动的 HTTP 服务器，例如 <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code>（需要 CodeLab runner）。
 
 测试也可以包含输入数据。学生可以看到非隐藏测试的测试代码。';
 $string['testcoden'] = '测试 {no}：测试代码';

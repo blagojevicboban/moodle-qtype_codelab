@@ -406,6 +406,9 @@ class qtype_codelab_edit_form extends question_edit_form {
             $isunit = \qtype_codelab\local\unittest::is_unit_test($lang, $tcode);
             // A test of an output file may expect that the program prints nothing.
             $hasfile = $outfile !== '' && $outexpected !== '';
+            if (\qtype_codelab\local\unittest::is_http_test($lang, $tcode) && !grader::tests_servers($lang)) {
+                $errors["testcode[$i]"] = get_string('httpneedsrunner', 'qtype_codelab');
+            }
             if ($used && $expected === '' && !$hassolution && !$isunit && !$hasfile) {
                 $errors["testexpected[$i]"] = get_string('noexpected', 'qtype_codelab');
             } else if ($regex && $expected !== '' && !grader::regex_valid($expected)) {

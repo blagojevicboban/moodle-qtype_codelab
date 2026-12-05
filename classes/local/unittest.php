@@ -17,7 +17,8 @@
 namespace qtype_codelab\local;
 
 /**
- * Self-contained unit-test harness for C, C++ and Python test code: supports TEST(name) { ... } blocks and
+ * Unit-test harnesses of test code (HTML/CSS/JS and HTTP servers use helpers of the CodeLab runner).
+ * The self-contained harness of C, C++ and Python supports TEST(name) { ... } blocks and
  * ASSERT_EQ / ASSERT_NE / ASSERT_TRUE / ASSERT_FALSE / ASSERT_NEAR / ASSERT_STREQ (and assert_* in Python).
  *
  * When a test uses these macros or helpers, the program exits 0 if all assertions pass, or prints a concise
@@ -33,6 +34,37 @@ class unittest {
 
     /** Pattern matching Python unit-test helpers in test code. */
     const PY_PATTERN = '/\b(?:assert_eq|assert_ne|assert_true|assert_false|assert_near)\s*\(/';
+
+    /** Pattern matching a call of request() (not of a method such as http.request()) in test code. */
+    const HTTP_PATTERN = '/(?<![.\w$])request\s*\(/';
+
+    /**
+     * Whether a test sends requests to the HTTP server of a JavaScript or TypeScript program. Test code that loads
+     * codelab-http.cjs itself is run as it is.
+     *
+     * @param string $lang
+     * @param string $testcode
+     * @return bool
+     */
+    public static function is_http_test(string $lang, string $testcode): bool {
+        return ($lang === 'javascript' || $lang === 'typescript') && preg_match(self::HTTP_PATTERN, $testcode)
+            && strpos($testcode, 'codelab-http.cjs') === false;
+    }
+
+    /**
+     * The code after the program of an HTTP server test: the assertion run by web/codelab-http.cjs of the CodeLab
+     * runner, which sends the requests and prints PASS, or FAIL: <message> on the standard error. An ES module has no
+     * require, so it is created. The semicolon ends the last statement of the program.
+     *
+     * @param string $lang javascript or typescript
+     * @param string $assertion
+     * @return string
+     */
+    public static function http(string $lang, string $assertion): string {
+        $file = $lang === 'typescript' ? '/box/prog.ts' : '/box/prog.js';
+        return ";(typeof require === 'function' ? require : process.getBuiltinModule('module').createRequire('{$file}'))"
+            . "('codelab-http.cjs').test(async ({request, expect}) => {\n" . rtrim($assertion, "\n") . "\n});";
+    }
 
     /**
      * Whether a test's code uses unit-test assertions for the given language.
@@ -55,7 +87,7 @@ class unittest {
         if ($lang === 'python') {
             return (bool) preg_match(self::PY_PATTERN, $testcode);
         }
-        return false;
+        return self::is_http_test($lang, $testcode);
     }
 
     /** The helpers an assertion of an HTML/CSS/JS test can use (web/codelab-web.cjs of the runner). */
@@ -78,7 +110,7 @@ class unittest {
     /**
      * Wrap a student program and unit-test code with the self-contained assertion harness.
      *
-     * @param string $lang c, cpp or python
+     * @param string $lang c, cpp, python, web, javascript or typescript
      * @param string $program student's program (with prefix/suffix)
      * @param string $testcode test code containing TEST(...) and/or ASSERT_*(...)
      * @return string
@@ -86,6 +118,9 @@ class unittest {
     public static function wrap(string $lang, string $program, string $testcode): string {
         if ($lang === 'web') {
             return self::web($program, $testcode);
+        }
+        if (self::is_http_test($lang, $testcode)) {
+            return rtrim($program, "\n") . "\n" . self::http($lang, $testcode) . "\n";
         }
         if ($lang === 'python') {
             return $program . "\n" . self::python_harness() . "\n" . $testcode . "\n";

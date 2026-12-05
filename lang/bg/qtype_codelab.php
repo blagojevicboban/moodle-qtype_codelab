@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Записвай как се пишат отг
 $string['historyslider'] = 'Снимка';
 $string['historytitle'] = 'Как е писан отговорът ({$a} снимки)';
 $string['historywarning'] = 'Над половината от този отговор е вмъкнат наведнъж.';
+$string['httpneedsrunner'] = 'Тест на HTTP сървър (request) е възможен само когато програмите на този език се оценяват от CodeLab runner.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Код, който се изпълнява в тоз
 * Ако кодът след програмата на обучаемия съдържа маркера <code>{{TEST}}</code>, например вътре в написана от вас функция main, тестовият код заема неговото място.
 * В противен случай програма на C или C++ без main получава такава: <code>int main(void) { test code return 0; }</code>.
 * При другите езици тестовият код се добавя в края на програмата.
+* В JavaScript и TypeScript код на тест, който извиква <code>request(</code>, проверява HTTP сървъра, стартиран от програмата, например <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (нужен е CodeLab runner).
 
 Тестът може да има и вход. Обучаемите виждат тестовия код на тестовете, които не са скрити.';
 $string['testcoden'] = 'Тест {no}: тестов код';
