@@ -265,7 +265,7 @@ $string['template_help'] = 'Kod od kog učenici počinju u editoru; može da bud
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argumenti';
 $string['testcalln'] = 'Test {no}: poziv funkcije';
-$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti i očekivani rezultat, napisani na jeziku pitanja. Od njih nastaje kod testa sa jednom proverom (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), koji možete da menjate. Ova tri polja se ne čuvaju. U JavaScript-u i TypeScript-u kod testa može da koristi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> poredi nizove i objekte po vrednosti.';
+$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti i očekivani rezultat, napisani na jeziku pitanja. Od njih nastaje kod testa sa jednom proverom (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), koji možete da menjate. Ova tri polja se ne čuvaju. U Java, C# (<code>AssertEq</code>…), JavaScript-u i TypeScript-u kod testa može da koristi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> poredi nizove i objekte po vrednosti.';
 $string['testcode'] = 'Kod testa';
 $string['testcode_help'] = 'Kod koji se izvršava u ovom testu, na primer poziv funkcije koju piše učenik: <code>printf("%d\\n", zbir(2, 3));</code> ili <code>print(zbir(2, 3))</code>. Može biti prazan.
 

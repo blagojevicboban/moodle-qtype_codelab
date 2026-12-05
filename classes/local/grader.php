@@ -269,12 +269,20 @@ class grader {
         if ($js) {
             $code = unittest::js($lang, $code);
         }
+        // Java and C#: a class with main is added around the test; at a marker only the class of the helpers.
+        if (unittest::is_class_test($lang, $code)) {
+            if (strpos($program, self::MARKER) === false) {
+                return unittest::wrap($lang, $program, $code);
+            }
+            $helpers = unittest::assert_class($lang) . "\n";
+            if ($lang === 'java') {
+                $code = preg_replace(unittest::JAVA_PATTERN, 'CodelabAssert.$0', $code);
+                return self::at_marker($program, $code) . $helpers;
+            }
+            return "using static CodelabAssert;\n" . self::at_marker($program, $code) . $helpers;
+        }
         if (strpos($program, self::MARKER) !== false) {
-            // The test code takes the indentation of the marker's line.
-            return preg_replace_callback('/^([ \t]*)(.*?)' . preg_quote(self::MARKER, '/') . '/m', function ($m) use ($code) {
-                $lines = explode("\n", $code);
-                return $m[1] . $m[2] . implode("\n" . $m[1], $lines);
-            }, $program, 1);
+            return self::at_marker($program, $code);
         }
         if ($code === '') {
             return $program;
@@ -288,6 +296,20 @@ class grader {
             return $program . "\n" . $main . "\n{\n" . $body . "\n    return 0;\n}\n";
         }
         return $program . $code . "\n";
+    }
+
+    /**
+     * The program with the test code in the place of the marker, indented as the marker's line.
+     *
+     * @param string $program a program with the marker
+     * @param string $code
+     * @return string
+     */
+    protected static function at_marker(string $program, string $code): string {
+        return preg_replace_callback('/^([ \t]*)(.*?)' . preg_quote(self::MARKER, '/') . '/m', function ($m) use ($code) {
+            $lines = explode("\n", $code);
+            return $m[1] . $m[2] . implode("\n" . $m[1], $lines);
+        }, $program, 1);
     }
 
     /**

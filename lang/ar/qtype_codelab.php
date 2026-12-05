@@ -265,7 +265,7 @@ $string['template_help'] = 'الشيفرة التي يبدأ منها الطلا
 $string['test'] = 'اختبار';
 $string['testarguments'] = 'الوسائط';
 $string['testcalln'] = 'الاختبار {no}: استدعاء دالة';
-$string['testcalln_help'] = 'دالة من الإجابة ووسائطها والنتيجة المتوقعة، مكتوبة بلغة السؤال. تملأ شيفرة الاختبار بتحقق واحد (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>) يمكنك تعديله. لا تُحفظ هذه الحقول الثلاثة. في JavaScript و TypeScript يمكن لشيفرة الاختبار استخدام <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>؛ ويقارن <code>assertEq</code> المصفوفات والكائنات حسب القيمة.';
+$string['testcalln_help'] = 'دالة من الإجابة ووسائطها والنتيجة المتوقعة، مكتوبة بلغة السؤال. تملأ شيفرة الاختبار بتحقق واحد (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>) يمكنك تعديله. لا تُحفظ هذه الحقول الثلاثة. في Java, C# (<code>AssertEq</code>…), JavaScript و TypeScript يمكن لشيفرة الاختبار استخدام <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>؛ ويقارن <code>assertEq</code> المصفوفات والكائنات حسب القيمة.';
 $string['testcode'] = 'شيفرة الاختبار';
 $string['testcode_help'] = 'شيفرة تُشغَّل في هذا الاختبار، مثل استدعاء الدالة التي يكتبها الطالب: <code>printf("%d\\n", sum(2, 3));</code> أو <code>print(sum(2, 3))</code>. يمكن أن تكون فارغة.
 

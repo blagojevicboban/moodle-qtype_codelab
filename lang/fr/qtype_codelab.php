@@ -265,7 +265,7 @@ $string['template_help'] = 'Code dont les élèves partent dans l\'éditeur ; pe
 $string['test'] = 'Test';
 $string['testarguments'] = 'Arguments';
 $string['testcalln'] = 'Test {no} : appel de fonction';
-$string['testcalln_help'] = 'Une fonction de la réponse, ses arguments et le résultat attendu, écrits dans le langage de la question. Ils remplissent le code du test avec une vérification (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), que vous pouvez modifier. Ces trois champs ne sont pas enregistrés. En JavaScript et TypeScript, le code du test peut utiliser <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> ; <code>assertEq</code> compare les tableaux et les objets par valeur.';
+$string['testcalln_help'] = 'Une fonction de la réponse, ses arguments et le résultat attendu, écrits dans le langage de la question. Ils remplissent le code du test avec une vérification (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), que vous pouvez modifier. Ces trois champs ne sont pas enregistrés. En Java, C# (<code>AssertEq</code>…), JavaScript et TypeScript, le code du test peut utiliser <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> ; <code>assertEq</code> compare les tableaux et les objets par valeur.';
 $string['testcode'] = 'Code du test';
 $string['testcode_help'] = 'Code exécuté dans ce test, par exemple un appel de la fonction que l\'élève écrit : <code>printf("%d\\n", sum(2, 3));</code> ou <code>print(sum(2, 3))</code>. Il peut être vide.
 

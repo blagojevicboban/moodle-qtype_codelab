@@ -265,7 +265,7 @@ $string['template_help'] = 'Öğrencilerin düzenleyicide başlayacağı kod; bo
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argümanlar';
 $string['testcalln'] = 'Test {no}: fonksiyon çağrısı';
-$string['testcalln_help'] = 'Yanıttaki bir fonksiyon, argümanları ve beklenen sonuç, sorunun dilinde yazılır. Bunlar test kodunu düzenleyebileceğiniz tek bir denetimle (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>) doldurur. Bu üç alan kaydedilmez. JavaScript ve TypeScript\'te test kodu <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> kullanabilir; <code>assertEq</code> dizileri ve nesneleri değerlerine göre karşılaştırır.';
+$string['testcalln_help'] = 'Yanıttaki bir fonksiyon, argümanları ve beklenen sonuç, sorunun dilinde yazılır. Bunlar test kodunu düzenleyebileceğiniz tek bir denetimle (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>) doldurur. Bu üç alan kaydedilmez. Java, C# (<code>AssertEq</code>…), JavaScript ve TypeScript\'te test kodu <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> kullanabilir; <code>assertEq</code> dizileri ve nesneleri değerlerine göre karşılaştırır.';
 $string['testcode'] = 'Test kodu';
 $string['testcode_help'] = 'Bu testte çalıştırılan kod, örneğin öğrencinin yazdığı fonksiyonun bir çağrısı: <code>printf("%d\\n", sum(2, 3));</code> veya <code>print(sum(2, 3))</code>. Boş olabilir.
 

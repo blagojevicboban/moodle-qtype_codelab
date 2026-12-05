@@ -265,7 +265,7 @@ $string['template_help'] = '学生开始作答时编辑器中预置的代码，�
 $string['test'] = '测试';
 $string['testarguments'] = '参数';
 $string['testcalln'] = '测试 {no}：函数调用';
-$string['testcalln_help'] = '按题目语言的写法填写答案中的函数、参数和预期结果。它们会生成包含一个断言（<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>）的测试代码，您可以修改。这三个字段不会保存。在 JavaScript 和 TypeScript 中，测试代码可以使用 <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>；<code>assertEq</code> 按值比较数组和对象。';
+$string['testcalln_help'] = '按题目语言的写法填写答案中的函数、参数和预期结果。它们会生成包含一个断言（<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>）的测试代码，您可以修改。这三个字段不会保存。在 Java, C# (<code>AssertEq</code>…), JavaScript 和 TypeScript 中，测试代码可以使用 <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>；<code>assertEq</code> 按值比较数组和对象。';
 $string['testcode'] = '测试代码';
 $string['testcode_help'] = '在此测试中运行的代码，例如调用学生编写的函数：<code>printf("%d\\n", sum(2, 3));</code> 或 <code>print(sum(2, 3))</code>。可留空。
 

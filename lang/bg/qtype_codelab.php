@@ -265,7 +265,7 @@ $string['template_help'] = 'Код, от който обучаемите зап�
 $string['test'] = 'Тест';
 $string['testarguments'] = 'Аргументи';
 $string['testcalln'] = 'Тест {no}: извикване на функция';
-$string['testcalln_help'] = 'Функция от отговора, нейните аргументи и очакваният резултат, записани на езика на въпроса. От тях се попълва кодът на теста с една проверка (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), който можете да редактирате. Тези три полета не се записват. В JavaScript и TypeScript кодът на теста може да използва <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> сравнява масиви и обекти по стойност.';
+$string['testcalln_help'] = 'Функция от отговора, нейните аргументи и очакваният резултат, записани на езика на въпроса. От тях се попълва кодът на теста с една проверка (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), който можете да редактирате. Тези три полета не се записват. В Java, C# (<code>AssertEq</code>…), JavaScript и TypeScript кодът на теста може да използва <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> сравнява масиви и обекти по стойност.';
 $string['testcode'] = 'Тестов код';
 $string['testcode_help'] = 'Код, който се изпълнява в този тест, например извикване на функцията, написана от обучаемия: <code>printf("%d\\n", sum(2, 3));</code> или <code>print(sum(2, 3))</code>. Може да е празен.
 

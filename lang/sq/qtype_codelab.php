@@ -265,7 +265,7 @@ $string['template_help'] = 'Kodi nga i cili fillojnë nxënësit në redaktor; m
 $string['test'] = 'Testi';
 $string['testarguments'] = 'Argumentet';
 $string['testcalln'] = 'Testi {no}: thirrje funksioni';
-$string['testcalln_help'] = 'Një funksion i përgjigjes, argumentet e tij dhe rezultati i pritur, të shkruara në gjuhën e pyetjes. Ato plotësojnë kodin e testit me një kontroll (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), të cilin mund ta ndryshoni. Këto tri fusha nuk ruhen. Në JavaScript dhe TypeScript kodi i testit mund të përdorë <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> krahason vargjet dhe objektet sipas vlerës.';
+$string['testcalln_help'] = 'Një funksion i përgjigjes, argumentet e tij dhe rezultati i pritur, të shkruara në gjuhën e pyetjes. Ato plotësojnë kodin e testit me një kontroll (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), të cilin mund ta ndryshoni. Këto tri fusha nuk ruhen. Në Java, C# (<code>AssertEq</code>…), JavaScript dhe TypeScript kodi i testit mund të përdorë <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> krahason vargjet dhe objektet sipas vlerës.';
 $string['testcode'] = 'Kodi i testit';
 $string['testcode_help'] = 'Kodi që ekzekutohet në këtë test, për shembull thirrja e funksionit që shkruan nxënësi: <code>printf("%d\\n", sum(2, 3));</code> ose <code>print(sum(2, 3))</code>. Mund të jetë bosh.
 

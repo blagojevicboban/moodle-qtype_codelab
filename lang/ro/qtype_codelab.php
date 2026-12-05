@@ -265,7 +265,7 @@ $string['template_help'] = 'Codul de la care pornesc elevii în editor; poate fi
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argumente';
 $string['testcalln'] = 'Testul {no}: apel de funcție';
-$string['testcalln_help'] = 'O funcție din răspuns, argumentele ei și rezultatul așteptat, scrise în limbajul întrebării. Ele completează codul testului cu o verificare (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), pe care o puteți modifica. Aceste trei câmpuri nu se salvează. În JavaScript și TypeScript codul testului poate folosi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compară tablourile și obiectele după valoare.';
+$string['testcalln_help'] = 'O funcție din răspuns, argumentele ei și rezultatul așteptat, scrise în limbajul întrebării. Ele completează codul testului cu o verificare (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), pe care o puteți modifica. Aceste trei câmpuri nu se salvează. În Java, C# (<code>AssertEq</code>…), JavaScript și TypeScript codul testului poate folosi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compară tablourile și obiectele după valoare.';
 $string['testcode'] = 'Cod de test';
 $string['testcode_help'] = 'Cod rulat în acest test, de exemplu un apel al funcției scrise de elev: <code>printf("%d\\n", sum(2, 3));</code> sau <code>print(sum(2, 3))</code>. Poate fi gol.
 

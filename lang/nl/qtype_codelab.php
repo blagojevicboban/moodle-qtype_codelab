@@ -265,7 +265,7 @@ $string['template_help'] = 'Code waarmee studenten in de editor beginnen; mag le
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argumenten';
 $string['testcalln'] = 'Test {no}: functieaanroep';
-$string['testcalln_help'] = 'Een functie van het antwoord, de argumenten en het verwachte resultaat, geschreven in de taal van de vraag. Ze vullen de testcode met één controle (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), die u kunt aanpassen. Deze drie velden worden niet bewaard. In JavaScript en TypeScript kan de testcode <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> gebruiken; <code>assertEq</code> vergelijkt arrays en objecten op waarde.';
+$string['testcalln_help'] = 'Een functie van het antwoord, de argumenten en het verwachte resultaat, geschreven in de taal van de vraag. Ze vullen de testcode met één controle (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), die u kunt aanpassen. Deze drie velden worden niet bewaard. In Java, C# (<code>AssertEq</code>…), JavaScript en TypeScript kan de testcode <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> gebruiken; <code>assertEq</code> vergelijkt arrays en objecten op waarde.';
 $string['testcode'] = 'Testcode';
 $string['testcode_help'] = 'Code die in deze test wordt uitgevoerd, bijvoorbeeld een aanroep van de functie die de student schrijft: <code>printf("%d\\n", sum(2, 3));</code> of <code>print(sum(2, 3))</code>. Mag leeg zijn.
 
