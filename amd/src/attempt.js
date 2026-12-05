@@ -81,7 +81,7 @@ const TYPE_RE = /(?<![.\w])(?:class|interface|enum|record|struct|namespace)\s+[A
 const PUBLIC_RE = new RegExp('\\bpublic\\s+(?=(?:(?:abstract|final|sealed|non-sealed|static|strictfp)\\s+)*' +
     '(?:class|interface|enum|record|@interface)\\b)', 'g');
 const JAVA_IMPORT_RE = /^[ \t]*(?:import|package)\s+(?:static\s+)?[\w.]+(?:\.\*)?\s*;[ \t]*$\n?/gm;
-const CSHARP_USING_RE = /^[ \t]*using\s+(?:static\s+)?[\w.]+(?:\s*=\s*[\w.<>\[\], ]+)?\s*;[ \t]*$\n?/gm;
+const CSHARP_USING_RE = /^[ \t]*using\s+(?:static\s+)?[\w.]+(?:\s*=\s*[\w.<>[\], ]+)?\s*;[ \t]*$\n?/gm;
 
 /** The class with the assertion helpers of Java and C# (as unittest::assert_class). */
 const ASSERT_CLASS = {
