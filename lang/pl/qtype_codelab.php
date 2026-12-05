@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Rozwiązanie wzorcowe zawiodło na tym wejściu:'
 $string['template'] = 'Kod początkowy';
 $string['template_help'] = 'Kod, od którego uczniowie zaczynają w edytorze; może być pusty.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumenty';
+$string['testcalln'] = 'Test {no}: wywołanie funkcji';
+$string['testcalln_help'] = 'Funkcja z odpowiedzi, jej argumenty i oczekiwany wynik, zapisane w języku pytania. Wypełniają kod testu jedną asercją (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), którą można edytować. Te trzy pola nie są zapisywane. W JavaScript i TypeScript kod testu może używać <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porównuje tablice i obiekty według wartości.';
 $string['testcode'] = 'Kod testu';
 $string['testcode_help'] = 'Kod uruchamiany w tym teście, na przykład wywołanie funkcji, którą pisze uczeń: <code>printf("%d\\n", sum(2, 3));</code> lub <code>print(sum(2, 3))</code>. Może być pusty.
 
@@ -275,6 +278,7 @@ Test może też mieć dane wejściowe. Uczniowie widzą kod testów, które nie 
 $string['testcoden'] = 'Test {no}: kod testu';
 $string['testexpected'] = 'Oczekiwany wynik';
 $string['testfailed'] = 'Test {$a}: niezaliczony';
+$string['testfunction'] = 'Funkcja';
 $string['testgot'] = 'Wynik';
 $string['testhidden'] = 'Ukryty przed uczniami';
 $string['testinputn'] = 'Test {no}: dane wejściowe';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Oczekiwana zawartość pliku wyjściowego';
 $string['testoutfile'] = 'Plik wyjściowy';
 $string['testoutfile_help'] = 'Nazwa pliku, który program ma zapisać, na przykład <code>results.csv</code>. Test jest zaliczony, gdy wyjście i zawartość pliku są zgodne z oczekiwanymi; są porównywane w ten sam sposób. Pozostaw zawartość pustą, aby pobrać ją z rozwiązania. Wymaga CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: zaliczony';
+$string['testresult'] = 'Oczekiwany wynik';
 $string['tests'] = 'Testy';
 $string['tests_desc'] = 'Każdy test podaje programowi dane wejściowe i porównuje jego wynik z oczekiwanym. Zostaw oczekiwany wynik pusty, aby wziąć go z rozwiązania. Bez testów odpowiedzi ocenia nauczyciel.';
 $string['testsetupn'] = 'Dane dla tego testu (SQL)';

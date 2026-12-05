@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'La soluzione modello è fallita con questo input:
 $string['template'] = 'Codice iniziale';
 $string['template_help'] = 'Codice da cui gli studenti partono nell\'editor; può essere vuoto.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argomenti';
+$string['testcalln'] = 'Test {no}: chiamata di funzione';
+$string['testcalln_help'] = 'Una funzione della risposta, i suoi argomenti e il risultato atteso, scritti nel linguaggio della domanda. Compilano il codice del test con una verifica (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), che si può modificare. Questi tre campi non vengono salvati. In JavaScript e TypeScript il codice del test può usare <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> confronta array e oggetti per valore.';
 $string['testcode'] = 'Codice del test';
 $string['testcode_help'] = 'Codice eseguito in questo test, per esempio una chiamata della funzione che lo studente scrive: <code>printf("%d\\n", sum(2, 3));</code> o <code>print(sum(2, 3))</code>. Può essere vuoto.
 
@@ -275,6 +278,7 @@ Il test può avere anche un input. Gli studenti vedono il codice dei test che no
 $string['testcoden'] = 'Test {no}: codice del test';
 $string['testexpected'] = 'Output atteso';
 $string['testfailed'] = 'Test {$a}: non superato';
+$string['testfunction'] = 'Funzione';
 $string['testgot'] = 'Output';
 $string['testhidden'] = 'Nascosto agli studenti';
 $string['testinputn'] = 'Test {no}: input';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Contenuto atteso del file di output';
 $string['testoutfile'] = 'File di output';
 $string['testoutfile_help'] = 'Nome di un file che il programma deve scrivere, per esempio <code>results.csv</code>. Il test è superato quando l\'output e il contenuto del file sono quelli attesi; sono confrontati nello stesso modo. Lasciare vuoto il contenuto per prenderlo dalla soluzione. Richiede CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: superato';
+$string['testresult'] = 'Risultato atteso';
 $string['tests'] = 'Test';
 $string['tests_desc'] = 'Ogni test dà un input al programma e confronta il suo output con l\'output atteso. Lascia vuoto l\'output atteso per prenderlo dalla soluzione. Senza test, il docente valuta le risposte.';
 $string['testsetupn'] = 'Dati per questo test (SQL)';

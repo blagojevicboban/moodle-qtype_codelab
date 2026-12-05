@@ -242,11 +242,17 @@ class qtype_codelab_renderer extends qtype_renderer {
         $table->attributes['class'] = 'generaltable qtype_codelab-results';
         // The column of the test code only when a visible test has one.
         $withcode = (bool) array_filter($question->tests, fn($tc) => !$tc['hidden'] && ($tc['code'] ?? '') !== '');
+        // A function test (assertions, no input and no expected output) has no columns of input and expected output:
+        // when every visible test is one, the table has none.
+        $isfunction = fn(array $tc) => \qtype_codelab\local\unittest::is_unit_test($question->language, $tc['code'] ?? '')
+            && $question->language !== 'web' && ($tc['stdin'] ?? '') === '' && ($tc['expected'] ?? '') === ''
+            && ($tc['outfile'] ?? '') === '';
+        $onlyfunctions = !array_filter($question->tests, fn($tc) => !$tc['hidden'] && !$isfunction($tc));
         $table->head = array_merge(
             [get_string('test', 'qtype_codelab')],
             $withcode ? [get_string('testcode', 'qtype_codelab')] : [],
-            [get_string('teststdin', 'qtype_codelab'), get_string('testexpected', 'qtype_codelab'),
-                get_string('testgot', 'qtype_codelab'), '']
+            $onlyfunctions ? [] : [get_string('teststdin', 'qtype_codelab'), get_string('testexpected', 'qtype_codelab')],
+            [get_string('testgot', 'qtype_codelab'), '']
         );
         // Hidden tests are given only as a count, so their order does not tell which input failed.
         $hidden = ['passed' => 0, 'total' => 0];
@@ -270,6 +276,16 @@ class qtype_codelab_renderer extends qtype_renderer {
                     ])
                     : get_string('testtime', 'qtype_codelab', self::seconds((float) $r['time']));
                 $mark .= html_writer::div($metrics, 'qtype_codelab-time small text-muted text-nowrap');
+            }
+            if ($isfunction($tc)) {
+                $cell = new html_table_cell($this->function_result($r, (float) $question->timelimit));
+                $cell->colspan = $onlyfunctions ? 1 : 3;
+                $table->data[] = array_merge(
+                    [$i + 1],
+                    $withcode ? [html_writer::tag('pre', s($tc['code']))] : [],
+                    [$cell, $mark]
+                );
+                continue;
             }
             $got = $r['got'];
             // The first line that differs is marked in both outputs; not when the program did not end well.
@@ -325,6 +341,35 @@ class qtype_codelab_renderer extends qtype_renderer {
         }
         if ($hidden['total']) {
             $out .= html_writer::div(get_string('hiddensummary', 'qtype_codelab', $hidden), 'qtype_codelab-hidden');
+        }
+        return $out;
+    }
+
+    /**
+     * The result of a function test: what the program printed, and the failure or PASS.
+     *
+     * @param array $r result of the test
+     * @param float $limit time limit per test in seconds, 0 for none
+     * @return string
+     */
+    protected function function_result(array $r, float $limit): string {
+        $lines = [rtrim((string) $r['got'], "\n")];
+        $failure = trim((string) $r['stderr']);
+        if ($r['status'] === 'compile') {
+            $lines[] = get_string('status_compile', 'tiny_codelab') . "\n" . ($r['cmpinfo'] ?? '');
+        } else if ($r['status'] === 'runtime' && strpos($failure, 'FAIL:') !== false) {
+            $lines[] = $failure;
+        } else if ($r['status'] !== 'ok') {
+            $lines[] = get_string('status_' . $r['status'], 'tiny_codelab') . ($failure !== '' ? "\n" . $failure : '');
+        } else if (!preg_match('/^PASS$/m', $lines[0])) {
+            $lines[] = 'PASS';
+        }
+        $out = html_writer::tag('pre', s(implode("\n", array_filter($lines, fn($line) => $line !== ''))));
+        if ($r['slow']) {
+            $out .= html_writer::div(get_string('tooslow', 'qtype_codelab', [
+                'time' => self::seconds((float) $r['time']),
+                'limit' => format_float($limit, 2, true, true),
+            ]), 'qtype_codelab-slow text-danger');
         }
         return $out;
     }

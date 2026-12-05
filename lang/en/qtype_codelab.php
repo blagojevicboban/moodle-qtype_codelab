@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'The model solution failed on this input:';
 $string['template'] = 'Starting code';
 $string['template_help'] = 'Code students start from in the editor; may be empty.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Arguments';
+$string['testcalln'] = 'Test {no}: function call';
+$string['testcalln_help'] = 'A function of the answer, its arguments and the expected result, written in the language of the question. They fill the test code with one assertion (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), which you can edit. These three fields are not saved. In JavaScript and TypeScript the test code can use <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compares arrays and objects by value.';
 $string['testcode'] = 'Test code';
 $string['testcode_help'] = 'Code run in this test, for example a call of the function the student writes: <code>printf("%d\\n", sum(2, 3));</code> or <code>print(sum(2, 3))</code>. It may be empty.
 
@@ -275,6 +278,7 @@ The test can also have an input. Students see the test code of the tests that ar
 $string['testcoden'] = 'Test {no}: test code';
 $string['testexpected'] = 'Expected output';
 $string['testfailed'] = 'Test {$a}: failed';
+$string['testfunction'] = 'Function';
 $string['testgot'] = 'Output';
 $string['testhidden'] = 'Hidden from students';
 $string['testinputn'] = 'Test {no}: input';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Expected content of the output file';
 $string['testoutfile'] = 'Output file';
 $string['testoutfile_help'] = 'Name of a file the program must write, for example <code>results.csv</code>. The test passes when the output and the content of this file are both as expected; both are compared in the same way. Leave the content empty to take it from the solution. Needs the CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: passed';
+$string['testresult'] = 'Expected result';
 $string['tests'] = 'Tests';
 $string['tests_desc'] = 'Each test gives the program an input and compares its output with the expected output. Leave the expected output empty to take it from the solution. Without tests, the teacher grades the answers.';
 $string['testsetupn'] = 'Data for this test (SQL)';

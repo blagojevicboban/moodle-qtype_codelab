@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Vzorčna rešitev je padla na tem vhodu:';
 $string['template'] = 'Začetna koda';
 $string['template_help'] = 'Koda, s katero učenci začnejo v urejevalniku; je lahko prazna.';
 $string['test'] = 'Preizkus';
+$string['testarguments'] = 'Argumenti';
+$string['testcalln'] = 'Preizkus {no}: klic funkcije';
+$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti in pričakovani rezultat, zapisani v jeziku vprašanja. Iz njih nastane koda preizkusa z enim preverjanjem (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), ki jo lahko urejate. Ta tri polja se ne shranijo. V JavaScriptu in TypeScriptu lahko koda preizkusa uporablja <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> primerja polja in objekte po vrednosti.';
 $string['testcode'] = 'Koda preizkusa';
 $string['testcode_help'] = 'Koda, ki se izvede v tem preizkusu, na primer klic funkcije, ki jo piše učenec: <code>printf("%d\\n", sum(2, 3));</code> ali <code>print(sum(2, 3))</code>. Je lahko prazna.
 
@@ -275,6 +278,7 @@ Preizkus ima lahko tudi vhod. Učenci vidijo kodo preizkusov, ki niso skriti.';
 $string['testcoden'] = 'Preizkus {no}: koda preizkusa';
 $string['testexpected'] = 'Pričakovani izhod';
 $string['testfailed'] = 'Preizkus {$a}: neuspešen';
+$string['testfunction'] = 'Funkcija';
 $string['testgot'] = 'Izhod';
 $string['testhidden'] = 'Skrito pred učenci';
 $string['testinputn'] = 'Preizkus {no}: vhod';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Pričakovana vsebina izhodne datoteke';
 $string['testoutfile'] = 'Izhodna datoteka';
 $string['testoutfile_help'] = 'Ime datoteke, ki jo mora program zapisati, na primer <code>results.csv</code>. Test uspe, ko sta izpis in vsebina te datoteke pričakovana; primerjata se na enak način. Vsebino pustite prazno, da se vzame iz rešitve. Potreben je CodeLab runner.';
 $string['testpassed'] = 'Preizkus {$a}: uspešen';
+$string['testresult'] = 'Pričakovani rezultat';
 $string['tests'] = 'Preizkusi';
 $string['tests_desc'] = 'Vsak preizkus da programu vhod in primerja njegov izhod s pričakovanim izhodom. Pustite pričakovani izhod prazen, da se vzame iz rešitve. Brez preizkusov odgovore oceni učitelj.';
 $string['testsetupn'] = 'Podatki za ta test (SQL)';

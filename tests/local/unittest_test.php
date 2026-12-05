@@ -97,6 +97,20 @@ final class unittest_test extends \basic_testcase {
     }
 
     /**
+     * JavaScript and TypeScript: the assertion helpers, in a block after the program.
+     */
+    public function test_js_assertions(): void {
+        $this->assertTrue(unittest::is_unit_test('javascript', 'assertEq(add(2, 3), 5);'));
+        $this->assertTrue(unittest::is_unit_test('typescript', 'assertNear(half(1), 0.5);'));
+        $this->assertFalse(unittest::is_unit_test('javascript', 't.assertEq(1, 1);'));
+        $this->assertFalse(unittest::is_unit_test('java', 'assertEq(1, 1);'));
+        $program = grader::test_program('javascript', "function main() {}\n", 'assertTrue(main);');
+        $this->assertStringStartsWith("function main() {}\n{\nconst _clProcess = globalThis.process;\n", $program);
+        $this->assertStringEndsWith("assertTrue(main);\n}\n", $program);
+        $this->assertStringContainsString('(globalThis as any).process', grader::test_program('typescript', '', 'assertTrue(1);'));
+    }
+
+    /**
      * Unit tests pass on exit status ok even when expected output is empty, and fail on assertion failure.
      */
     public function test_grader_unit_test_pass_and_fail(): void {

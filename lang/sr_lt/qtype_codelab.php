@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Referentno rešenje je palo na ovom ulazu:';
 $string['template'] = 'Početni kod';
 $string['template_help'] = 'Kod od kog učenici počinju u editoru; može da bude prazan.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumenti';
+$string['testcalln'] = 'Test {no}: poziv funkcije';
+$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti i očekivani rezultat, napisani na jeziku pitanja. Od njih nastaje kod testa sa jednom proverom (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), koji možete da menjate. Ova tri polja se ne čuvaju. U JavaScript-u i TypeScript-u kod testa može da koristi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> poredi nizove i objekte po vrednosti.';
 $string['testcode'] = 'Kod testa';
 $string['testcode_help'] = 'Kod koji se izvršava u ovom testu, na primer poziv funkcije koju piše učenik: <code>printf("%d\\n", zbir(2, 3));</code> ili <code>print(zbir(2, 3))</code>. Može biti prazan.
 
@@ -275,6 +278,7 @@ Test može imati i ulaz. Učenici vide kod testova koji nisu skriveni.';
 $string['testcoden'] = 'Test {no}: kod testa';
 $string['testexpected'] = 'Očekivani izlaz';
 $string['testfailed'] = 'Test {$a}: nije prošao';
+$string['testfunction'] = 'Funkcija';
 $string['testgot'] = 'Izlaz';
 $string['testhidden'] = 'Skriven od učenika';
 $string['testinputn'] = 'Test {no}: ulaz';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Očekivani sadržaj izlaznog fajla';
 $string['testoutfile'] = 'Izlazni fajl';
 $string['testoutfile_help'] = 'Ime fajla koji program treba da upiše, na primer <code>results.csv</code>. Test prolazi kada su i ispis i sadržaj ovog fajla očekivani; porede se na isti način. Ostavite sadržaj prazan da bi se uzeo iz rešenja. Potreban je CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: prošao';
+$string['testresult'] = 'Očekivani rezultat';
 $string['tests'] = 'Testovi';
 $string['tests_desc'] = 'Svaki test daje programu ulaz i poredi njegov izlaz sa očekivanim. Ostavite očekivani izlaz prazan da se uzme iz rešenja. Bez testova odgovore ocenjuje nastavnik.';
 $string['testsetupn'] = 'Podaci za ovaj test (SQL)';

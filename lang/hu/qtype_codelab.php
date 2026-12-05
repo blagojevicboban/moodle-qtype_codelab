@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'A mintamegoldás hibázott ezen a bemeneten:';
 $string['template'] = 'Kezdőkód';
 $string['template_help'] = 'A szerkesztőben a tanulók elé kerülő kezdőkód; üres is lehet.';
 $string['test'] = 'Teszt';
+$string['testarguments'] = 'Argumentumok';
+$string['testcalln'] = '{no}. teszt: függvényhívás';
+$string['testcalln_help'] = 'A válasz egy függvénye, az argumentumai és a várt eredmény, a kérdés nyelvén írva. Ezekből készül a tesztkód egy ellenőrzéssel (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), amely szerkeszthető. Ez a három mező nem kerül mentésre. JavaScriptben és TypeScriptben a tesztkód ezeket használhatja: <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; a(z) <code>assertEq</code> érték szerint hasonlítja össze a tömböket és objektumokat.';
 $string['testcode'] = 'Tesztkód';
 $string['testcode_help'] = 'Ebben a tesztben futtatott kód, például a tanuló által írt függvény meghívása: <code>printf("%d\\n", sum(2, 3));</code> vagy <code>print(sum(2, 3))</code>. Üres is lehet.
 
@@ -275,6 +278,7 @@ A tesztnek bemenete is lehet. A tanulók látják a nem rejtett tesztek tesztkó
 $string['testcoden'] = '{no}. teszt: tesztkód';
 $string['testexpected'] = 'Elvárt kimenet';
 $string['testfailed'] = '{$a}. teszt: sikertelen';
+$string['testfunction'] = 'Függvény';
 $string['testgot'] = 'Kimenet';
 $string['testhidden'] = 'Elrejtve a tanulók elől';
 $string['testinputn'] = '{no}. teszt: bemenet';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'A kimeneti fájl várt tartalma';
 $string['testoutfile'] = 'Kimeneti fájl';
 $string['testoutfile_help'] = 'Egy fájl neve, amelyet a programnak ki kell írnia, például <code>results.csv</code>. A teszt akkor sikeres, ha a kimenet és a fájl tartalma is a várt; mindkettőt ugyanúgy hasonlítja össze. Hagyja üresen a tartalmat, hogy a megoldásból vegye. CodeLab runner szükséges.';
 $string['testpassed'] = '{$a}. teszt: sikeres';
+$string['testresult'] = 'Várt eredmény';
 $string['tests'] = 'Tesztek';
 $string['tests_desc'] = 'Minden teszt bemenetet ad a programnak, és összehasonlítja a kimenetét az elvárt kimenettel. Hagyd üresen az elvárt kimenetet, hogy a megoldásból kerüljön kiszámításra. Tesztek nélkül a tanár értékeli a válaszokat.';
 $string['testsetupn'] = 'A teszt adatai (SQL)';

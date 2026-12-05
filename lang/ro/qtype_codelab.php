@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Soluția model a eșuat pe această intrare:';
 $string['template'] = 'Cod inițial';
 $string['template_help'] = 'Codul de la care pornesc elevii în editor; poate fi gol.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argumente';
+$string['testcalln'] = 'Testul {no}: apel de funcție';
+$string['testcalln_help'] = 'O funcție din răspuns, argumentele ei și rezultatul așteptat, scrise în limbajul întrebării. Ele completează codul testului cu o verificare (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), pe care o puteți modifica. Aceste trei câmpuri nu se salvează. În JavaScript și TypeScript codul testului poate folosi <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compară tablourile și obiectele după valoare.';
 $string['testcode'] = 'Cod de test';
 $string['testcode_help'] = 'Cod rulat în acest test, de exemplu un apel al funcției scrise de elev: <code>printf("%d\\n", sum(2, 3));</code> sau <code>print(sum(2, 3))</code>. Poate fi gol.
 
@@ -275,6 +278,7 @@ Testul poate avea și date de intrare. Elevii văd codul de test pentru testele 
 $string['testcoden'] = 'Test {no}: cod de test';
 $string['testexpected'] = 'Ieșire așteptată';
 $string['testfailed'] = 'Test {$a}: picat';
+$string['testfunction'] = 'Funcție';
 $string['testgot'] = 'Ieșire';
 $string['testhidden'] = 'Ascuns elevilor';
 $string['testinputn'] = 'Test {no}: intrare';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Conținutul așteptat al fișierului de ieșire';
 $string['testoutfile'] = 'Fișier de ieșire';
 $string['testoutfile_help'] = 'Numele unui fișier pe care programul trebuie să îl scrie, de exemplu <code>results.csv</code>. Testul trece când ieșirea și conținutul fișierului sunt cele așteptate; se compară în același mod. Lăsați conținutul gol pentru a-l prelua din soluție. Necesită CodeLab runner.';
 $string['testpassed'] = 'Test {$a}: trecut';
+$string['testresult'] = 'Rezultat așteptat';
 $string['tests'] = 'Teste';
 $string['tests_desc'] = 'Fiecare test oferă programului date de intrare și compară ieșirea acestuia cu ieșirea așteptată. Lăsați ieșirea așteptată goală pentru a fi preluată din soluție. Fără teste, profesorul notează răspunsurile.';
 $string['testsetupn'] = 'Date pentru acest test (SQL)';

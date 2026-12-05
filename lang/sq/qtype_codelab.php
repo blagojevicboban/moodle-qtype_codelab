@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Zgjidhja model dështoi në këtë hyrje:';
 $string['template'] = 'Kodi fillestar';
 $string['template_help'] = 'Kodi nga i cili fillojnë nxënësit në redaktor; mund të jetë bosh.';
 $string['test'] = 'Testi';
+$string['testarguments'] = 'Argumentet';
+$string['testcalln'] = 'Testi {no}: thirrje funksioni';
+$string['testcalln_help'] = 'Një funksion i përgjigjes, argumentet e tij dhe rezultati i pritur, të shkruara në gjuhën e pyetjes. Ato plotësojnë kodin e testit me një kontroll (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), të cilin mund ta ndryshoni. Këto tri fusha nuk ruhen. Në JavaScript dhe TypeScript kodi i testit mund të përdorë <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> krahason vargjet dhe objektet sipas vlerës.';
 $string['testcode'] = 'Kodi i testit';
 $string['testcode_help'] = 'Kodi që ekzekutohet në këtë test, për shembull thirrja e funksionit që shkruan nxënësi: <code>printf("%d\\n", sum(2, 3));</code> ose <code>print(sum(2, 3))</code>. Mund të jetë bosh.
 
@@ -275,6 +278,7 @@ Testi mund të ketë gjithashtu një hyrje. Nxënësit shohin kodin e testit pë
 $string['testcoden'] = 'Testi {no}: kodi i testit';
 $string['testexpected'] = 'Dalja e pritur';
 $string['testfailed'] = 'Testi {$a}: dështoi';
+$string['testfunction'] = 'Funksioni';
 $string['testgot'] = 'Dalja';
 $string['testhidden'] = 'I fshehur nga nxënësit';
 $string['testinputn'] = 'Testi {no}: hyrja';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Përmbajtja e pritur e skedarit të daljes';
 $string['testoutfile'] = 'Skedari i daljes';
 $string['testoutfile_help'] = 'Emri i një skedari që programi duhet ta shkruajë, për shembull <code>results.csv</code>. Testi kalon kur dalja dhe përmbajtja e skedarit janë ato që priten; krahasohen në të njëjtën mënyrë. Lëreni përmbajtjen bosh që të merret nga zgjidhja. Kërkon CodeLab runner.';
 $string['testpassed'] = 'Testi {$a}: kaloi';
+$string['testresult'] = 'Rezultati i pritur';
 $string['tests'] = 'Testet';
 $string['tests_desc'] = 'Çdo test i jep programit një hyrje dhe krahason daljen e tij me daljen e pritur. Lëreni daljen e pritur bosh për ta marrë nga zgjidhja. Pa teste, mësuesi vlerëson përgjigjet.';
 $string['testsetupn'] = 'Të dhënat për këtë test (SQL)';

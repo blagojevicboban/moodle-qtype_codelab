@@ -263,6 +263,9 @@ $string['suggestrunfailed'] = 'Örnek çözüm bu girdide başarısız oldu:';
 $string['template'] = 'Başlangıç kodu';
 $string['template_help'] = 'Öğrencilerin düzenleyicide başlayacağı kod; boş olabilir.';
 $string['test'] = 'Test';
+$string['testarguments'] = 'Argümanlar';
+$string['testcalln'] = 'Test {no}: fonksiyon çağrısı';
+$string['testcalln_help'] = 'Yanıttaki bir fonksiyon, argümanları ve beklenen sonuç, sorunun dilinde yazılır. Bunlar test kodunu düzenleyebileceğiniz tek bir denetimle (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>) doldurur. Bu üç alan kaydedilmez. JavaScript ve TypeScript\'te test kodu <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> kullanabilir; <code>assertEq</code> dizileri ve nesneleri değerlerine göre karşılaştırır.';
 $string['testcode'] = 'Test kodu';
 $string['testcode_help'] = 'Bu testte çalıştırılan kod, örneğin öğrencinin yazdığı fonksiyonun bir çağrısı: <code>printf("%d\\n", sum(2, 3));</code> veya <code>print(sum(2, 3))</code>. Boş olabilir.
 
@@ -275,6 +278,7 @@ Testin ayrıca bir girdisi de olabilir. Öğrenciler gizli olmayan testlerin tes
 $string['testcoden'] = 'Test {no}: test kodu';
 $string['testexpected'] = 'Beklenen çıktı';
 $string['testfailed'] = 'Test {$a}: başarısız';
+$string['testfunction'] = 'Fonksiyon';
 $string['testgot'] = 'Çıktı';
 $string['testhidden'] = 'Öğrencilerden gizli';
 $string['testinputn'] = 'Test {no}: girdi';
@@ -282,6 +286,7 @@ $string['testoutexpected'] = 'Çıktı dosyasının beklenen içeriği';
 $string['testoutfile'] = 'Çıktı dosyası';
 $string['testoutfile_help'] = 'Programın yazması gereken dosyanın adı, örneğin <code>results.csv</code>. Hem çıktı hem de dosyanın içeriği beklendiği gibiyse test geçer; ikisi aynı biçimde karşılaştırılır. Çözümden alınması için içeriği boş bırakın. CodeLab runner gerektirir.';
 $string['testpassed'] = 'Test {$a}: geçti';
+$string['testresult'] = 'Beklenen sonuç';
 $string['tests'] = 'Testler';
 $string['tests_desc'] = 'Her test programa bir girdi verir ve çıktısını beklenen çıktıyla karşılaştırır. Çözümden alınması için beklenen çıktıyı boş bırakın. Test yoksa yanıtları öğretmen değerlendirir.';
 $string['testsetupn'] = 'Bu testin verileri (SQL)';
