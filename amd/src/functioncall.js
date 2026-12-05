@@ -25,7 +25,7 @@
 /**
  * The test code that checks the result of one call, written in the syntax of the language.
  *
- * @param {string} lang c, cpp, python, javascript or typescript
+ * @param {string} lang c, cpp, python, javascript, typescript, java or csharp
  * @param {string} name function name
  * @param {string} args its arguments, separated by commas
  * @param {string} result the expected result
@@ -42,6 +42,12 @@ export const functionCall = (lang, name, args, result) => {
     }
     if (lang === 'javascript' || lang === 'typescript') {
         return `assertEq(${call}, ${expected});`;
+    }
+    if (lang === 'java') {
+        return `assertEq(${call}, ${expected});`;
+    }
+    if (lang === 'csharp') {
+        return `AssertEq(${call}, ${expected});`;
     }
     if (lang === 'c' || lang === 'cpp') {
         // A string literal: compare the characters, not the pointers.

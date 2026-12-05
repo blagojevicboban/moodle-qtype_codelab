@@ -265,7 +265,7 @@ $string['template_help'] = 'エディタに最初から表示されるコード�
 $string['test'] = 'テスト';
 $string['testarguments'] = '引数';
 $string['testcalln'] = 'テスト {no}: 関数呼び出し';
-$string['testcalln_help'] = '解答の関数、その引数、期待する結果を、問題の言語の書き方で入力します。これらから 1 つの検証（<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>）を持つテストコードが入力され、編集もできます。この 3 つの欄は保存されません。JavaScript と TypeScript のテストコードでは <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> が使えます。<code>assertEq</code> は配列とオブジェクトを値で比較します。';
+$string['testcalln_help'] = '解答の関数、その引数、期待する結果を、問題の言語の書き方で入力します。これらから 1 つの検証（<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>）を持つテストコードが入力され、編集もできます。この 3 つの欄は保存されません。Java, C# (<code>AssertEq</code>…), JavaScript と TypeScript のテストコードでは <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code> が使えます。<code>assertEq</code> は配列とオブジェクトを値で比較します。';
 $string['testcode'] = 'テストコード';
 $string['testcode_help'] = 'このテストで実行するコードです（例: 学生が書く関数の呼び出し <code>printf("%d\\n", sum(2, 3));</code> や <code>print(sum(2, 3))</code>）。空欄でも構いません。
 

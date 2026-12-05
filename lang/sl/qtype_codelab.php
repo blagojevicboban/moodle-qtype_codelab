@@ -265,7 +265,7 @@ $string['template_help'] = 'Koda, s katero učenci začnejo v urejevalniku; je l
 $string['test'] = 'Preizkus';
 $string['testarguments'] = 'Argumenti';
 $string['testcalln'] = 'Preizkus {no}: klic funkcije';
-$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti in pričakovani rezultat, zapisani v jeziku vprašanja. Iz njih nastane koda preizkusa z enim preverjanjem (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), ki jo lahko urejate. Ta tri polja se ne shranijo. V JavaScriptu in TypeScriptu lahko koda preizkusa uporablja <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> primerja polja in objekte po vrednosti.';
+$string['testcalln_help'] = 'Funkcija iz odgovora, njeni argumenti in pričakovani rezultat, zapisani v jeziku vprašanja. Iz njih nastane koda preizkusa z enim preverjanjem (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), ki jo lahko urejate. Ta tri polja se ne shranijo. V Java, C# (<code>AssertEq</code>…), JavaScriptu in TypeScriptu lahko koda preizkusa uporablja <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> primerja polja in objekte po vrednosti.';
 $string['testcode'] = 'Koda preizkusa';
 $string['testcode_help'] = 'Koda, ki se izvede v tem preizkusu, na primer klic funkcije, ki jo piše učenec: <code>printf("%d\\n", sum(2, 3));</code> ali <code>print(sum(2, 3))</code>. Je lahko prazna.
 

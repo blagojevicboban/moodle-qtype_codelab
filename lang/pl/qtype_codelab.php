@@ -265,7 +265,7 @@ $string['template_help'] = 'Kod, od którego uczniowie zaczynają w edytorze; mo
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argumenty';
 $string['testcalln'] = 'Test {no}: wywołanie funkcji';
-$string['testcalln_help'] = 'Funkcja z odpowiedzi, jej argumenty i oczekiwany wynik, zapisane w języku pytania. Wypełniają kod testu jedną asercją (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), którą można edytować. Te trzy pola nie są zapisywane. W JavaScript i TypeScript kod testu może używać <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porównuje tablice i obiekty według wartości.';
+$string['testcalln_help'] = 'Funkcja z odpowiedzi, jej argumenty i oczekiwany wynik, zapisane w języku pytania. Wypełniają kod testu jedną asercją (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), którą można edytować. Te trzy pola nie są zapisywane. W Java, C# (<code>AssertEq</code>…), JavaScript i TypeScript kod testu może używać <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porównuje tablice i obiekty według wartości.';
 $string['testcode'] = 'Kod testu';
 $string['testcode_help'] = 'Kod uruchamiany w tym teście, na przykład wywołanie funkcji, którą pisze uczeń: <code>printf("%d\\n", sum(2, 3));</code> lub <code>print(sum(2, 3))</code>. Może być pusty.
 

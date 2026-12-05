@@ -265,7 +265,7 @@ $string['template_help'] = 'A szerkesztőben a tanulók elé kerülő kezdőkód
 $string['test'] = 'Teszt';
 $string['testarguments'] = 'Argumentumok';
 $string['testcalln'] = '{no}. teszt: függvényhívás';
-$string['testcalln_help'] = 'A válasz egy függvénye, az argumentumai és a várt eredmény, a kérdés nyelvén írva. Ezekből készül a tesztkód egy ellenőrzéssel (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), amely szerkeszthető. Ez a három mező nem kerül mentésre. JavaScriptben és TypeScriptben a tesztkód ezeket használhatja: <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; a(z) <code>assertEq</code> érték szerint hasonlítja össze a tömböket és objektumokat.';
+$string['testcalln_help'] = 'A válasz egy függvénye, az argumentumai és a várt eredmény, a kérdés nyelvén írva. Ezekből készül a tesztkód egy ellenőrzéssel (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), amely szerkeszthető. Ez a három mező nem kerül mentésre. Java, C# (<code>AssertEq</code>…), JavaScriptben és TypeScriptben a tesztkód ezeket használhatja: <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; a(z) <code>assertEq</code> érték szerint hasonlítja össze a tömböket és objektumokat.';
 $string['testcode'] = 'Tesztkód';
 $string['testcode_help'] = 'Ebben a tesztben futtatott kód, például a tanuló által írt függvény meghívása: <code>printf("%d\\n", sum(2, 3));</code> vagy <code>print(sum(2, 3))</code>. Üres is lehet.
 

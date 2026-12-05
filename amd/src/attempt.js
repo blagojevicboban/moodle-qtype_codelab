@@ -73,6 +73,212 @@ const MARKER = '{{TEST}}';
 const UNIT_C_RE = /\b(?:TEST|ASSERT_EQ|ASSERT_NE|ASSERT_TRUE|ASSERT_FALSE|ASSERT_NEAR|ASSERT_STREQ)\s*\(/;
 const UNIT_PY_RE = /\b(?:assert_eq|assert_ne|assert_true|assert_false|assert_near)\s*\(/;
 
+/** The helpers of Java and C# tests, and the parts of their code (the patterns of unittest.php). */
+const UNIT_JAVA_RE = /(?<![.\w$])assert(?:Eq|Ne|True|False|Near)\s*\(/;
+const UNIT_CSHARP_RE = /(?<![.\w])Assert(?:Eq|Ne|True|False|Near)\s*\(/;
+const LITERALS_RE = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"{3}[\s\S]*?"{3}|@"(?:[^"]|"")*"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g;
+const TYPE_RE = /(?<![.\w])(?:class|interface|enum|record|struct|namespace)\s+[A-Za-z_]/g;
+const PUBLIC_RE = new RegExp('\\bpublic\\s+(?=(?:(?:abstract|final|sealed|non-sealed|static|strictfp)\\s+)*' +
+    '(?:class|interface|enum|record|@interface)\\b)', 'g');
+const JAVA_IMPORT_RE = /^[ \t]*(?:import|package)\s+(?:static\s+)?[\w.]+(?:\.\*)?\s*;[ \t]*$\n?/gm;
+const CSHARP_USING_RE = /^[ \t]*using\s+(?:static\s+)?[\w.]+(?:\s*=\s*[\w.<>\[\], ]+)?\s*;[ \t]*$\n?/gm;
+
+/** The class with the assertion helpers of Java and C# (as unittest::assert_class). */
+const ASSERT_CLASS = {
+    java: [
+        'class CodelabAssert {',
+        '    static String show(Object v) {',
+        '        if (v instanceof String) {',
+        '            return "\\"" + v + "\\"";',
+        '        }',
+        '        String s = java.util.Arrays.deepToString(new Object[] {v});',
+        '        return s.substring(1, s.length() - 1);',
+        '    }',
+        '    static boolean same(Object a, Object b) {',
+        '        if (a instanceof Number && b instanceof Number) {',
+        '            if (a instanceof Double || a instanceof Float || b instanceof Double || b instanceof Float) {',
+        '                double x = ((Number) a).doubleValue();',
+        '                double y = ((Number) b).doubleValue();',
+        '                return x == y || (Double.isNaN(x) && Double.isNaN(y));',
+        '            }',
+        '            java.math.BigDecimal x = new java.math.BigDecimal(a.toString());',
+        '            return x.compareTo(new java.math.BigDecimal(b.toString())) == 0;',
+        '        }',
+        '        return java.util.Objects.deepEquals(a, b);',
+        '    }',
+        '    static void fail(String text, String msg) {',
+        '        System.out.flush();',
+        '        System.err.println("FAIL: " + text + (msg.isEmpty() ? "" : ": " + msg));',
+        '        System.exit(1);',
+        '    }',
+        '    static void assertTrue(boolean c) { assertTrue(c, ""); }',
+        '    static void assertTrue(boolean c, String msg) { if (!c) { fail("expected true, got false", msg); } }',
+        '    static void assertFalse(boolean c) { assertFalse(c, ""); }',
+        '    static void assertFalse(boolean c, String msg) { if (c) { fail("expected false, got true", msg); } }',
+        '    static void assertEq(Object a, Object b) { assertEq(a, b, ""); }',
+        '    static void assertEq(Object a, Object b, String msg) {',
+        '        if (!same(a, b)) { fail("expected " + show(b) + ", got " + show(a), msg); }',
+        '    }',
+        '    static void assertNe(Object a, Object b) { assertNe(a, b, ""); }',
+        '    static void assertNe(Object a, Object b, String msg) {',
+        '        if (same(a, b)) { fail("expected a value other than " + show(b), msg); }',
+        '    }',
+        '    static void assertNear(double a, double b) { assertNear(a, b, 1e-6, ""); }',
+        '    static void assertNear(double a, double b, double eps) { assertNear(a, b, eps, ""); }',
+        '    static void assertNear(double a, double b, double eps, String msg) {',
+        '        if (!(Math.abs(a - b) <= eps)) { fail("expected " + b + " +- " + eps + ", got " + a, msg); }',
+        '    }',
+        '}',
+    ].join('\n'),
+    csharp: [
+        'static class CodelabAssert',
+        '{',
+        '    static string Show(object v)',
+        '    {',
+        '        if (v == null) { return "null"; }',
+        '        if (v is string) { return "\\"" + v + "\\""; }',
+        '        var many = v as System.Collections.IEnumerable;',
+        '        if (many != null)',
+        '        {',
+        '            var items = new System.Collections.Generic.List<string>();',
+        '            foreach (var x in many) { items.Add(Show(x)); }',
+        '            return "[" + string.Join(", ", items.ToArray()) + "]";',
+        '        }',
+        '        return System.Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture);',
+        '    }',
+        '    static bool IsNumber(object v)',
+        '    {',
+        '        return v is sbyte || v is byte || v is short || v is ushort || v is int || v is uint',
+        '            || v is long || v is ulong || v is float || v is double || v is decimal;',
+        '    }',
+        '    static bool Same(object a, object b)',
+        '    {',
+        '        if (a == null || b == null) { return a == null && b == null; }',
+        '        if (IsNumber(a) && IsNumber(b))',
+        '        {',
+        '            if (a is float || a is double || b is float || b is double)',
+        '            {',
+        '                return System.Convert.ToDouble(a).Equals(System.Convert.ToDouble(b));',
+        '            }',
+        '            return System.Convert.ToDecimal(a) == System.Convert.ToDecimal(b);',
+        '        }',
+        '        var map = a as System.Collections.IDictionary;',
+        '        var other = b as System.Collections.IDictionary;',
+        '        if (map != null && other != null)',
+        '        {',
+        '            if (map.Count != other.Count) { return false; }',
+        '            foreach (var key in map.Keys)',
+        '            {',
+        '                if (!other.Contains(key) || !Same(map[key], other[key])) { return false; }',
+        '            }',
+        '            return true;',
+        '        }',
+        '        var many = a as System.Collections.IEnumerable;',
+        '        var more = b as System.Collections.IEnumerable;',
+        '        if (many != null && more != null && !(a is string) && !(b is string))',
+        '        {',
+        '            var x = many.GetEnumerator();',
+        '            var y = more.GetEnumerator();',
+        '            while (true)',
+        '            {',
+        '                bool left = x.MoveNext();',
+        '                if (left != y.MoveNext()) { return false; }',
+        '                if (!left) { return true; }',
+        '                if (!Same(x.Current, y.Current)) { return false; }',
+        '            }',
+        '        }',
+        '        return a.Equals(b);',
+        '    }',
+        '    static void Fail(string text, string msg)',
+        '    {',
+        '        System.Console.Out.Flush();',
+        '        System.Console.Error.WriteLine("FAIL: " + text + (msg == "" ? "" : ": " + msg));',
+        '        System.Environment.Exit(1);',
+        '    }',
+        '    public static void AssertTrue(bool c, string msg = "") { if (!c) { Fail("expected true, got false", msg); } }',
+        '    public static void AssertFalse(bool c, string msg = "") { if (c) { Fail("expected false, got true", msg); } }',
+        '    public static void AssertEq(object a, object b, string msg = "")',
+        '    {',
+        '        if (!Same(a, b)) { Fail("expected " + Show(b) + ", got " + Show(a), msg); }',
+        '    }',
+        '    public static void AssertNe(object a, object b, string msg = "")',
+        '    {',
+        '        if (Same(a, b)) { Fail("expected a value other than " + Show(b), msg); }',
+        '    }',
+        '    public static void AssertNear(double a, double b, double eps = 1e-6, string msg = "")',
+        '    {',
+        '        if (!(System.Math.Abs(a - b) <= eps)) { Fail("expected " + b + " +- " + eps + ", got " + a, msg); }',
+        '    }',
+        '}',
+    ].join('\n'),
+};
+
+/**
+ * Whether a test of Java or C# uses the assertion helpers (as unittest::is_class_test).
+ *
+ * @param {string} lang
+ * @param {string} testcode
+ * @returns {boolean}
+ */
+const isClassTest = (lang, testcode) => {
+    if (lang === 'java') {
+        return UNIT_JAVA_RE.test(testcode) && !/\bstatic\s+void\s+main\b/.test(testcode);
+    }
+    return lang === 'csharp' && UNIT_CSHARP_RE.test(testcode) && !/\bstatic\s+void\s+Main\b/.test(testcode);
+};
+
+/**
+ * The places where a pattern matches outside of braces, comments and literals (as unittest::top_level).
+ *
+ * @param {RegExp} pattern global
+ * @param {string} code Java or C#
+ * @returns {Array<{at: number, length: number}>}
+ */
+const topLevel = (pattern, code) => {
+    const bare = code.replace(LITERALS_RE, (found) => ' '.repeat(found.length));
+    return [...bare.matchAll(pattern)].filter((found) => {
+        const before = bare.slice(0, found.index);
+        return before.split('{').length === before.split('}').length;
+    }).map((found) => ({at: found.index, length: found[0].length}));
+};
+
+/**
+ * The program of a Java or C# test: a class with main around it (as unittest::with_main).
+ *
+ * @param {string} lang java or csharp
+ * @param {string} whole
+ * @param {string} testcode
+ * @returns {string}
+ */
+const withMain = (lang, whole, testcode) => {
+    const java = lang === 'java';
+    const pattern = java ? JAVA_IMPORT_RE : CSHARP_USING_RE;
+    const imports = (whole.match(pattern) || []).map((line) => line.trim()).filter((line) => !line.startsWith('package'));
+    let answer = whole.replace(pattern, '').replace(/^\n+|\n+$/g, '');
+    if (!java) {
+        answer = answer.replace(/(\bstatic\s+(?:(?:public|async)\s+)*(?:void|int|Task)\s+)Main(?=\s*\()/g, '$1AnswerMain');
+    }
+    const types = topLevel(TYPE_RE, answer).length > 0;
+    if (java) {
+        topLevel(PUBLIC_RE, answer).reverse().forEach(({at, length}) => {
+            answer = answer.slice(0, at) + answer.slice(at + length);
+        });
+    }
+    const usual = java ? ['import java.util.*;'] : ['using System;', 'using System.Collections.Generic;', 'using System.Linq;'];
+    const head = [...new Set([...usual, ...imports])];
+    if (!java) {
+        head.push('using static CodelabAssert;');
+    }
+    const body = '        ' + testcode.replace(/\n+$/, '').split('\n').join('\n        ');
+    const opening = 'public class CodelabTest extends CodelabAssert {\n' +
+        '    public static void main(String[] args) throws Exception {';
+    const main = java
+        ? `${opening}\n${body}\n    }\n`
+        : `class CodelabTest\n{\n    static void Main()\n    {\n${body}\n    }\n`;
+    const wrapped = types ? `${main}}\n${answer}` : `${main}${answer}\n}`;
+    return `${head.join('\n')}\n${wrapped}\n${ASSERT_CLASS[lang]}\n`;
+};
+
 /** The helpers of JavaScript and TypeScript tests (unittest::JS_PATTERN). */
 const UNIT_JS_RE = /(?<![.\w$])(?:assertEq|assertNe|assertTrue|assertFalse|assertNear)\s*\(/;
 
@@ -199,7 +405,7 @@ export const isUnitTest = (lang, testcode) => {
     if (lang === 'python') {
         return UNIT_PY_RE.test(code);
     }
-    return isJsTest(lang, code);
+    return isJsTest(lang, code) || isClassTest(lang, code);
 };
 
 /** The helpers of an assertion of an HTML/CSS/JS test (unittest::WEB_HELPERS). */
@@ -331,10 +537,21 @@ export const testProgram = (lang, whole, testcode) => {
     if (js && at < 0) {
         return `${whole.replace(/\n+$/, '')}\n${added}\n`;
     }
+    const atMarker = (text) => {
+        const indent = whole.slice(whole.lastIndexOf('\n', at) + 1, at).match(/^[ \t]*/)[0];
+        return whole.slice(0, at) + text.split('\n').join('\n' + indent) + whole.slice(at + MARKER.length);
+    };
+    if (isClassTest(lang, code)) {
+        if (at < 0) {
+            return withMain(lang, whole, code);
+        }
+        const helpers = `${ASSERT_CLASS[lang]}\n`;
+        return lang === 'java'
+            ? atMarker(code.replace(new RegExp(UNIT_JAVA_RE.source, 'g'), 'CodelabAssert.$&')) + helpers
+            : `using static CodelabAssert;\n${atMarker(code)}${helpers}`;
+    }
     if (at >= 0) {
-        const linestart = whole.lastIndexOf('\n', at) + 1;
-        const indent = whole.slice(linestart, at).match(/^[ \t]*/)[0];
-        return whole.slice(0, at) + added.split('\n').join('\n' + indent) + whole.slice(at + MARKER.length);
+        return atMarker(added);
     }
     if (code === '') {
         return whole;

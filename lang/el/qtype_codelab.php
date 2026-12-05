@@ -265,7 +265,7 @@ $string['template_help'] = 'Κώδικας από τον οποίο ξεκινο
 $string['test'] = 'Δοκιμή';
 $string['testarguments'] = 'Ορίσματα';
 $string['testcalln'] = 'Δοκιμή {no}: κλήση συνάρτησης';
-$string['testcalln_help'] = 'Μια συνάρτηση της απάντησης, τα ορίσματά της και το αναμενόμενο αποτέλεσμα, γραμμένα στη γλώσσα της ερώτησης. Συμπληρώνουν τον κώδικα της δοκιμής με έναν έλεγχο (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), τον οποίο μπορείτε να αλλάξετε. Αυτά τα τρία πεδία δεν αποθηκεύονται. Σε JavaScript και TypeScript ο κώδικας της δοκιμής μπορεί να χρησιμοποιεί <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>· το <code>assertEq</code> συγκρίνει πίνακες και αντικείμενα ως προς την τιμή.';
+$string['testcalln_help'] = 'Μια συνάρτηση της απάντησης, τα ορίσματά της και το αναμενόμενο αποτέλεσμα, γραμμένα στη γλώσσα της ερώτησης. Συμπληρώνουν τον κώδικα της δοκιμής με έναν έλεγχο (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), τον οποίο μπορείτε να αλλάξετε. Αυτά τα τρία πεδία δεν αποθηκεύονται. Σε Java, C# (<code>AssertEq</code>…), JavaScript και TypeScript ο κώδικας της δοκιμής μπορεί να χρησιμοποιεί <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>· το <code>assertEq</code> συγκρίνει πίνακες και αντικείμενα ως προς την τιμή.';
 $string['testcode'] = 'Κώδικας δοκιμής';
 $string['testcode_help'] = 'Κώδικας που εκτελείται σε αυτή τη δοκιμή, για παράδειγμα μια κλήση της συνάρτησης που γράφει ο μαθητής: <code>printf("%d\\n", sum(2, 3));</code> ή <code>print(sum(2, 3))</code>. Μπορεί να είναι κενός.
 

@@ -265,7 +265,7 @@ $string['template_help'] = 'Code students start from in the editor; may be empty
 $string['test'] = 'Test';
 $string['testarguments'] = 'Arguments';
 $string['testcalln'] = 'Test {no}: function call';
-$string['testcalln_help'] = 'A function of the answer, its arguments and the expected result, written in the language of the question. They fill the test code with one assertion (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), which you can edit. These three fields are not saved. In JavaScript and TypeScript the test code can use <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compares arrays and objects by value.';
+$string['testcalln_help'] = 'A function of the answer, its arguments and the expected result, written in the language of the question. They fill the test code with one assertion (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), which you can edit. These three fields are not saved. In Java, C# (<code>AssertEq</code>…), JavaScript and TypeScript the test code can use <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compares arrays and objects by value.';
 $string['testcode'] = 'Test code';
 $string['testcode_help'] = 'Code run in this test, for example a call of the function the student writes: <code>printf("%d\\n", sum(2, 3));</code> or <code>print(sum(2, 3))</code>. It may be empty.
 

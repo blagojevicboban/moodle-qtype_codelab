@@ -265,7 +265,7 @@ $string['template_help'] = '학생이 편집기에서 시작할 때 기본으로
 $string['test'] = '테스트';
 $string['testarguments'] = '인수';
 $string['testcalln'] = '테스트 {no}: 함수 호출';
-$string['testcalln_help'] = '답안의 함수, 인수, 예상 결과를 문제의 언어 문법으로 입력합니다. 이 값들로 검증 하나(<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>)를 가진 테스트 코드가 채워지며 수정할 수 있습니다. 이 세 입력란은 저장되지 않습니다. JavaScript와 TypeScript의 테스트 코드에서는 <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>를 사용할 수 있으며, <code>assertEq</code>는 배열과 객체를 값으로 비교합니다.';
+$string['testcalln_help'] = '답안의 함수, 인수, 예상 결과를 문제의 언어 문법으로 입력합니다. 이 값들로 검증 하나(<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>)를 가진 테스트 코드가 채워지며 수정할 수 있습니다. 이 세 입력란은 저장되지 않습니다. Java, C# (<code>AssertEq</code>…), JavaScript와 TypeScript의 테스트 코드에서는 <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>를 사용할 수 있으며, <code>assertEq</code>는 배열과 객체를 값으로 비교합니다.';
 $string['testcode'] = '테스트 코드';
 $string['testcode_help'] = '이 테스트에서 실행할 코드입니다(예: 학생이 작성한 함수 호출: <code>printf("%d\\n", sum(2, 3));</code> 또는 <code>print(sum(2, 3))</code>). 비워 둘 수 있습니다.
 

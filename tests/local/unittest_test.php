@@ -103,11 +103,32 @@ final class unittest_test extends \basic_testcase {
         $this->assertTrue(unittest::is_unit_test('javascript', 'assertEq(add(2, 3), 5);'));
         $this->assertTrue(unittest::is_unit_test('typescript', 'assertNear(half(1), 0.5);'));
         $this->assertFalse(unittest::is_unit_test('javascript', 't.assertEq(1, 1);'));
-        $this->assertFalse(unittest::is_unit_test('java', 'assertEq(1, 1);'));
+        $this->assertFalse(unittest::is_unit_test('go', 'assertEq(1, 1);'));
         $program = grader::test_program('javascript', "function main() {}\n", 'assertTrue(main);');
         $this->assertStringStartsWith("function main() {}\n{\nconst _clProcess = globalThis.process;\n", $program);
         $this->assertStringEndsWith("assertTrue(main);\n}\n", $program);
         $this->assertStringContainsString('(globalThis as any).process', grader::test_program('typescript', '', 'assertTrue(1);'));
+    }
+
+    /**
+     * Java and C#: the answer is methods or classes, and a class with main runs the test.
+     */
+    public function test_java_and_csharp_assertions(): void {
+        $this->assertTrue(unittest::is_unit_test('java', 'assertEq(add(2, 3), 5);'));
+        $this->assertTrue(unittest::is_unit_test('csharp', 'AssertTrue(Even(2));'));
+        $this->assertFalse(unittest::is_unit_test('java', 'public static void main(String[] a) { assertEq(1, 1); }'));
+        $this->assertFalse(unittest::is_unit_test('csharp', 'Assert.AreEqual(1, 1);'));
+        $add = "static int add(int a, int b) { return a + b; }\n";
+        $methods = grader::test_program('java', $add, 'assertEq(add(2, 3), 5);');
+        $this->assertStringContainsString("public class CodelabTest extends CodelabAssert {", $methods);
+        $this->assertStringContainsString("return a + b; }\n}\nclass CodelabAssert {", $methods);
+        $calc = "import java.io.*;\npublic class Calc {\n    public static int one() { return 1; }\n}\n";
+        $class = grader::test_program('java', $calc, 'assertEq(Calc.one(), 1);');
+        $this->assertStringStartsWith("import java.util.*;\nimport java.io.*;\npublic class CodelabTest", $class);
+        $this->assertStringContainsString("    }\n}\nclass Calc {\n    public static int one()", $class);
+        $cs = grader::test_program('csharp', "using System;\nclass P { static void Main() { } }\n", 'AssertEq(1, 1);');
+        $this->assertStringContainsString('static void AnswerMain()', $cs);
+        $this->assertSame(1, substr_count($cs, "using System;\n"));
     }
 
     /**

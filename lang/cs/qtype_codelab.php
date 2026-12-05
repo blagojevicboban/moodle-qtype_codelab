@@ -265,7 +265,7 @@ $string['template_help'] = 'Kód, ze kterého žáci začínají v editoru; mů�
 $string['test'] = 'Test';
 $string['testarguments'] = 'Argumenty';
 $string['testcalln'] = 'Test {no}: volání funkce';
-$string['testcalln_help'] = 'Funkce z odpovědi, její argumenty a očekávaný výsledek, zapsané v jazyce otázky. Vytvoří z nich kód testu s jedním ověřením (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), který lze upravit. Tato tři pole se neukládají. V JavaScriptu a TypeScriptu může kód testu používat <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porovnává pole a objekty podle hodnoty.';
+$string['testcalln_help'] = 'Funkce z odpovědi, její argumenty a očekávaný výsledek, zapsané v jazyce otázky. Vytvoří z nich kód testu s jedním ověřením (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), který lze upravit. Tato tři pole se neukládají. V Java, C# (<code>AssertEq</code>…), JavaScriptu a TypeScriptu může kód testu používat <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> porovnává pole a objekty podle hodnoty.';
 $string['testcode'] = 'Kód testu';
 $string['testcode_help'] = 'Kód spuštěný v tomto testu, například volání funkce, kterou píše žák: <code>printf("%d\\n", sum(2, 3));</code> nebo <code>print(sum(2, 3))</code>. Může být prázdný.
 

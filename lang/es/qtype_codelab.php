@@ -265,7 +265,7 @@ $string['template_help'] = 'Código desde el que empiezan los estudiantes en el 
 $string['test'] = 'Prueba';
 $string['testarguments'] = 'Argumentos';
 $string['testcalln'] = 'Prueba {no}: llamada a una función';
-$string['testcalln_help'] = 'Una función de la respuesta, sus argumentos y el resultado esperado, escritos en el lenguaje de la pregunta. Con ellos se rellena el código de la prueba con una comprobación (<code>assert_eq</code>, <code>assertEq</code>, <code>ASSERT_EQ</code>), que se puede editar. Estos tres campos no se guardan. En JavaScript y TypeScript el código de la prueba puede usar <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compara arrays y objetos por valor.';
+$string['testcalln_help'] = 'Una función de la respuesta, sus argumentos y el resultado esperado, escritos en el lenguaje de la pregunta. Con ellos se rellena el código de la prueba con una comprobación (<code>assert_eq</code>, <code>assertEq</code>, <code>AssertEq</code>, <code>ASSERT_EQ</code>), que se puede editar. Estos tres campos no se guardan. En Java, C# (<code>AssertEq</code>…), JavaScript y TypeScript el código de la prueba puede usar <code>assertEq</code>, <code>assertNe</code>, <code>assertTrue</code>, <code>assertFalse</code>, <code>assertNear</code>; <code>assertEq</code> compara arrays y objetos por valor.';
 $string['testcode'] = 'Código de la prueba';
 $string['testcode_help'] = 'Código que se ejecuta en esta prueba, por ejemplo una llamada a la función que escribe el estudiante: <code>printf("%d\\n", sum(2, 3));</code> o <code>print(sum(2, 3))</code>. Puede estar vacío.
 

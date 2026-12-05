@@ -30,7 +30,7 @@ namespace qtype_codelab\local;
  */
 class unittest {
     /** Languages with assertion helpers: the editing form has the function call fields for them. */
-    const CALL_LANGUAGES = ['c', 'cpp', 'python', 'javascript', 'typescript'];
+    const CALL_LANGUAGES = ['c', 'cpp', 'python', 'javascript', 'typescript', 'java', 'csharp'];
 
     /** Pattern matching C/C++ unit-test macros in test code. */
     const C_PATTERN = '/\b(?:TEST|ASSERT_EQ|ASSERT_NE|ASSERT_TRUE|ASSERT_FALSE|ASSERT_NEAR|ASSERT_STREQ)\s*\(/';
@@ -40,6 +40,28 @@ class unittest {
 
     /** Pattern matching the helpers of JavaScript and TypeScript tests (not methods such as t.assertTrue()). */
     const JS_PATTERN = '/(?<![.\w$])(?:assertEq|assertNe|assertTrue|assertFalse|assertNear)\s*\(/';
+
+    /** Pattern matching the helpers of Java tests. */
+    const JAVA_PATTERN = '/(?<![.\w$])assert(?:Eq|Ne|True|False|Near)\s*\(/';
+
+    /** Pattern matching the helpers of C# tests. */
+    const CSHARP_PATTERN = '/(?<![.\w])Assert(?:Eq|Ne|True|False|Near)\s*\(/';
+
+    /** Comments and literals of Java and C#, where braces and keywords do not count. */
+    const LITERALS = '~//[^\n]*|/\*.*?\*/|"{3}.*?"{3}|@"(?:[^"]|"")*"|"(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'~s';
+
+    /** A declaration of a type (or of a namespace) in Java or C#. */
+    const TYPE_PATTERN = '/(?<![.\w])(?:class|interface|enum|record|struct|namespace)\s+[A-Za-z_]/';
+
+    /** The word public of a type declaration of Java. */
+    const PUBLIC_PATTERN = '/\bpublic\s+(?=(?:(?:abstract|final|sealed|non-sealed|static|strictfp)\s+)*'
+        . '(?:class|interface|enum|record|@interface)\b)/';
+
+    /** A line with an import (or package) of Java. */
+    const JAVA_IMPORT = '/^[ \t]*(?:import|package)\s+(?:static\s+)?[\w.]+(?:\.\*)?\s*;[ \t]*$\n?/m';
+
+    /** A line with a using directive of C#. */
+    const CSHARP_USING = '/^[ \t]*using\s+(?:static\s+)?[\w.]+(?:\s*=\s*[\w.<>\[\], ]+)?\s*;[ \t]*$\n?/m';
 
     /** Pattern matching a call of request() (not of a method such as http.request()) in test code. */
     const HTTP_PATTERN = '/(?<![.\w$])request\s*\(/';
@@ -100,6 +122,217 @@ class unittest {
     }
 
     /**
+     * Whether a test of Java or C# uses the assertion helpers. Test code with a main method of its own is run as it is.
+     *
+     * @param string $lang
+     * @param string $testcode
+     * @return bool
+     */
+    public static function is_class_test(string $lang, string $testcode): bool {
+        if ($lang === 'java') {
+            return preg_match(self::JAVA_PATTERN, $testcode) && !preg_match('/\bstatic\s+void\s+main\b/', $testcode);
+        }
+        return $lang === 'csharp' && preg_match(self::CSHARP_PATTERN, $testcode)
+            && !preg_match('/\bstatic\s+void\s+Main\b/', $testcode);
+    }
+
+    /**
+     * The program of a Java or C# test. The answer is methods or types (classes): a class with main runs the test code,
+     * and methods become its members. Imports go to the top, a Java type loses public (the file is named after the class
+     * with main), and a Main of a C# answer gets another name.
+     *
+     * @param string $lang java or csharp
+     * @param string $program student's program (with prefix/suffix)
+     * @param string $testcode
+     * @return string
+     */
+    public static function with_main(string $lang, string $program, string $testcode): string {
+        $java = $lang === 'java';
+        $pattern = $java ? self::JAVA_IMPORT : self::CSHARP_USING;
+        preg_match_all($pattern, $program, $found);
+        $imports = array_map('trim', $found[0]);
+        $imports = array_filter($imports, fn($line) => strpos($line, 'package') !== 0);
+        $answer = trim(preg_replace($pattern, '', $program), "\n");
+        if (!$java) {
+            $main = '/(\bstatic\s+(?:(?:public|async)\s+)*(?:void|int|Task)\s+)Main(?=\s*\()/';
+            $answer = preg_replace($main, '${1}AnswerMain', $answer);
+        }
+        $types = self::top_level(self::TYPE_PATTERN, $answer);
+        if ($java) {
+            foreach (array_reverse(self::top_level(self::PUBLIC_PATTERN, $answer)) as [$at, $length]) {
+                $answer = substr($answer, 0, $at) . substr($answer, $at + $length);
+            }
+        }
+        $usual = $java ? ['import java.util.*;']
+            : ['using System;', 'using System.Collections.Generic;', 'using System.Linq;'];
+        $head = array_values(array_unique(array_merge($usual, $imports)));
+        if (!$java) {
+            $head[] = 'using static CodelabAssert;';
+        }
+        $body = '        ' . str_replace("\n", "\n        ", rtrim($testcode, "\n"));
+        $main = $java
+            ? "public class CodelabTest extends CodelabAssert {\n    public static void main(String[] args) throws Exception {\n"
+                . $body . "\n    }\n"
+            : "class CodelabTest\n{\n    static void Main()\n    {\n" . $body . "\n    }\n";
+        $class = $types ? $main . "}\n" . $answer : $main . $answer . "\n}";
+        return implode("\n", $head) . "\n" . $class . "\n" . self::assert_class($lang) . "\n";
+    }
+
+    /**
+     * The places in Java or C# code where a pattern matches outside of braces, comments and literals.
+     *
+     * @param string $pattern
+     * @param string $code
+     * @return array list of [offset, length]
+     */
+    protected static function top_level(string $pattern, string $code): array {
+        $bare = preg_replace_callback(self::LITERALS, fn($m) => str_repeat(' ', strlen($m[0])), $code);
+        preg_match_all($pattern, $bare, $found, PREG_OFFSET_CAPTURE);
+        $places = [];
+        foreach ($found[0] as [$text, $at]) {
+            $before = substr($bare, 0, $at);
+            if (substr_count($before, '{') === substr_count($before, '}')) {
+                $places[] = [$at, strlen($text)];
+            }
+        }
+        return $places;
+    }
+
+    /**
+     * The class with the assertion helpers of Java or C#; assertEq compares arrays and collections by value.
+     *
+     * @param string $lang java or csharp
+     * @return string
+     */
+    public static function assert_class(string $lang): string {
+        return implode("\n", $lang === 'java' ? [
+            'class CodelabAssert {',
+            '    static String show(Object v) {',
+            '        if (v instanceof String) {',
+            '            return "\\"" + v + "\\"";',
+            '        }',
+            '        String s = java.util.Arrays.deepToString(new Object[] {v});',
+            '        return s.substring(1, s.length() - 1);',
+            '    }',
+            '    static boolean same(Object a, Object b) {',
+            '        if (a instanceof Number && b instanceof Number) {',
+            '            if (a instanceof Double || a instanceof Float || b instanceof Double || b instanceof Float) {',
+            '                double x = ((Number) a).doubleValue();',
+            '                double y = ((Number) b).doubleValue();',
+            '                return x == y || (Double.isNaN(x) && Double.isNaN(y));',
+            '            }',
+            '            java.math.BigDecimal x = new java.math.BigDecimal(a.toString());',
+            '            return x.compareTo(new java.math.BigDecimal(b.toString())) == 0;',
+            '        }',
+            '        return java.util.Objects.deepEquals(a, b);',
+            '    }',
+            '    static void fail(String text, String msg) {',
+            '        System.out.flush();',
+            '        System.err.println("FAIL: " + text + (msg.isEmpty() ? "" : ": " + msg));',
+            '        System.exit(1);',
+            '    }',
+            '    static void assertTrue(boolean c) { assertTrue(c, ""); }',
+            '    static void assertTrue(boolean c, String msg) { if (!c) { fail("expected true, got false", msg); } }',
+            '    static void assertFalse(boolean c) { assertFalse(c, ""); }',
+            '    static void assertFalse(boolean c, String msg) { if (c) { fail("expected false, got true", msg); } }',
+            '    static void assertEq(Object a, Object b) { assertEq(a, b, ""); }',
+            '    static void assertEq(Object a, Object b, String msg) {',
+            '        if (!same(a, b)) { fail("expected " + show(b) + ", got " + show(a), msg); }',
+            '    }',
+            '    static void assertNe(Object a, Object b) { assertNe(a, b, ""); }',
+            '    static void assertNe(Object a, Object b, String msg) {',
+            '        if (same(a, b)) { fail("expected a value other than " + show(b), msg); }',
+            '    }',
+            '    static void assertNear(double a, double b) { assertNear(a, b, 1e-6, ""); }',
+            '    static void assertNear(double a, double b, double eps) { assertNear(a, b, eps, ""); }',
+            '    static void assertNear(double a, double b, double eps, String msg) {',
+            '        if (!(Math.abs(a - b) <= eps)) { fail("expected " + b + " +- " + eps + ", got " + a, msg); }',
+            '    }',
+            '}',
+        ] : [
+            'static class CodelabAssert',
+            '{',
+            '    static string Show(object v)',
+            '    {',
+            '        if (v == null) { return "null"; }',
+            '        if (v is string) { return "\\"" + v + "\\""; }',
+            '        var many = v as System.Collections.IEnumerable;',
+            '        if (many != null)',
+            '        {',
+            '            var items = new System.Collections.Generic.List<string>();',
+            '            foreach (var x in many) { items.Add(Show(x)); }',
+            '            return "[" + string.Join(", ", items.ToArray()) + "]";',
+            '        }',
+            '        return System.Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture);',
+            '    }',
+            '    static bool IsNumber(object v)',
+            '    {',
+            '        return v is sbyte || v is byte || v is short || v is ushort || v is int || v is uint',
+            '            || v is long || v is ulong || v is float || v is double || v is decimal;',
+            '    }',
+            '    static bool Same(object a, object b)',
+            '    {',
+            '        if (a == null || b == null) { return a == null && b == null; }',
+            '        if (IsNumber(a) && IsNumber(b))',
+            '        {',
+            '            if (a is float || a is double || b is float || b is double)',
+            '            {',
+            '                return System.Convert.ToDouble(a).Equals(System.Convert.ToDouble(b));',
+            '            }',
+            '            return System.Convert.ToDecimal(a) == System.Convert.ToDecimal(b);',
+            '        }',
+            '        var map = a as System.Collections.IDictionary;',
+            '        var other = b as System.Collections.IDictionary;',
+            '        if (map != null && other != null)',
+            '        {',
+            '            if (map.Count != other.Count) { return false; }',
+            '            foreach (var key in map.Keys)',
+            '            {',
+            '                if (!other.Contains(key) || !Same(map[key], other[key])) { return false; }',
+            '            }',
+            '            return true;',
+            '        }',
+            '        var many = a as System.Collections.IEnumerable;',
+            '        var more = b as System.Collections.IEnumerable;',
+            '        if (many != null && more != null && !(a is string) && !(b is string))',
+            '        {',
+            '            var x = many.GetEnumerator();',
+            '            var y = more.GetEnumerator();',
+            '            while (true)',
+            '            {',
+            '                bool left = x.MoveNext();',
+            '                if (left != y.MoveNext()) { return false; }',
+            '                if (!left) { return true; }',
+            '                if (!Same(x.Current, y.Current)) { return false; }',
+            '            }',
+            '        }',
+            '        return a.Equals(b);',
+            '    }',
+            '    static void Fail(string text, string msg)',
+            '    {',
+            '        System.Console.Out.Flush();',
+            '        System.Console.Error.WriteLine("FAIL: " + text + (msg == "" ? "" : ": " + msg));',
+            '        System.Environment.Exit(1);',
+            '    }',
+            '    public static void AssertTrue(bool c, string msg = "") { if (!c) { Fail("expected true, got false", msg); } }',
+            '    public static void AssertFalse(bool c, string msg = "") { if (c) { Fail("expected false, got true", msg); } }',
+            '    public static void AssertEq(object a, object b, string msg = "")',
+            '    {',
+            '        if (!Same(a, b)) { Fail("expected " + Show(b) + ", got " + Show(a), msg); }',
+            '    }',
+            '    public static void AssertNe(object a, object b, string msg = "")',
+            '    {',
+            '        if (Same(a, b)) { Fail("expected a value other than " + Show(b), msg); }',
+            '    }',
+            '    public static void AssertNear(double a, double b, double eps = 1e-6, string msg = "")',
+            '    {',
+            '        if (!(System.Math.Abs(a - b) <= eps)) { Fail("expected " + b + " +- " + eps + ", got " + a, msg); }',
+            '    }',
+            '}',
+        ]);
+    }
+
+    /**
      * Whether a test's code uses unit-test assertions for the given language.
      *
      * @param string $lang
@@ -120,7 +353,7 @@ class unittest {
         if ($lang === 'python') {
             return (bool) preg_match(self::PY_PATTERN, $testcode);
         }
-        return self::is_js_test($lang, $testcode);
+        return self::is_js_test($lang, $testcode) || self::is_class_test($lang, $testcode);
     }
 
     /** The helpers an assertion of an HTML/CSS/JS test can use (web/codelab-web.cjs of the runner). */
@@ -143,7 +376,7 @@ class unittest {
     /**
      * Wrap a student program and unit-test code with the self-contained assertion harness.
      *
-     * @param string $lang c, cpp, python, web, javascript or typescript
+     * @param string $lang c, cpp, python, web, javascript, typescript, java or csharp
      * @param string $program student's program (with prefix/suffix)
      * @param string $testcode test code containing TEST(...) and/or ASSERT_*(...)
      * @return string
@@ -154,6 +387,9 @@ class unittest {
         }
         if (self::is_js_test($lang, $testcode)) {
             return rtrim($program, "\n") . "\n" . self::js($lang, $testcode) . "\n";
+        }
+        if (self::is_class_test($lang, $testcode)) {
+            return self::with_main($lang, $program, $testcode);
         }
         if ($lang === 'python') {
             return $program . "\n" . self::python_harness() . "\n" . $testcode . "\n";

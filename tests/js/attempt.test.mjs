@@ -218,7 +218,9 @@ test('functionCall() writes one assertion in the syntax of the language', () => 
     assert.equal(functionCall('javascript', ' add ', '2, 3', '5'), 'assertEq(add(2, 3), 5);');
     assert.equal(functionCall('c', 'add', '2, 3', '5'), 'ASSERT_EQ(add(2, 3), 5);');
     assert.equal(functionCall('cpp', 'greet', '', '"Hi"'), 'ASSERT_STREQ(greet(), "Hi");');
-    assert.equal(functionCall('java', 'add', '1', '1'), '');
+    assert.equal(functionCall('java', 'add', '1, 2', '3'), 'assertEq(add(1, 2), 3);');
+    assert.equal(functionCall('csharp', 'Calc.Add', '1, 2', '3'), 'AssertEq(Calc.Add(1, 2), 3);');
+    assert.equal(functionCall('go', 'add', '1', '1'), '');
     assert.equal(functionCall('python', '', '1', '1'), '');
     assert.equal(functionCall('python', 'f', '1', ' '), '');
 });
