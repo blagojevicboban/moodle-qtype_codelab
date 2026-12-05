@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.0 (2026-12-05)
+
+- A test can check a file the program writes: its name and the expected content, compared as the output is. An empty
+  expected content is filled from the model solution. Only for languages graded on the CodeLab runner, since Jobe
+  returns no files.
+
 ## 1.26.0 (2026-12-02)
 
 - Suggest edge cases (AI) in the question form, when the AI subsystem of the site offers text generation: the question
