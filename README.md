@@ -52,6 +52,9 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
   - **numbers with a tolerance**: word by word, numbers may differ by the tolerance (absolute, or relative to the larger
     number; 0.001 by default), so `3.14159` matches `3.1416`;
   - **regular expression**: the expected output of each test is a PCRE pattern that must match the whole output;
+- an **output file** of a test: its name and expected content; the test passes when the output and the file the program
+  wrote are both right (compared in the same way). An empty content is filled in from the solution. Only for programs
+  graded on the CodeLab runner (not SQL or HTML), since Jobe returns no files;
 - a **time limit per test** in seconds (0.1 to 30): with the CodeLab runner 0.9.0 or later, Run tests and the feedback
   show the time of each test, and a test over the limit fails as too slow; Jobe reports no times, so there the field
   has no effect;

@@ -106,7 +106,7 @@ class grader {
      * @param string|null $json
      * @return array list of ['stdin' => string, 'expected' => string, 'code' => string, 'hidden' => bool,
      *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
-     *     test code counts)]
+     *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string]
      */
     public static function decode_tests(?string $json): array {
         $tests = json_decode((string) $json, true);
@@ -124,6 +124,8 @@ class grader {
                 'weight' => $weight,
                 'setup' => rtrim(self::unix((string) ($tc['setup'] ?? '')), "\n"),
                 'statecheck' => !empty($tc['statecheck']),
+                'outfile' => trim((string) ($tc['outfile'] ?? '')),
+                'outexpected' => self::unix((string) ($tc['outexpected'] ?? '')),
             ];
         }
         return $out;
@@ -487,6 +489,34 @@ class grader {
     }
 
     /**
+     * Whether the output files of programs of a language can be checked: only the CodeLab runner returns the files a
+     * program wrote (Jobe does not), and SQL and HTML pages write none.
+     *
+     * @param string $lang
+     * @return bool
+     */
+    public static function checks_files(string $lang): bool {
+        return !in_array($lang, ['mysql', 'web'], true) && \tiny_codelab\local\backend::on_runner($lang);
+    }
+
+    /**
+     * The text of a file after a run: as the program wrote it, or the input file of this name that it left as it was.
+     *
+     * @param array $run result of a run, with 'files' (the files created or changed) when there are any
+     * @param array $files input files of the question
+     * @param string $name
+     * @return string|null null when there is no such file
+     */
+    public static function file_after(array $run, array $files, string $name): ?string {
+        foreach (array_merge($run['files'] ?? [], $files) as $file) {
+            if ($file['name'] === $name) {
+                return (string) $file['text'];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Run the program on every test.
      *
      * @param string $lang
@@ -498,7 +528,8 @@ class grader {
      * @param string $compiler C/C++ compiler profile
      * @param string $std C/C++ language standard
      * @return array list of ['status', 'passed', 'got', 'cmpinfo', 'stderr', 'time'] in the order of the tests; time is the
-     *     seconds of the run when the server reports it (the CodeLab runner 0.9.0), otherwise null
+     *     seconds of the run when the server reports it (the CodeLab runner 0.9.0), otherwise null. A test with an output
+     *     file also has 'file' (its text, or null) and 'filepassed'.
      */
     public function run_tests(
         string $lang,
@@ -510,8 +541,13 @@ class grader {
         string $compiler = '',
         string $std = ''
     ): array {
-        $this->jobe = $this->jobe ?? new jobe();
         $results = [];
+        // Without the runner a test of an output file cannot be checked: the teacher grades the answer.
+        if (array_filter($tests, fn($tc) => ($tc['outfile'] ?? '') !== '') && !self::checks_files($lang)) {
+            return array_map(fn() => ['status' => 'notconfigured', 'passed' => false, 'got' => '', 'cmpinfo' => '',
+                'stderr' => '', 'time' => null, 'memory' => null], $tests);
+        }
+        $this->jobe = $this->jobe ?? new jobe();
         // With test code every test is another program, so a compilation error may belong to one test only.
         $sameprogram = !array_filter($tests, fn($tc) => ($tc['code'] ?? '') !== '');
         foreach ($tests as $tc) {
@@ -537,6 +573,15 @@ class grader {
                 'time' => isset($run['time']) ? (float) $run['time'] : null,
                 'memory' => isset($run['memory']) && is_int($run['memory']) && $run['memory'] > 0 ? $run['memory'] : null,
             ];
+            if (($tc['outfile'] ?? '') !== '') {
+                $last = count($results) - 1;
+                $text = self::file_after($run, $files, $tc['outfile']);
+                $filepassed = $run['status'] === 'ok' && $text !== null
+                    && self::matches($tc['outexpected'] ?? '', $text, $comparison, $tolerance);
+                $results[$last]['file'] = $text;
+                $results[$last]['filepassed'] = $filepassed;
+                $results[$last]['passed'] = $results[$last]['passed'] && $filepassed;
+            }
             // The same program does not compile on the next tests either, and a sandbox failure would repeat.
             if (($run['status'] === 'compile' && $sameprogram) || in_array($run['status'], self::SANDBOX_FAILURES, true)) {
                 while (count($results) < count($tests)) {

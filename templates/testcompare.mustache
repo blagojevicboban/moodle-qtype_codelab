@@ -21,6 +21,7 @@
     by side, as in the feedback after the answer is submitted.
 
     Context variables required for this template:
+    * title - heading of the comparison (the output file of the test), empty for the output of the program
     * stdin - the input of the test, empty when it has none
     * expected - {lines} of the expected output, see qtype_codelab/output
     * got - {lines} of the output of the program
@@ -32,6 +33,7 @@
         "got": {"lines": [{"text": "6", "differs": true}]}
     }
 }}
+{{#title}}<div class="qtype_codelab-outfile small fw-bold">{{title}}</div>{{/title}}
 <div class="qtype_codelab-compare">
     {{#stdin}}
     <div class="qtype_codelab-compare-col">

@@ -131,7 +131,9 @@ class qtype_codelab extends question_type {
             $expected = grader::unix((string) ($form->testexpected[$i] ?? ''));
             $code = rtrim(grader::unix((string) ($form->testcode[$i] ?? '')), "\n");
             $setup = rtrim(grader::unix((string) ($form->testsetup[$i] ?? '')), "\n");
-            if (trim($stdin) === '' && trim($expected) === '' && trim($code) === '' && trim($setup) === '') {
+            $outfile = trim((string) ($form->testoutfile[$i] ?? ''));
+            $outexpected = grader::unix((string) ($form->testoutexpected[$i] ?? ''));
+            if (trim($stdin . $expected . $code . $setup . $outfile . $outexpected) === '') {
                 continue;
             }
             $weight = $form->testweight[$i] ?? 1;
@@ -143,6 +145,8 @@ class qtype_codelab extends question_type {
                 'weight' => is_numeric($weight) ? max(0.0, (float) $weight) : 1.0,
                 'setup' => $setup,
                 'statecheck' => !empty($form->teststatecheck[$i]),
+                'outfile' => $outfile,
+                'outexpected' => $outexpected,
             ];
         }
         return $tests;
@@ -226,7 +230,7 @@ class qtype_codelab extends question_type {
     }
 
     /**
-     * Fill in the expected outputs that are empty by running the solution (only when there is one).
+     * Fill in the expected outputs and output files that are empty by running the solution (only when there is one).
      *
      * @param stdClass $question form data
      * @param array $tests decoded tests
@@ -236,10 +240,10 @@ class qtype_codelab extends question_type {
      */
     public static function fill_expected($question, array $tests, ?grader $grader = null, ?array $files = null): array {
         $lang = (string) ($question->language ?? 'c');
-        $missing = array_keys(array_filter(
-            $tests,
-            fn($tc) => $tc['expected'] === '' && !\qtype_codelab\local\unittest::is_unit_test($lang, $tc['code'] ?? '')
-        ));
+        $nooutput = fn($tc) => $tc['expected'] === ''
+            && !\qtype_codelab\local\unittest::is_unit_test($lang, $tc['code'] ?? '');
+        $nofile = fn($tc) => ($tc['outfile'] ?? '') !== '' && ($tc['outexpected'] ?? '') === '';
+        $missing = array_keys(array_filter($tests, fn($tc) => $nooutput($tc) || $nofile($tc)));
         if (!$missing || trim((string) ($question->solution ?? '')) === '') {
             return $tests;
         }
@@ -266,8 +270,13 @@ class qtype_codelab extends question_type {
         foreach ($missing as $n => $i) {
             if (($results[$n]['status'] ?? '') === 'ok') {
                 // For the comparison regex the output becomes a pattern that matches only itself.
-                $got = $results[$n]['got'];
-                $tests[$i]['expected'] = $regex ? preg_quote(grader::normalise($got, true)) : $got;
+                $pattern = fn(string $got) => $regex ? preg_quote(grader::normalise($got, true)) : $got;
+                if ($nooutput($tests[$i])) {
+                    $tests[$i]['expected'] = $pattern($results[$n]['got']);
+                }
+                if ($nofile($tests[$i]) && isset($results[$n]['file'])) {
+                    $tests[$i]['outexpected'] = $pattern($results[$n]['file']);
+                }
             }
         }
         return $tests;
@@ -292,8 +301,12 @@ class qtype_codelab extends question_type {
         foreach ($data['teststdin'] ?? [] as $i => $stdin) {
             $expected = grader::unix((string) ($data['testexpected'][$i] ?? ''));
             $tcode = (string) ($data['testcode'][$i] ?? '');
-            if ($expected !== '' || \qtype_codelab\local\unittest::is_unit_test($lang, $tcode)) {
-                $tests[$i] = ['stdin' => grader::unix((string) $stdin), 'expected' => $expected,
+            // An output file without its expected text is filled from the solution when saving: nothing to check.
+            $outexpected = grader::unix((string) ($data['testoutexpected'][$i] ?? ''));
+            $outfile = $outexpected === '' ? '' : trim((string) ($data['testoutfile'][$i] ?? ''));
+            if ($expected !== '' || $outfile !== '' || \qtype_codelab\local\unittest::is_unit_test($lang, $tcode)) {
+                $tests[$i] = ['outfile' => $outfile, 'outexpected' => $outexpected,
+                    'stdin' => grader::unix((string) $stdin), 'expected' => $expected,
                     'code' => $tcode, 'hidden' => false, 'weight' => 1.0,
                     'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i])];
             }
@@ -328,10 +341,23 @@ class qtype_codelab extends question_type {
         }
         $failed = [];
         foreach (array_keys($tests) as $n => $i) {
-            if (empty($results[$n]['passed'])) {
-                $r = $results[$n];
-                $detail = $r['status'] === 'compile' ? $r['cmpinfo'] : $r['stderr'];
-                $failed[$i] = $r['status'] === 'ok' ? $r['got'] : trim($r['got'] . "\n" . $detail);
+            $r = $results[$n];
+            $tc = $tests[$i];
+            // With only the file given, the expected output is taken from the solution when saving.
+            $fileonly = $tc['outfile'] !== '' && $tc['expected'] === ''
+                && !\qtype_codelab\local\unittest::is_unit_test($lang, $tc['code']);
+            if ($fileonly ? !empty($r['filepassed']) : !empty($r['passed'])) {
+                continue;
+            }
+            $detail = $r['status'] === 'compile' ? $r['cmpinfo'] : $r['stderr'];
+            if ($r['status'] !== 'ok') {
+                $failed[$i] = trim($r['got'] . "\n" . $detail);
+            } else if ($tc['outfile'] !== '' && empty($r['filepassed'])) {
+                $failed[$i] = $r['file'] === null
+                    ? get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])
+                    : get_string('outfilename', 'qtype_codelab', $tc['outfile']) . "\n" . $r['file'];
+            } else {
+                $failed[$i] = $r['got'];
             }
         }
         return ['compile' => null, 'failed' => $failed];

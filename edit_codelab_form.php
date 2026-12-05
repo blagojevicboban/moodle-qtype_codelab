@@ -218,6 +218,18 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('testexpected', 'qtype_codelab'),
                 ['rows' => 3, 'cols' => 60, 'spellcheck' => 'false']
             ),
+            $mform->createElement(
+                'text',
+                'testoutfile',
+                get_string('testoutfile', 'qtype_codelab'),
+                ['size' => 24, 'maxlength' => 40, 'class' => 'font-monospace']
+            ),
+            $mform->createElement(
+                'textarea',
+                'testoutexpected',
+                get_string('testoutexpected', 'qtype_codelab'),
+                ['rows' => 3, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
+            ),
             $mform->createElement('group', 'testoptions', '', [
                 $mform->createElement('advcheckbox', 'testhidden', '', get_string('testhidden', 'qtype_codelab')),
                 $mform->createElement('advcheckbox', 'teststatecheck', '', get_string('teststatecheck', 'qtype_codelab')),
@@ -230,6 +242,9 @@ class qtype_codelab_edit_form extends question_edit_form {
                 'hideif' => ['language', 'neq', 'mysql']],
             'teststdin' => ['type' => PARAM_RAW],
             'testexpected' => ['type' => PARAM_RAW],
+            'testoutfile' => ['type' => PARAM_RAW_TRIMMED, 'helpbutton' => ['testoutfile', 'qtype_codelab'],
+                'hideif' => ['language', 'eq', 'mysql']],
+            'testoutexpected' => ['type' => PARAM_RAW, 'hideif' => ['language', 'eq', 'mysql']],
             // No default here: it would win over the saved weights; data_preprocessing() fills in 1.
             'testweight' => ['type' => PARAM_FLOAT],
         ];
@@ -333,6 +348,8 @@ class qtype_codelab_edit_form extends question_edit_form {
             $question->testcode[$i] = $tc['code'];
             $question->testsetup[$i] = $tc['setup'] ?? '';
             $question->teststatecheck[$i] = empty($tc['statecheck']) ? 0 : 1;
+            $question->testoutfile[$i] = $tc['outfile'] ?? '';
+            $question->testoutexpected[$i] = $tc['outexpected'] ?? '';
             $question->testhidden[$i] = $tc['hidden'] ? 1 : 0;
             $question->testweight[$i] = $tc['weight'];
         }
@@ -374,9 +391,22 @@ class qtype_codelab_edit_form extends question_edit_form {
         foreach ($data['teststdin'] ?? [] as $i => $stdin) {
             $expected = (string) ($data['testexpected'][$i] ?? '');
             $tcode = (string) ($data['testcode'][$i] ?? '');
+            $outfile = trim((string) ($data['testoutfile'][$i] ?? ''));
+            $outexpected = (string) ($data['testoutexpected'][$i] ?? '');
+            if ($outfile === '' ? trim($outexpected) !== '' : !grader::valid_file_name($outfile)) {
+                $errors["testoutfile[$i]"] = get_string('badfilename', 'tiny_codelab');
+            } else if ($outfile !== '' && !grader::checks_files($lang)) {
+                $errors["testoutfile[$i]"] = get_string('outfileneedsrunner', 'qtype_codelab');
+            } else if ($outfile !== '' && $outexpected === '' && !$hassolution) {
+                $errors["testoutexpected[$i]"] = get_string('noexpected', 'qtype_codelab');
+            } else if ($regex && $outexpected !== '' && !grader::regex_valid($outexpected)) {
+                $errors["testoutexpected[$i]"] = get_string('badregex', 'qtype_codelab');
+            }
             $used = trim((string) $stdin) !== '' || trim($tcode) !== '';
             $isunit = \qtype_codelab\local\unittest::is_unit_test($lang, $tcode);
-            if ($used && $expected === '' && !$hassolution && !$isunit) {
+            // A test of an output file may expect that the program prints nothing.
+            $hasfile = $outfile !== '' && $outexpected !== '';
+            if ($used && $expected === '' && !$hassolution && !$isunit && !$hasfile) {
                 $errors["testexpected[$i]"] = get_string('noexpected', 'qtype_codelab');
             } else if ($regex && $expected !== '' && !grader::regex_valid($expected)) {
                 $errors["testexpected[$i]"] = get_string('badregex', 'qtype_codelab');

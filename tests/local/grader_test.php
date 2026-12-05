@@ -83,7 +83,7 @@ final class grader_test extends \advanced_testcase {
         $tests = grader::decode_tests('[{"stdin":"1","expected":"2"},{"stdin":"x","expected":"y","hidden":1,"weight":"3"},5]');
         $this->assertCount(2, $tests);
         $this->assertSame(['stdin' => '1', 'expected' => '2', 'code' => '', 'hidden' => false, 'weight' => 1.0,
-            'setup' => '', 'statecheck' => false], $tests[0]);
+            'setup' => '', 'statecheck' => false, 'outfile' => '', 'outexpected' => ''], $tests[0]);
         $this->assertTrue($tests[1]['hidden']);
         $this->assertSame(3.0, $tests[1]['weight']);
         $this->assertSame([], grader::decode_tests('not json'));
@@ -338,5 +338,64 @@ final class grader_test extends \advanced_testcase {
     public function test_zero_weights(): void {
         $tests = grader::decode_tests('[{"expected":"1","weight":0},{"expected":"2","weight":0}]');
         $this->assertSame(0.5, grader::fraction($tests, [['passed' => true], ['passed' => false]]));
+    }
+
+    /**
+     * A test of an output file passes when the output and the file are both right; an unchanged input file counts.
+     */
+    public function test_output_file(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'runner', 'tiny_codelab');
+        $jobe = self::fake_jobe(fn($lang, $code, $stdin) => ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '',
+            'stdout' => "done\n", 'stderr' => '', 'files' => [['name' => 'out.csv', 'text' => "A,5\n", 'size' => 4]]]);
+        $tests = grader::decode_tests(json_encode([
+            ['expected' => 'done', 'outfile' => 'out.csv', 'outexpected' => 'A,5'],
+            ['expected' => 'done', 'outfile' => 'out.csv', 'outexpected' => 'A,4'],
+            ['expected' => 'done', 'outfile' => 'none.csv', 'outexpected' => 'A,5'],
+            ['expected' => 'other', 'outfile' => 'out.csv', 'outexpected' => 'A,5'],
+            ['expected' => 'done', 'outfile' => 'in.csv', 'outexpected' => 'kept'],
+            ['expected' => 'done'],
+        ]));
+        $files = [['name' => 'in.csv', 'text' => "kept\n"]];
+        $results = (new grader($jobe))->run_tests('python', "x\n", $tests, 'spaces', grader::TOLERANCE, $files);
+        $this->assertSame([true, false, false, false, true, true], array_column($results, 'passed'));
+        $this->assertSame([true, false, false, true, true], array_column($results, 'filepassed'));
+        $this->assertNull($results[2]['file']);
+        $this->assertArrayNotHasKey('file', $results[5]);
+    }
+
+    /**
+     * Jobe returns no files: a question with a test of an output file is left to the teacher, without a run.
+     */
+    public function test_output_file_needs_the_runner(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'jobe', 'tiny_codelab');
+        $jobe = self::fake_jobe(fn() => ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '', 'stdout' => '', 'stderr' => '']);
+        $tests = grader::decode_tests(json_encode([['outfile' => 'out.csv', 'outexpected' => 'x'], ['expected' => '']]));
+        $results = (new grader($jobe))->run_tests('python', "x\n", $tests);
+        $this->assertSame(['notconfigured', 'notconfigured'], array_column($results, 'status'));
+        $this->assertTrue(grader::sandbox_failed($results));
+        $this->assertSame(0, $jobe->runs);
+    }
+
+    /**
+     * The expected content of an output file left empty is taken from the solution, and the solution is checked on it.
+     */
+    public function test_output_file_of_the_solution(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'runner', 'tiny_codelab');
+        $jobe = self::fake_jobe(fn() => ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '', 'stdout' => "done\n",
+            'stderr' => '', 'files' => [['name' => 'out.csv', 'text' => "A,5\n", 'size' => 4]]]);
+        $question = (object) ['language' => 'python', 'solution' => 'x', 'comparison' => 'spaces'];
+        $tests = grader::decode_tests(json_encode([['outfile' => 'out.csv'], ['expected' => 'kept', 'outfile' => 'out.csv']]));
+        $filled = \qtype_codelab::fill_expected($question, $tests, new grader($jobe), []);
+        $this->assertSame(["done\n", "A,5\n"], [$filled[0]['expected'], $filled[0]['outexpected']]);
+        $this->assertSame(['kept', "A,5\n"], [$filled[1]['expected'], $filled[1]['outexpected']]);
+
+        $data = ['language' => 'python', 'solution' => 'x', 'teststdin' => ['', ''], 'testexpected' => ['', 'done'],
+            'testoutfile' => ['out.csv', 'out.csv'], 'testoutexpected' => ['A,5', 'B,1']];
+        $check = \qtype_codelab::check_solution($data, new grader($jobe));
+        $this->assertSame([1], array_keys($check['failed']));
+        $this->assertStringContainsString('A,5', $check['failed'][1]);
     }
 }
