@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Seçeneği açık sorularda yanıtların nası
 $string['historyslider'] = 'Anlık görüntü';
 $string['historytitle'] = 'Yanıt nasıl yazıldı ({$a} anlık görüntü)';
 $string['historywarning'] = 'Bu yanıtın yarısından fazlası bir kerede eklendi.';
+$string['httpneedsrunner'] = 'HTTP sunucusu testi (request) yalnızca bu dildeki programlar CodeLab runner üzerinde notlandırıldığında yapılabilir.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Bu testte çalıştırılan kod, örneğin öğrenci
 * Öğrencinin programından sonraki kodda <code>{{TEST}}</code> işaretçisi varsa, örneğin kendi yazdığınız bir main içinde, test kodu onun yerini alır.
 * Aksi halde main fonksiyonu olmayan bir C veya C++ programına şu eklenir: <code>int main(void) { test code return 0; }</code>.
 * Diğer dillerde test kodu programın sonuna eklenir.
+* JavaScript ve TypeScript\'te <code>request(</code> çağıran test kodu, programın başlattığı HTTP sunucusunu test eder, örneğin <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (CodeLab runner gerekir).
 
 Testin ayrıca bir girdisi de olabilir. Öğrenciler gizli olmayan testlerin test kodunu görür.';
 $string['testcoden'] = 'Test {no}: test kodu';

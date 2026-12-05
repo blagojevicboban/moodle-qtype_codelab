@@ -379,6 +379,24 @@ final class grader_test extends \advanced_testcase {
     }
 
     /**
+     * The requests to an HTTP server are sent by the CodeLab runner: on Jobe the question is left to the teacher.
+     */
+    public function test_http_server_needs_the_runner(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'jobe', 'tiny_codelab');
+        $jobe = self::fake_jobe(fn() => ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '', 'stdout' => '', 'stderr' => '']);
+        $tests = grader::decode_tests(json_encode([['code' => "await request('GET', '/');"]]));
+        $results = (new grader($jobe))->run_tests('javascript', "x\n", $tests);
+        $this->assertSame(['notconfigured'], array_column($results, 'status'));
+        $this->assertSame(0, $jobe->runs);
+
+        set_config('backend', 'runner', 'tiny_codelab');
+        $results = (new grader($jobe))->run_tests('javascript', "x\n", $tests);
+        $this->assertTrue($results[0]['passed']);
+        $this->assertSame(1, $jobe->runs);
+    }
+
+    /**
      * The expected content of an output file left empty is taken from the solution, and the solution is checked on it.
      */
     public function test_output_file_of_the_solution(): void {

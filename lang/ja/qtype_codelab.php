@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'このオプションが有効な問題で解�
 $string['historyslider'] = 'スナップショット';
 $string['historytitle'] = '解答の書き方 (スナップショット {$a} 件)';
 $string['historywarning'] = 'この解答の半分以上が一度に挿入されました。';
+$string['httpneedsrunner'] = 'HTTP サーバーのテスト（request）ができるのは、この言語のプログラムが CodeLab runner で採点される場合だけです。';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'このテストで実行するコードです（例:
 * 後方コードに <code>{{TEST}}</code> というマーカーが含まれている場合（例: 教師が書いたmain関数内）、テストコードがその位置に挿入されます。
 * それ以外の場合、main関数のないC/C++プログラムには <code>int main(void) { テストコード return 0; }</code> が自動で追加されます。
 * その他の言語では、テストコードがプログラムの末尾に追加されます。
+* JavaScript と TypeScript では、<code>request(</code> を呼び出すテストコードは、プログラムが起動する HTTP サーバーをテストします（例: <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code>、CodeLab runner が必要です）。
 
 テストには入力データを設定することもできます。非公開でないテストのテストコードは学生にも表示されます。';
 $string['testcoden'] = 'テスト {no}: テストコード';

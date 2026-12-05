@@ -364,6 +364,27 @@
     ],
     "testProgram": [
         {
+            "name": "A test of an HTTP server follows the JavaScript program, which may have a main()",
+            "lang": "javascript",
+            "program": "function main() {}\nmain()\n",
+            "code": "const r = await request('GET', '/');\nexpect(r.status).toBe(200);\n",
+            "result": "function main() {}\nmain()\n;(typeof require === 'function' ? require : process.getBuiltinModule('module').createRequire('/box/prog.js'))('codelab-http.cjs').test(async ({request, expect}) => {\nconst r = await request('GET', '/');\nexpect(r.status).toBe(200);\n});\n"
+        },
+        {
+            "name": "A TypeScript HTTP server test takes the place of the marker",
+            "lang": "typescript",
+            "program": "start();\n    {{TEST}}\n",
+            "code": "await request('GET', '/');",
+            "result": "start();\n    ;(typeof require === 'function' ? require : process.getBuiltinModule('module').createRequire('/box/prog.ts'))('codelab-http.cjs').test(async ({request, expect}) => {\n    await request('GET', '/');\n    });\n"
+        },
+        {
+            "name": "A method request() is not a test of an HTTP server",
+            "lang": "javascript",
+            "program": "const api = {};\n",
+            "code": "api.request('GET');",
+            "result": "const api = {};\napi.request('GET');\n"
+        },
+        {
             "name": "C without main gets a main around the test code",
             "lang": "c",
             "program": "int zbir(int a, int b)\n{\n    return a + b;\n}\n",

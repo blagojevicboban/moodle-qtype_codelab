@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'تسجيل طريقة كتابة الإجاب�
 $string['historyslider'] = 'لقطة';
 $string['historytitle'] = 'كيف كُتبت الإجابة ({$a} لقطات)';
 $string['historywarning'] = 'أُدرج أكثر من نصف هذه الإجابة دفعة واحدة.';
+$string['httpneedsrunner'] = 'لا يمكن اختبار خادم HTTP ‏(request) إلا عندما تُقيَّم برامج هذه اللغة على CodeLab runner.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'شيفرة تُشغَّل في هذا الاختبا
 * إذا كانت الشيفرة بعد برنامج الطالب تحتوي على العلامة <code>{{TEST}}</code>، مثلاً داخل دالة main تكتبها أنت، تحل شيفرة الاختبار محلّها.
 * وإلا يحصل برنامج C أو C++ الذي لا يحتوي على main على واحدة تلقائياً: <code>int main(void) { test code return 0; }</code>.
 * وفي اللغات الأخرى تُضاف شيفرة الاختبار في نهاية البرنامج.
+* في JavaScript و TypeScript، تختبر شيفرة الاختبار التي تستدعي <code>request(</code> خادم HTTP الذي يشغّله البرنامج، مثل <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (يتطلب CodeLab runner).
 
 يمكن أن يحتوي الاختبار أيضاً على مدخلات. ويرى الطلاب شيفرة الاختبار للاختبارات غير المخفية.';
 $string['testcoden'] = 'الاختبار {no}: شيفرة الاختبار';

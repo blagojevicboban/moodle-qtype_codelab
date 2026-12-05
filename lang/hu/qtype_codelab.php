@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Rögzítse, hogyan készülnek a válaszok a b
 $string['historyslider'] = 'Pillanatkép';
 $string['historytitle'] = 'Hogyan készült a válasz ({$a} pillanatkép)';
 $string['historywarning'] = 'A válasz több mint felét egyszerre szúrták be.';
+$string['httpneedsrunner'] = 'HTTP-szerver tesztje (request) csak akkor lehetséges, ha az ilyen nyelvű programokat a CodeLab runner értékeli.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Ebben a tesztben futtatott kód, például a tanuló
 * Ha a tanuló programja utáni kód tartalmazza a <code>{{TEST}}</code> jelölőt, például egy általad írt main függvényben, a tesztkód annak a helyére kerül.
 * Ellenkező esetben egy main nélküli C vagy C++ program kap egyet: <code>int main(void) { test code return 0; }</code>.
 * Más nyelvekben a tesztkód a program végéhez fűződik.
+* JavaScript és TypeScript esetén a <code>request(</code> hívást tartalmazó tesztkód a program által indított HTTP-szervert teszteli, például <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (CodeLab runner szükséges).
 
 A tesztnek bemenete is lehet. A tanulók látják a nem rejtett tesztek tesztkódját.';
 $string['testcoden'] = '{no}. teszt: tesztkód';

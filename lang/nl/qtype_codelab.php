@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Vastleggen hoe antwoorden worden geschreven bi
 $string['historyslider'] = 'Momentopname';
 $string['historytitle'] = 'Hoe het antwoord werd geschreven ({$a} momentopnamen)';
 $string['historywarning'] = 'Meer dan de helft van dit antwoord werd in één keer ingevoegd.';
+$string['httpneedsrunner'] = 'Een test van een HTTP-server (request) kan alleen als programma\'s in deze taal op de CodeLab runner worden beoordeeld.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Code die in deze test wordt uitgevoerd, bijvoorbeeld
 * Als de code na het programma van de student de markering <code>{{TEST}}</code> bevat, bijvoorbeeld binnen een main die je zelf schrijft, komt de testcode op die plaats.
 * Anders krijgt een C- of C++-programma zonder main er automatisch een: <code>int main(void) { test code return 0; }</code>.
 * In andere talen wordt de testcode aan het einde van het programma toegevoegd.
+* In JavaScript en TypeScript test testcode die <code>request(</code> aanroept de HTTP-server die het programma start, bijvoorbeeld <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (vereist de CodeLab runner).
 
 De test kan ook invoer hebben. Studenten zien de testcode van de niet-verborgen tests.';
 $string['testcoden'] = 'Test {no}: testcode';

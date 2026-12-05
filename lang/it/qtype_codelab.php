@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Registra come vengono scritte le risposte nell
 $string['historyslider'] = 'Istantanea';
 $string['historytitle'] = 'Come è stata scritta la risposta ({$a} istantanee)';
 $string['historywarning'] = 'Più di metà di questa risposta è stata inserita in una volta.';
+$string['httpneedsrunner'] = 'Un test di un server HTTP (request) è possibile solo se i programmi di questo linguaggio sono valutati su CodeLab runner.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Codice eseguito in questo test, per esempio una chia
 * Se il codice dopo il programma dello studente contiene il segnaposto <code>{{TEST}}</code>, per esempio dentro un main che scrivi tu, il codice del test prende il suo posto.
 * Altrimenti un programma C o C++ senza main ne riceve uno: <code>int main(void) { test code return 0; }</code>.
 * Negli altri linguaggi il codice del test viene aggiunto alla fine del programma.
+* In JavaScript e TypeScript, il codice di test che chiama <code>request(</code> verifica il server HTTP avviato dal programma, per esempio <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (richiede CodeLab runner).
 
 Il test può avere anche un input. Gli studenti vedono il codice dei test che non sono nascosti.';
 $string['testcoden'] = 'Test {no}: codice del test';

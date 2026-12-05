@@ -119,6 +119,7 @@ $string['historysetting_desc'] = 'Beleži, kako nastajajo odgovori pri vprašanj
 $string['historyslider'] = 'Posnetek';
 $string['historytitle'] = 'Kako je nastal odgovor (posnetkov: {$a})';
 $string['historywarning'] = 'Več kot polovica tega odgovora je bila vstavljena naenkrat.';
+$string['httpneedsrunner'] = 'Preizkus strežnika HTTP (request) je mogoč le, ko se programi tega jezika ocenjujejo na CodeLab runnerju.';
 $string['importcr'] = 'Import CodeRunner XML';
 $string['importcr_category'] = 'Target question category';
 $string['importcr_done'] = 'Imported {$a->converted} CodeLab questions ({$a->skipped} skipped).';
@@ -268,6 +269,7 @@ $string['testcode_help'] = 'Koda, ki se izvede v tem preizkusu, na primer klic f
 * Če koda za učenčevim programom vsebuje oznako <code>{{TEST}}</code>, na primer v funkciji main, ki jo napišete vi, koda preizkusa pride na njeno mesto.
 * Sicer program v C ali C++ brez funkcije main dobi eno: <code>int main(void) { test code return 0; }</code>.
 * V drugih jezikih se koda preizkusa doda na konec programa.
+* V JavaScriptu in TypeScriptu koda preizkusa, ki kliče <code>request(</code>, preizkusi strežnik HTTP, ki ga zažene program, na primer <code>expect((await request(\'GET\', \'/api\')).status).toBe(200);</code> (potreben je CodeLab runner).
 
 Preizkus ima lahko tudi vhod. Učenci vidijo kodo preizkusov, ki niso skriti.';
 $string['testcoden'] = 'Preizkus {no}: koda preizkusa';
