@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.28.0 (2026-12-06)
+
+- Function tests in Java, C#, JavaScript and TypeScript: `assertEq`, `assertNe`, `assertTrue`, `assertFalse` and
+  `assertNear` (with a capital A in C#). `assertEq` compares arrays and collections by value. In Java and C# the answer
+  is methods or classes, and a class with `main` that runs the test code is added.
+- The question form has three fields for each test, function, arguments and expected result, which fill the test code
+  with one assertion (also in C, C++ and Python). They are not saved.
+- In the results a function test shows its call and PASS or the failure.
+- Tests of a Node.js HTTP server (JavaScript and TypeScript): test code that calls `request(` sends requests to the
+  server the student's program starts. It needs the CodeLab runner 0.32.0.
+- A question whose test code already calls a function of its own named `request`, `assertEq` or another of the helper
+  names in these languages now gets the helper instead.
+
 ## 1.27.0 (2026-12-05)
 
 - A test can check a file the program writes: its name and the expected content, compared as the output is. An empty

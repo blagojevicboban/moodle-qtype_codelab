@@ -45,6 +45,11 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
   An empty expected output is filled in when the question is saved, by running the solution. The solution must
   also pass the tests that have an expected output, or the question is not saved (unless *Save even if the solution
   fails the tests* is ticked; when Jobe cannot be reached the question is saved without the check);
+- **function tests**: in C, C++, Python, Java, C#, JavaScript and TypeScript the test code can use assertions
+  (`ASSERT_EQ`, `assert_eq`, `assertEq`, `AssertEq` and others), which compare the result of a call; the fields
+  function, arguments and expected result of the form write one. In Java and C# the answer is methods or classes;
+- tests of a **Node.js HTTP server** (JavaScript and TypeScript, CodeLab runner 0.32.0 or later): test code such as
+  `expect((await request('GET', '/api')).status).toBe(200);` sends requests to the server the program starts;
 - **hidden code before and after** the student's code, for example the `class` and `Main` around a few statements;
 - how outputs are compared:
   - **exactly**;
