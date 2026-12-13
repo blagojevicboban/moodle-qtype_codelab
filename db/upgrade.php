@@ -200,11 +200,22 @@ function xmldb_qtype_codelab_upgrade($oldversion) {
     if ($oldversion < 2026121303) {
         // Find the bug: lines of the template that are locked because they are not the bug.
         $table = new xmldb_table('qtype_codelab_options');
-        $field = new xmldb_field('bugsafe', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, '', 'lockframe');
+        $field = new xmldb_field('bugsafe', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'lockframe');
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }
         upgrade_plugin_savepoint(true, 2026121303, 'qtype', 'codelab');
+    }
+
+    if ($oldversion < 2026121311) {
+        // Moodle wants no empty default for a NOT NULL char field: bugsafe may be null (no safe lines).
+        $table = new xmldb_table('qtype_codelab_options');
+        $field = new xmldb_field('bugsafe', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'lockframe');
+        if ($dbman->field_exists($table, $field)) {
+            $dbman->change_field_notnull($table, $field);
+            $dbman->change_field_default($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026121311, 'qtype', 'codelab');
     }
 
     return true;
