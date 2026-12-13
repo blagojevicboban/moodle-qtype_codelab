@@ -173,5 +173,19 @@ function xmldb_qtype_codelab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120408, 'qtype', 'codelab');
     }
 
+    if ($oldversion < 2026121300) {
+        // Find the bug: the template has one bug, the student names its line and fixes the program.
+        $table = new xmldb_table('qtype_codelab_options');
+        $findbug = new xmldb_field('findbug', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'history');
+        if (!$dbman->field_exists($table, $findbug)) {
+            $dbman->add_field($table, $findbug);
+        }
+        $bugline = new xmldb_field('bugline', XMLDB_TYPE_INTEGER, '6', null, XMLDB_NOTNULL, null, '0', 'findbug');
+        if (!$dbman->field_exists($table, $bugline)) {
+            $dbman->add_field($table, $bugline);
+        }
+        upgrade_plugin_savepoint(true, 2026121300, 'qtype', 'codelab');
+    }
+
     return true;
 }

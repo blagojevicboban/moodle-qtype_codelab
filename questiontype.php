@@ -23,6 +23,7 @@
  */
 
 use qtype_codelab\local\constraints;
+use qtype_codelab\local\findbug;
 use qtype_codelab\local\gaps;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
@@ -55,7 +56,7 @@ class qtype_codelab extends question_type {
     public function extra_question_fields() {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
-            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history'];
+            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline'];
     }
 
     /**
@@ -200,6 +201,9 @@ class qtype_codelab extends question_type {
         $question->timelimit = self::time_limit($question->timelimit ?? 0);
         $question->ordercheck = self::order_check($question->ordercheck ?? 0);
         $question->gaps = self::gaps_count($question->gaps ?? 0);
+        // Find the bug needs a template with the bug and a line of it; it is not a Parsons problem.
+        $question->bugline = findbug::bugline($question->bugline ?? 0, (string) $question->template);
+        $question->findbug = !empty($question->findbug) && $question->bugline > 0 && empty($question->parsons) ? 1 : 0;
         $question->compiler = trim((string) ($question->compiler ?? ''));
         $question->std = trim((string) ($question->std ?? ''));
         if (isset($question->rulesforbid) || isset($question->rulesrequire)) {
@@ -471,6 +475,9 @@ class qtype_codelab extends question_type {
         $question->ordercheck = $question->parsons ? self::order_check($questiondata->options->ordercheck ?? 0) : order::OFF;
         $question->gaps = $question->parsons ? self::gaps_count($questiondata->options->gaps ?? 0) : 0;
         $question->files = grader::decode_files($questiondata->options->files ?? '');
+        $bugline = findbug::bugline($questiondata->options->bugline ?? 0, (string) $question->template);
+        $question->findbug = !empty($questiondata->options->findbug) && $bugline > 0 && !$question->parsons;
+        $question->bugline = $question->findbug ? $bugline : 0;
         $question->compiler = (string) ($questiondata->options->compiler ?? '');
         $question->std = (string) ($questiondata->options->std ?? '');
     }

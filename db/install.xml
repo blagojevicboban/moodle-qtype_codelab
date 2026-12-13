@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="question/type/codelab/db" VERSION="20261119" COMMENT="XMLDB file for Moodle question/type/codelab"
+<XMLDB PATH="question/type/codelab/db" VERSION="20261213" COMMENT="XMLDB file for Moodle question/type/codelab"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
 >
@@ -32,6 +32,8 @@
         <FIELD NAME="nopaste" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 to block pasting and dropping text into the editor of the attempt."/>
         <FIELD NAME="rules" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON code constraints: forbid, require, penalty."/>
         <FIELD NAME="history" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 to record how the answer was written (snapshots kept with the attempt) for the timeline of the review."/>
+        <FIELD NAME="findbug" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a Find the bug question: the template has one bug, the student names its line and fixes the program."/>
+        <FIELD NAME="bugline" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Find the bug: the line of the template that has the bug, counted from 1."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

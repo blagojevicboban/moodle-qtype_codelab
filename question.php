@@ -23,6 +23,7 @@
  */
 
 use qtype_codelab\local\constraints;
+use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
 use qtype_codelab\local\question_jobe;
@@ -85,6 +86,10 @@ class qtype_codelab_question extends question_graded_automatically {
     public $std = '';
     /** @var string JSON code constraints: forbid, require, penalty */
     public $rules = '';
+    /** @var bool Find the bug: the template has one bug, the student names its line and fixes the program */
+    public $findbug = false;
+    /** @var int Find the bug: the line of the template that has the bug, counted from 1 */
+    public $bugline = 0;
 
     /** @var bool|null set by tests: whether Check was pressed (null: look at the submitted fields) */
     public static $checkrequested = null;
@@ -122,8 +127,14 @@ class qtype_codelab_question extends question_graded_automatically {
      */
     public function get_expected_data() {
         // The snapshots of the code since the page was opened (classes/local/history.php), not part of the answer.
-        return \qtype_codelab\local\history::enabled((bool) $this->history)
-            ? ['answer' => PARAM_RAW, 'history' => PARAM_RAW] : ['answer' => PARAM_RAW];
+        $data = ['answer' => PARAM_RAW];
+        if ($this->findbug) {
+            $data['bugline'] = PARAM_INT;
+        }
+        if (\qtype_codelab\local\history::enabled((bool) $this->history)) {
+            $data['history'] = PARAM_RAW;
+        }
+        return $data;
     }
 
     /**
@@ -192,6 +203,14 @@ class qtype_codelab_question extends question_graded_automatically {
             return [0, question_state::$needsgrading];
         }
         $fraction = grader::fraction($this->tests, $results);
+        if ($this->findbug) {
+            // Half of the mark for the line of the bug, half for a fix that passes the tests.
+            $fraction = findbug::fraction(
+                findbug::line_right($response['bugline'] ?? 0, (int) $this->bugline),
+                $fraction,
+                findbug::is_changed((string) ($response['answer'] ?? ''), (string) $this->template)
+            );
+        }
         // A Parsons problem with a part of the mark for the order: lines in their place count when the tests fail.
         if ($fraction < 1 && $this->parsons && (int) $this->ordercheck === order::PARTIAL) {
             $fraction = max($fraction, order::partial_fraction(
@@ -212,7 +231,11 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return string|null
      */
     public function summarise_response(array $response) {
-        return isset($response['answer']) ? (string) $response['answer'] : null;
+        if (!isset($response['answer'])) {
+            return null;
+        }
+        return $this->findbug ? findbug::summary((int) ($response['bugline'] ?? 0), (string) $response['answer'])
+            : (string) $response['answer'];
     }
 
     /**
@@ -222,7 +245,10 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return array
      */
     public function un_summarise_response(string $summary) {
-        return $summary === '' ? [] : ['answer' => $summary];
+        if ($summary === '') {
+            return [];
+        }
+        return $this->findbug ? findbug::from_summary($summary) : ['answer' => $summary];
     }
 
     /**
@@ -231,7 +257,10 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return array|null
      */
     public function get_correct_response() {
-        return trim((string) $this->solution) === '' ? null : ['answer' => $this->solution];
+        if (trim((string) $this->solution) === '') {
+            return null;
+        }
+        return $this->findbug ? ['answer' => $this->solution, 'bugline' => (int) $this->bugline] : ['answer' => $this->solution];
     }
 
     /**
@@ -274,7 +303,7 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_gradable_response(array $response) {
-        return trim((string) ($response['answer'] ?? '')) !== '';
+        return trim((string) ($response['answer'] ?? '')) !== '' && (!$this->findbug || (int) ($response['bugline'] ?? 0) > 0);
     }
 
     /**
@@ -298,6 +327,7 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_same_response(array $prevresponse, array $newresponse) {
-        return question_utils::arrays_same_at_key_missing_is_blank($prevresponse, $newresponse, 'answer');
+        return question_utils::arrays_same_at_key_missing_is_blank($prevresponse, $newresponse, 'answer')
+            && (!$this->findbug || (int) ($prevresponse['bugline'] ?? 0) === (int) ($newresponse['bugline'] ?? 0));
     }
 }

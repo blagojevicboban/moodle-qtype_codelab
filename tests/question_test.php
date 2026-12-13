@@ -105,6 +105,39 @@ final class question_test extends \advanced_testcase {
         $this->assertSame(\question_state::$gradedright, $state);
     }
 
+    public function test_find_the_bug_grading(): void {
+        $this->resetAfterTest();
+        $q = $this->make_question();
+        $q->template = "print(int(input()) + 2)\n";
+        $q->findbug = true;
+        $q->bugline = 1;
+        $this->assertSame(['answer' => PARAM_RAW, 'bugline' => PARAM_INT, 'history' => PARAM_RAW], $q->get_expected_data());
+        // The fix passes the tests and the line is right: the whole mark.
+        $this->cache_results($q, $q->solution, [
+            ['status' => 'ok', 'passed' => true, 'stdout' => "4\n"],
+            ['status' => 'ok', 'passed' => true, 'stdout' => "10\n"],
+        ]);
+        [$fraction] = $q->grade_response(['answer' => $q->solution, 'bugline' => 1]);
+        $this->assertEqualsWithDelta(1.0, $fraction, 1e-9);
+        // The line is wrong: only the fix counts.
+        [$fraction] = $q->grade_response(['answer' => $q->solution, 'bugline' => 2]);
+        $this->assertEqualsWithDelta(0.5, $fraction, 1e-9);
+        // The line is right, the program is still the template: only the line counts.
+        $this->cache_results($q, $q->template, [
+            ['status' => 'ok', 'passed' => true, 'stdout' => "4\n"],
+            ['status' => 'ok', 'passed' => true, 'stdout' => "10\n"],
+        ]);
+        [$fraction] = $q->grade_response(['answer' => $q->template, 'bugline' => 1]);
+        $this->assertEqualsWithDelta(0.5, $fraction, 1e-9);
+        // A response needs the line, the summary keeps it, the correct response has it.
+        $this->assertFalse($q->is_complete_response(['answer' => $q->solution]));
+        $this->assertTrue($q->is_complete_response(['answer' => $q->solution, 'bugline' => 1]));
+        $this->assertFalse($q->is_same_response(['answer' => 'a', 'bugline' => 1], ['answer' => 'a', 'bugline' => 2]));
+        $summary = $q->summarise_response(['answer' => $q->solution, 'bugline' => 1]);
+        $this->assertSame(['answer' => $q->solution, 'bugline' => 1], $q->un_summarise_response($summary));
+        $this->assertSame(['answer' => $q->solution, 'bugline' => 1], $q->get_correct_response());
+    }
+
     public function test_jobe_failure_waits_for_the_teacher(): void {
         $q = new class extends \qtype_codelab_question {
             /**
