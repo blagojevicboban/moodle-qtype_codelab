@@ -22,7 +22,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {originalLines, templateLineOf, currentLineOf, splitLines} from '../../amd/src/findbug.js';
+import {originalLines, templateLineOf, currentLineOf, splitLines, safeRanges} from '../../amd/src/findbug.js';
 
 const template = [
     'nums = list(map(int, input().split()))',
@@ -91,4 +91,16 @@ test('very long programs are mapped by position', () => {
     const lines = originalLines(big, big);
     assert.equal(lines[0], 1);
     assert.equal(lines[699], 700);
+});
+
+test('safe lines: the lines of the template that are not the bug are locked, in ranges', () => {
+    assert.deepEqual(safeRanges(template, template, [1, 2, 6]), [{from: 1, to: 2}, {from: 6, to: 6}]);
+    assert.deepEqual(safeRanges(template, template, []), []);
+});
+
+test('safe lines follow their lines when a line is added above, and a changed line is not locked', () => {
+    const added = ['# new', ...template.split('\n')].join('\n');
+    assert.deepEqual(safeRanges(template, added, [1, 2]), [{from: 2, to: 3}]);
+    const changed = template.replace('best = nums[0]', 'best = 0');
+    assert.deepEqual(safeRanges(template, changed, [1, 2, 3]), [{from: 1, to: 1}, {from: 3, to: 3}]);
 });

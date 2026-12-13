@@ -81,4 +81,13 @@ final class findbug_test extends \advanced_testcase {
         $this->assertSame(['answer' => self::BAD, 'bugline' => 3], findbug::from_summary($summary));
         $this->assertSame(['answer' => 'print(1)'], findbug::from_summary('print(1)'));
     }
+
+    public function test_safe_lines_and_spec(): void {
+        // BAD has 5 lines; ranges, single lines, other separators, lines outside the template and nonsense.
+        $this->assertSame([1, 2, 3, 5], findbug::safe_lines("1-3; 5, 9, x, 0, 2", self::BAD));
+        $this->assertSame([], findbug::safe_lines("", self::BAD));
+        // The kept list is joined into ranges and never holds the line with the bug.
+        $this->assertSame("1-2, 5", findbug::safe_spec("5, 1, 2, 3", self::BAD, 3));
+        $this->assertSame("", findbug::safe_spec("3", self::BAD, 3));
+    }
 }

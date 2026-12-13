@@ -58,6 +58,53 @@ class findbug {
     }
 
     /**
+     * The lines of a list such as "1-3, 7" that exist in the template, sorted, without repeats. Anything else in the
+     * list is ignored.
+     *
+     * @param mixed $spec the list typed by the teacher
+     * @param string $template the template of the question
+     * @return int[] line numbers, counted from 1
+     */
+    public static function safe_lines($spec, string $template): array {
+        $count = self::line_count($template);
+        $lines = [];
+        foreach (preg_split('/[\s,;]+/', trim((string) $spec), -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            if (!preg_match('/^(\d+)(?:-(\d+))?$/', $part, $m)) {
+                continue;
+            }
+            $from = (int) $m[1];
+            $to = isset($m[2]) ? (int) $m[2] : $from;
+            for ($line = max(1, $from); $line <= min($to, $count); $line++) {
+                $lines[$line] = $line;
+            }
+        }
+        sort($lines);
+        return array_values($lines);
+    }
+
+    /**
+     * The list of safe lines as it is kept: ranges joined ("1-3, 7"), without the line with the bug.
+     *
+     * @param mixed $spec the list typed by the teacher
+     * @param string $template the template of the question
+     * @param int $bugline the line with the bug
+     * @return string
+     */
+    public static function safe_spec($spec, string $template, int $bugline): string {
+        $lines = array_values(array_diff(self::safe_lines($spec, $template), [$bugline]));
+        $parts = [];
+        for ($i = 0; $i < count($lines); $i++) {
+            $j = $i;
+            while ($j + 1 < count($lines) && $lines[$j + 1] === $lines[$j] + 1) {
+                $j++;
+            }
+            $parts[] = $j > $i ? $lines[$i] . '-' . $lines[$j] : (string) $lines[$i];
+            $i = $j;
+        }
+        return implode(', ', $parts);
+    }
+
+    /**
      * Lines of the template that are not the same as the line of the solution at the same place: where the teacher's
      * bug is, when the change keeps the number of lines. With another number of lines nothing is suggested.
      *

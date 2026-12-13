@@ -6,6 +6,9 @@
   the place where they write, instead of being hidden. They can read these lines but not change them, and only the lines
   of the student are saved as the answer. Off by default; not used for SQL, Parsons problems, Find the bug and questions
   with files. Needs tiny_codelab 1.50.0.
+- Find the bug: new option Lines that are not the bug (Advanced, for example 1-3, 7). Students see these lines of the
+  template locked, so they have fewer lines to suspect; the line with the bug stays free and cannot be listed. Empty by
+  default.
 
 ## 1.30.0 (2026-12-13)
 

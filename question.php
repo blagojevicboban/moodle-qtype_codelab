@@ -90,6 +90,9 @@ class qtype_codelab_question extends question_graded_automatically {
     public $findbug = false;
     /** @var bool the prefix and the suffix are shown as locked lines around the code of the student */
     public $lockframe = false;
+
+    /** @var string Find the bug: lines of the template locked for students because they are not the bug ("1-3, 7"). */
+    public $bugsafe = '';
     /** @var int Find the bug: the line of the template that has the bug, counted from 1 */
     public $bugline = 0;
 

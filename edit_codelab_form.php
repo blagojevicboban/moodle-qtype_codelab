@@ -131,6 +131,12 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->setDefault('bugline', 0);
         $mform->hideIf('bugline', 'findbug', 'notchecked');
         $mform->hideIf('bugline', 'parsons', 'checked');
+        $mform->addElement('text', 'bugsafe', get_string('bugsafe', 'qtype_codelab'), ['size' => 20]);
+        $mform->setType('bugsafe', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('bugsafe', 'bugsafe', 'qtype_codelab');
+        $mform->setAdvanced('bugsafe');
+        $mform->hideIf('bugsafe', 'findbug', 'notchecked');
+        $mform->hideIf('bugsafe', 'parsons', 'checked');
         $mform->addElement(
             'advcheckbox',
             'noassist',
@@ -454,6 +460,9 @@ class qtype_codelab_edit_form extends question_edit_form {
             $errors['bugline'] = $changed
                 ? get_string('findbugbadlinesuggest', 'qtype_codelab', implode(', ', $changed))
                 : get_string('findbugbadline', 'qtype_codelab', findbug::line_count($template));
+        }
+        if (in_array((int) ($data['bugline'] ?? 0), findbug::safe_lines($data['bugsafe'] ?? '', $template), true)) {
+            $errors['bugsafe'] = get_string('bugsafebug', 'qtype_codelab', (int) $data['bugline']);
         }
         return $errors;
     }

@@ -129,6 +129,34 @@ export const templateLineOf = (template, current, line) => originalLines(templat
 export const currentLineOf = (template, current, line) => originalLines(template, current).indexOf(line) + 1;
 
 /**
+ * The lines of the program that are locked because they are lines of the template that are not the bug: the lines that are
+ * still the same as in the template, joined in ranges (the line numbers of the editor, from 1).
+ *
+ * @param {string} template the program with the bug
+ * @param {string} current the program in the editor
+ * @param {number[]} safe lines of the template that are not the bug
+ * @returns {{from: number, to: number}[]}
+ */
+export const safeRanges = (template, current, safe) => {
+    const old = splitLines(template);
+    const now = splitLines(current);
+    const free = new Set(safe);
+    const ranges = [];
+    originalLines(template, current).forEach((from, i) => {
+        if (!from || !free.has(from) || old[from - 1] !== now[i]) {
+            return;
+        }
+        const last = ranges[ranges.length - 1];
+        if (last && last.to === i) {
+            last.to = i + 1;
+        } else {
+            ranges.push({from: i + 1, to: i + 1});
+        }
+    });
+    return ranges;
+};
+
+/**
  * Keep the mark of the editor and the buttons in step: a click left of the line numbers chooses the line of the template
  * the marked line came from, a button puts the mark on the line it has now, and the mark follows its line while the
  * program is edited. If that line is deleted the mark goes, and the choice stays.

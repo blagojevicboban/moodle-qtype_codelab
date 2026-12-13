@@ -40,7 +40,7 @@ import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
 import {framed, wrapFrame} from 'qtype_codelab/lockframe';
 import {record} from 'qtype_codelab/history';
-import {bindFindBug} from 'qtype_codelab/findbug';
+import {bindFindBug, safeRanges} from 'qtype_codelab/findbug';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -1222,6 +1222,23 @@ const frameOptions = (frame, answer, label) => (frame
 const withFrame = (editor, frame, config) => (frame
     ? wrapFrame(editor, config.prefix || '', config.suffix || '') : editor);
 
+/**
+ * Find the bug with lines the teacher locked because they are not the bug: the options of the editor for them.
+ *
+ * @param {Object} config of init()
+ * @param {string} answer code of the student
+ * @param {string} label
+ * @returns {Object}
+ */
+const safeOptions = (config, answer, label) => {
+    const safe = config.findbug?.safe;
+    if (!safe?.length || config.readonly) {
+        return {};
+    }
+    const ranges = safeRanges(config.findbug.template, answer, safe);
+    return ranges.length ? {lockedRanges: ranges, lockedLabel: label} : {};
+};
+
 export const init = async(config) => {
     const modes = runModes(config);
     const textarea = document.getElementById(config.textareaid);
@@ -1245,6 +1262,7 @@ export const init = async(config) => {
     try {
         editor = await createEditor(host, {
             ...frameOptions(frame, textarea.value, s.lockframe_locked),
+            ...safeOptions(config, textarea.value, s.lockframe_locked),
             lang: editorLanguage(config.lang),
             // A Parsons problem is answered with the lines: the editor shows the program they make.
             readOnly: config.readonly || Boolean(parsons),

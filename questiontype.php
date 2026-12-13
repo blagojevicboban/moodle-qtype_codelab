@@ -57,7 +57,7 @@ class qtype_codelab extends question_type {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
-            'lockframe'];
+            'lockframe', 'bugsafe'];
     }
 
     /**
@@ -205,6 +205,7 @@ class qtype_codelab extends question_type {
         // Find the bug needs a template with the bug and a line of it; it is not a Parsons problem.
         $question->bugline = findbug::bugline($question->bugline ?? 0, (string) $question->template);
         $question->findbug = !empty($question->findbug) && $question->bugline > 0 && empty($question->parsons) ? 1 : 0;
+        $question->bugsafe = $question->findbug ? findbug::safe_spec($question->bugsafe ?? '', (string) $question->template, $question->bugline) : '';
         $question->compiler = trim((string) ($question->compiler ?? ''));
         $question->std = trim((string) ($question->std ?? ''));
         if (isset($question->rulesforbid) || isset($question->rulesrequire)) {
@@ -480,6 +481,7 @@ class qtype_codelab extends question_type {
         $question->findbug = !empty($questiondata->options->findbug) && $bugline > 0 && !$question->parsons;
         $question->bugline = $question->findbug ? $bugline : 0;
         $question->lockframe = !empty($questiondata->options->lockframe) && !$question->parsons;
+        $question->bugsafe = $question->findbug ? (string) ($questiondata->options->bugsafe ?? '') : '';
         $question->compiler = (string) ($questiondata->options->compiler ?? '');
         $question->std = (string) ($questiondata->options->std ?? '');
     }
