@@ -79,6 +79,7 @@ $string['classunchecked'] = '有 {$a} 份作答无法由服务器检查。';
 $string['classwork'] = '班级作答';
 $string['classwrong'] = '常见错误输出：';
 $string['codeheader'] = '代码';
+$string['collapseall'] = '全部折叠';
 $string['compare'] = '输出比对方式';
 $string['compare_help'] = '程序输出与每个测试期望输出的比对方式。
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU 时间限制（秒）';
 $string['cputime_help'] = '评分时单个测试运行的最长 CPU 时间。留空则使用 CodeLab 编辑器插件的设置（默认 5 秒）。最高不超过 {$a} 秒（由管理员设定）。作答中的“运行”和“运行测试”仍使用站点设置。';
 $string['distractors'] = '干扰行';
 $string['distractors_help'] = '与参考解答的代码行混在一起但不属于正确解答的代码行，每行一条（例如错误的条件或多余的语句）。使用这些行的学生将无法通过测试。';
+$string['expandall'] = '全部展开';
 $string['failed'] = '未通过';
 $string['findbug'] = '找出错误';
 $string['findbug_help'] = '模板是有一处错误的程序，答案是正确的程序。学生选择有错误的行并修正程序。一半的分数给选对行，另一半给通过测试的修正。测试必须能区分这两个程序。';

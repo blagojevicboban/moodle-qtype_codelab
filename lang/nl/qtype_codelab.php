@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} antwoorden konden niet door de server worden g
 $string['classwork'] = 'Klaswerk';
 $string['classwrong'] = 'Veelvoorkomende foute uitvoer:';
 $string['codeheader'] = 'Code';
+$string['collapseall'] = 'Alles samenvouwen';
 $string['compare'] = 'Uitvoer vergelijken';
 $string['compare_help'] = 'Hoe de uitvoer van het programma wordt vergeleken met de verwachte uitvoer van elke test.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU-tijdslimiet (seconden)';
 $string['cputime_help'] = 'Maximale CPU-tijd van één uitvoering van een test bij het beoordelen van het antwoord. Leeg: de instelling van de CodeLab-editorplugin (5 seconden tenzij aangepast). Maximaal {$a} seconden (ingesteld door de beheerder). Uitvoeren en Tests uitvoeren tijdens de poging behouden de site-instelling.';
 $string['distractors'] = 'Afleidingsregels';
 $string['distractors_help'] = 'Regels die door de regels van de oplossing worden gemengd maar er niet bij horen, één per regel (bijvoorbeeld een verkeerde voorwaarde of een overbodige regel). Studenten die ze gebruiken slagen niet voor de tests.';
+$string['expandall'] = 'Alles uitvouwen';
 $string['failed'] = 'Gefaald';
 $string['findbug'] = 'Zoek de fout';
 $string['findbug_help'] = 'De sjabloon is het programma met één fout en de oplossing is het juiste programma. Studenten kiezen de regel met de fout en verbeteren het programma. De helft van het cijfer is voor de juiste regel, de helft voor een verbetering die de tests doorstaat. De tests moeten de twee programma’s onderscheiden.';

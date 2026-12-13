@@ -79,6 +79,7 @@ $string['classunchecked'] = 'O servidor não conseguiu verificar {$a} respostas.
 $string['classwork'] = 'Trabalho da turma';
 $string['classwrong'] = 'Saídas erradas frequentes:';
 $string['codeheader'] = 'Código';
+$string['collapseall'] = 'Recolher tudo';
 $string['compare'] = 'Comparação da saída';
 $string['compare_help'] = 'Como a saída do programa é comparada com a saída esperada de cada teste.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Limite de tempo de CPU (segundos)';
 $string['cputime_help'] = 'Tempo de CPU máximo de uma execução de um teste quando a resposta é avaliada. Vazio: a definição do plugin do editor CodeLab (5 segundos, salvo alteração). No máximo {$a} segundos (definido pelo administrador). Executar e Executar os testes na tentativa mantêm a definição do site.';
 $string['distractors'] = 'Linhas de distração';
 $string['distractors_help'] = 'Linhas misturadas com as linhas da solução mas que não fazem parte dela, uma por linha (por exemplo uma condição errada ou uma linha desnecessária). Os alunos que as usam não passam os testes.';
+$string['expandall'] = 'Expandir tudo';
 $string['failed'] = 'Falhou';
 $string['findbug'] = 'Encontrar o erro';
 $string['findbug_help'] = 'O modelo é o programa com um erro e a solução é o programa correto. Os alunos escolhem a linha com o erro e corrigem o programa. Metade da nota é pela linha certa e metade por uma correção que passe nos testes. Os testes devem distinguir os dois programas.';

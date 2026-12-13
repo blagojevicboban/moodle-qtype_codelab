@@ -706,6 +706,9 @@ export const displayLines = (text, differs = null) => {
     }));
 };
 
+// A review shorter than this has nothing worth folding.
+const MIN_LINES_TO_FOLD = 12;
+
 /**
  * A button.
  *
@@ -1073,6 +1076,32 @@ const setupSqlSchema = (config, s, {editor, getMain}) => {
 };
 
 /**
+ * The review of a long answer: one button closes all the blocks (functions, loops) so that the structure shows,
+ * and opens them again.
+ *
+ * @param {HTMLElement} host
+ * @param {Object} editor
+ * @param {string} answer
+ * @param {Object<string, string>} s
+ */
+const setupFoldButton = (host, editor, answer, s) => {
+    if (typeof editor.foldAll !== 'function' || answer.split('\n').length < MIN_LINES_TO_FOLD) {
+        return;
+    }
+    const toggle = button(s.collapseall, 'btn-outline-secondary');
+    toggle.classList.add('mt-2');
+    toggle.setAttribute('aria-pressed', 'false');
+    let closed = false;
+    toggle.addEventListener('click', async() => {
+        closed = !closed;
+        await (closed ? editor.foldAll() : editor.unfoldAll());
+        toggle.textContent = closed ? s.expandall : s.collapseall;
+        toggle.setAttribute('aria-pressed', String(closed));
+    });
+    host.after(toggle);
+};
+
+/**
  * In review mode when Moodle allows showing the right answer, offer a side-by-side Monaco diff against the model solution.
  *
  * @param {HTMLElement} host
@@ -1152,7 +1181,8 @@ export const blockPasting = (host, message, enabled = true) => {
  * @returns {string}
  */
 const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile')
-    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend', 'lockframe_locked'].includes(key)
+    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend', 'lockframe_locked', 'collapseall', 'expandall']
+        .includes(key)
     ? 'qtype_codelab' : 'tiny_codelab');
 
 /**
@@ -1200,7 +1230,8 @@ export const init = async(config) => {
     }
     const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed',
         'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
-        'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'nopastenotice', 'outfilename', 'outfilemissing'];
+        'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'collapseall', 'expandall',
+        'nopastenotice', 'outfilename', 'outfilemissing'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
 
@@ -1244,6 +1275,7 @@ export const init = async(config) => {
         addClassWork(host, config.classwork);
     }
     if (config.readonly) {
+        setupFoldButton(host, editor, textarea.value, s);
         setupSolutionDiff(host, textarea.value, config, s);
         return;
     }

@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a}개의 답안을 서버에서 검사할 수 없
 $string['classwork'] = '학급 과제';
 $string['classwrong'] = '자주 나오는 오답 출력:';
 $string['codeheader'] = '코드';
+$string['collapseall'] = '모두 접기';
 $string['compare'] = '출력 비교 방식';
 $string['compare_help'] = '프로그램의 출력을 각 테스트의 예상 출력과 비교하는 방법입니다.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU 시간 제한 (초)';
 $string['cputime_help'] = '답안을 채점할 때 테스트 1회 실행에 허용되는 최대 CPU 시간입니다. 비워 두면 CodeLab 편집기 플러그인의 설정(기본 5초)을 따릅니다. 최대 {$a}초(관리자 설정)입니다. 응시 중 \'실행\' 및 \'테스트 실행\'에는 사이트 설정이 적용됩니다.';
 $string['distractors'] = '방해 줄 (오답 보기)';
 $string['distractors_help'] = '모범 답안의 줄과 섞여 제시되지만 실제 답안에는 포함되지 않는 줄을 한 줄씩 입력하세요(예: 잘못된 조건이나 불필요한 줄). 이를 사용한 학생은 테스트를 통과하지 못합니다.';
+$string['expandall'] = '모두 펼치기';
 $string['failed'] = '실패';
 $string['findbug'] = '버그 찾기';
 $string['findbug_help'] = '템플릿은 버그가 하나 있는 프로그램이고 정답은 올바른 프로그램입니다. 학생은 버그가 있는 줄을 고르고 프로그램을 고칩니다. 점수의 절반은 올바른 줄에, 나머지 절반은 테스트를 통과하는 수정에 줍니다. 테스트는 두 프로그램을 구별해야 합니다.';

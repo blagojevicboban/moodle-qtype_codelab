@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} răspunsuri nu au putut fi verificate de serve
 $string['classwork'] = 'Activitate la clasă';
 $string['classwrong'] = 'Ieșiri greșite frecvente:';
 $string['codeheader'] = 'Cod';
+$string['collapseall'] = 'Restrânge tot';
 $string['compare'] = 'Compararea ieșirii';
 $string['compare_help'] = 'Modul în care ieșirea programului este comparată cu ieșirea așteptată a fiecărui test.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Limită de timp CPU (secunde)';
 $string['cputime_help'] = 'Timpul CPU maxim pentru o rulare a unui test la notarea răspunsului. Gol: setarea pluginului editorului CodeLab (5 secunde dacă nu a fost modificată). Cel mult {$a} secunde (setat de administrator). Rulează și Rulează testele din încercare păstrează setarea site-ului.';
 $string['distractors'] = 'Linii distractor';
 $string['distractors_help'] = 'Linii amestecate cu liniile soluției care nu aparțin acesteia, câte una pe linie (de exemplu o condiție greșită sau o linie care nu este necesară). Elevii care le folosesc nu trec testele.';
+$string['expandall'] = 'Extinde tot';
 $string['failed'] = 'Picat';
 $string['findbug'] = 'Găsește eroarea';
 $string['findbug_help'] = 'Șablonul este programul cu o eroare, iar soluția este programul corect. Elevii aleg linia cu eroarea și corectează programul. Jumătate din notă este pentru linia corectă, jumătate pentru o corecție care trece testele. Testele trebuie să deosebească cele două programe.';

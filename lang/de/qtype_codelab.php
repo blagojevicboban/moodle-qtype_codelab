@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} Antworten konnten vom Server nicht geprüft we
 $string['classwork'] = 'Arbeit der Klasse';
 $string['classwrong'] = 'Häufige falsche Ausgaben:';
 $string['codeheader'] = 'Code';
+$string['collapseall'] = 'Alles einklappen';
 $string['compare'] = 'Vergleich der Ausgabe';
 $string['compare_help'] = 'Wie die Ausgabe des Programms mit der erwarteten Ausgabe jedes Tests verglichen wird.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU-Zeitgrenze (Sekunden)';
 $string['cputime_help'] = 'Größte CPU-Zeit eines Testlaufs, wenn die Antwort bewertet wird. Leer: die Einstellung des CodeLab-Editor-Plugins (5 Sekunden, wenn nicht geändert). Höchstens {$a} Sekunden (vom Administrator festgelegt). Ausführen und Tests ausführen im Versuch behalten die Einstellung der Website.';
 $string['distractors'] = 'Ablenkungszeilen';
 $string['distractors_help'] = 'Zeilen, die unter die Zeilen der Lösung gemischt werden, aber nicht dazugehören, eine pro Zeile (zum Beispiel eine falsche Bedingung oder eine unnötige Zeile). Lernende, die sie verwenden, bestehen die Tests nicht.';
+$string['expandall'] = 'Alles ausklappen';
 $string['failed'] = 'Nicht bestanden';
 $string['findbug'] = 'Fehler finden';
 $string['findbug_help'] = 'Die Vorlage ist das Programm mit einem Fehler, die Lösung ist das richtige Programm. Die Studierenden wählen die Zeile mit dem Fehler und korrigieren das Programm. Die Hälfte der Punkte gibt es für die richtige Zeile, die Hälfte für eine Korrektur, die die Tests besteht. Die Tests müssen die beiden Programme unterscheiden.';

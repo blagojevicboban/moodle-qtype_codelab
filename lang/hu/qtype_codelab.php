@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} választ nem tudott ellenőrizni a szerver.';
 $string['classwork'] = 'Osztálymunka';
 $string['classwrong'] = 'Gyakori hibás kimenetek:';
 $string['codeheader'] = 'Kód';
+$string['collapseall'] = 'Összes összecsukása';
 $string['compare'] = 'Kimenet összehasonlítása';
 $string['compare_help'] = 'Hogyan hasonlítja össze a program kimenetét az egyes tesztek elvárt kimenetével.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU-időkorlát (másodperc)';
 $string['cputime_help'] = 'Egy teszt futtatásának legnagyobb CPU-ideje a válasz értékelésekor. Üresen hagyva a CodeLab szerkesztő bővítmény beállítása érvényes (alapértelmezésben 5 másodperc). Legfeljebb {$a} másodperc (a rendszergazda által beállítva). A próbálkozás közbeni Futtatás és Tesztek futtatása megtartja a portál beállítását.';
 $string['distractors'] = 'Zavaró sorok';
 $string['distractors_help'] = 'A megoldás sorai közé kevert sorok, amelyek nem tartoznak a megoldáshoz, soronként egy (például hibás feltétel vagy felesleges sor). Azok a tanulók, akik felhasználják őket, nem mennek át a teszteken.';
+$string['expandall'] = 'Összes kibontása';
 $string['failed'] = 'Sikertelen';
 $string['findbug'] = 'Keresd meg a hibát';
 $string['findbug_help'] = 'A sablon az egy hibát tartalmazó program, a megoldás a helyes program. A hallgatók kiválasztják a hibás sort, és javítják a programot. A pontszám fele a helyes sorért jár, fele a teszteket teljesítő javításért. A teszteknek meg kell különböztetniük a két programot.';

@@ -79,6 +79,7 @@ $string['classunchecked'] = 'Serwer nie mógł sprawdzić {$a} odpowiedzi.';
 $string['classwork'] = 'Praca klasy';
 $string['classwrong'] = 'Częste błędne wyniki:';
 $string['codeheader'] = 'Kod';
+$string['collapseall'] = 'Zwiń wszystko';
 $string['compare'] = 'Porównywanie wyniku';
 $string['compare_help'] = 'Jak wynik programu jest porównywany z oczekiwanym wynikiem każdego testu.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Limit czasu procesora (sekundy)';
 $string['cputime_help'] = 'Największy czas procesora jednego uruchomienia testu przy ocenianiu odpowiedzi. Puste: ustawienie wtyczki edytora CodeLab (5 sekund, jeśli nie zmieniono). Najwyżej {$a} sekund (ustala administrator). Uruchom i Uruchom testy w podejściu zachowują ustawienie strony.';
 $string['distractors'] = 'Wiersze-pułapki';
 $string['distractors_help'] = 'Wiersze mieszane z wierszami rozwiązania, ale do niego nienależące, po jednym w wierszu (na przykład błędny warunek lub zbędny wiersz). Uczniowie, którzy ich użyją, nie przejdą testów.';
+$string['expandall'] = 'Rozwiń wszystko';
 $string['failed'] = 'Niezaliczony';
 $string['findbug'] = 'Znajdź błąd';
 $string['findbug_help'] = 'Szablon to program z jednym błędem, a rozwiązanie to poprawny program. Studenci wybierają wiersz z błędem i poprawiają program. Połowa punktów jest za właściwy wiersz, połowa za poprawkę, która przechodzi testy. Testy muszą odróżniać te dwa programy.';

@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} answers could not be checked by the server.';
 $string['classwork'] = 'Class work';
 $string['classwrong'] = 'Frequent wrong outputs:';
 $string['codeheader'] = 'Code';
+$string['collapseall'] = 'Collapse all';
 $string['compare'] = 'Comparing the output';
 $string['compare_help'] = 'How the output of the program is compared with the expected output of each test.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU time limit (seconds)';
 $string['cputime_help'] = 'Largest CPU time of one run of a test when the answer is graded. Empty: the setting of the CodeLab editor plugin (5 seconds unless changed). At most {$a} seconds (set by the administrator). Run and Run the tests in the attempt keep the site setting.';
 $string['distractors'] = 'Distractor lines';
 $string['distractors_help'] = 'Lines that are mixed with the lines of the solution but do not belong to it, one per line (for example a wrong condition or a line that is not needed). Students who use them do not pass the tests.';
+$string['expandall'] = 'Expand all';
 $string['failed'] = 'Failed';
 $string['findbug'] = 'Find the bug';
 $string['findbug_help'] = 'The template is the program with one bug and the solution is the correct program. Students choose the line with the bug and fix the program. Half of the mark is for the right line, half for a fix that passes the tests. The tests must tell the two programs apart.';

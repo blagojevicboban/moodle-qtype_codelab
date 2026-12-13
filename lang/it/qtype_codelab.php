@@ -79,6 +79,7 @@ $string['classunchecked'] = 'Il server non ha potuto controllare {$a} risposte.'
 $string['classwork'] = 'Lavoro della classe';
 $string['classwrong'] = 'Output errati frequenti:';
 $string['codeheader'] = 'Codice';
+$string['collapseall'] = 'Comprimi tutto';
 $string['compare'] = 'Confronto dell\'output';
 $string['compare_help'] = 'Come l\'output del programma viene confrontato con l\'output atteso di ogni test.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Limite di tempo CPU (secondi)';
 $string['cputime_help'] = 'Tempo CPU massimo di un\'esecuzione di un test quando la risposta viene valutata. Vuoto: l\'impostazione del plugin dell\'editor CodeLab (5 secondi se non modificata). Al massimo {$a} secondi (fissato dall\'amministratore). Esegui ed Esegui i test durante il tentativo mantengono l\'impostazione del sito.';
 $string['distractors'] = 'Righe distrattrici';
 $string['distractors_help'] = 'Righe mescolate con le righe della soluzione ma che non ne fanno parte, una per riga (per esempio una condizione sbagliata o una riga inutile). Gli studenti che le usano non superano i test.';
+$string['expandall'] = 'Espandi tutto';
 $string['failed'] = 'Non superato';
 $string['findbug'] = 'Trova l’errore';
 $string['findbug_help'] = 'Il modello è il programma con un errore e la soluzione è il programma corretto. Gli studenti scelgono la riga con l’errore e correggono il programma. Metà del voto è per la riga giusta, metà per una correzione che supera i test. I test devono distinguere i due programmi.';

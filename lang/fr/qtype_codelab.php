@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} réponses n\'ont pas pu être vérifiées par 
 $string['classwork'] = 'Travail de la classe';
 $string['classwrong'] = 'Sorties fausses fréquentes :';
 $string['codeheader'] = 'Code';
+$string['collapseall'] = 'Tout replier';
 $string['compare'] = 'Comparaison de la sortie';
 $string['compare_help'] = 'Comment la sortie du programme est comparée à la sortie attendue de chaque test.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Limite de temps CPU (secondes)';
 $string['cputime_help'] = 'Temps CPU maximal d\'une exécution d\'un test quand la réponse est notée. Vide : le réglage du plugin d\'éditeur CodeLab (5 secondes sauf modification). Au plus {$a} secondes (fixé par l\'administrateur). Exécuter et Exécuter les tests pendant la tentative gardent le réglage du site.';
 $string['distractors'] = 'Lignes de distraction';
 $string['distractors_help'] = 'Lignes mélangées aux lignes de la solution mais qui n\'en font pas partie, une par ligne (par exemple une mauvaise condition ou une ligne inutile). Les élèves qui les utilisent ne réussissent pas les tests.';
+$string['expandall'] = 'Tout déplier';
 $string['failed'] = 'Échoué';
 $string['findbug'] = 'Trouver le bogue';
 $string['findbug_help'] = 'Le modèle est le programme avec un bogue et la solution est le programme correct. Les étudiants choisissent la ligne du bogue et corrigent le programme. La moitié de la note est pour la bonne ligne, l’autre moitié pour une correction qui réussit les tests. Les tests doivent distinguer les deux programmes.';

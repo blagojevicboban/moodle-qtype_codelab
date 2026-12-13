@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} përgjigje nuk mund të kontrolloheshin nga se
 $string['classwork'] = 'Puna e klasës';
 $string['classwrong'] = 'Dalje të gabuara të shpeshta:';
 $string['codeheader'] = 'Kodi';
+$string['collapseall'] = 'Palos të gjitha';
 $string['compare'] = 'Krahasimi i daljes';
 $string['compare_help'] = 'Si krahasohet dalja e programit me daljen e pritur të çdo testi.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Kufiri i kohës së CPU-së (sekonda)';
 $string['cputime_help'] = 'Koha maksimale e CPU-së për një ekzekutim të një testi kur vlerësohet përgjigjja. Bosh: cilësimi i shtojcës së redaktorit CodeLab (5 sekonda nëse nuk është ndryshuar). Të shumtën {$a} sekonda (vendosur nga administratori). Ekzekuto dhe Ekzekuto testet gjatë provës ruajnë cilësimin e faqes.';
 $string['distractors'] = 'Rreshta shpërqendrues';
 $string['distractors_help'] = 'Rreshta që përzihen me rreshtat e zgjidhjes por nuk i përkasin asaj, një për rresht (për shembull një kusht i gabuar ose një rresht që nuk nevojitet). Nxënësit që i përdorin nuk i kalojnë testet.';
+$string['expandall'] = 'Zgjero të gjitha';
 $string['failed'] = 'Dështoi';
 $string['findbug'] = 'Gjej gabimin';
 $string['findbug_help'] = 'Shablloni është programi me një gabim dhe zgjidhja është programi i saktë. Studentët zgjedhin rreshtin me gabimin dhe e korrigjojnë programin. Gjysma e notës është për rreshtin e saktë, gjysma për një korrigjim që kalon testet. Testet duhet t’i dallojnë dy programet.';

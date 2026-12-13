@@ -79,6 +79,7 @@ $string['classunchecked'] = 'El servidor no pudo comprobar {$a} respuestas.';
 $string['classwork'] = 'Trabajo de la clase';
 $string['classwrong'] = 'Salidas erróneas frecuentes:';
 $string['codeheader'] = 'Código';
+$string['collapseall'] = 'Contraer todo';
 $string['compare'] = 'Comparación de la salida';
 $string['compare_help'] = 'Cómo se compara la salida del programa con la salida esperada de cada prueba.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Límite de tiempo de CPU (segundos)';
 $string['cputime_help'] = 'Tiempo de CPU máximo de una ejecución de una prueba cuando se califica la respuesta. Vacío: el ajuste del plugin del editor CodeLab (5 segundos si no se cambió). Como máximo {$a} segundos (fijado por el administrador). Ejecutar y Ejecutar las pruebas durante el intento mantienen el ajuste del sitio.';
 $string['distractors'] = 'Líneas distractoras';
 $string['distractors_help'] = 'Líneas que se mezclan con las líneas de la solución pero no pertenecen a ella, una por línea (por ejemplo una condición equivocada o una línea innecesaria). Los estudiantes que las usan no superan las pruebas.';
+$string['expandall'] = 'Expandir todo';
 $string['failed'] = 'No superada';
 $string['findbug'] = 'Encontrar el error';
 $string['findbug_help'] = 'La plantilla es el programa con un error y la solución es el programa correcto. Los estudiantes eligen la línea con el error y corrigen el programa. La mitad de la nota es por la línea correcta y la otra mitad por una corrección que pase las pruebas. Las pruebas deben distinguir los dos programas.';

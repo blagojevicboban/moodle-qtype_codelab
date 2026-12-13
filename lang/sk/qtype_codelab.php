@@ -79,6 +79,7 @@ $string['classunchecked'] = 'Server nemohol skontrolovať {$a} odpovedí.';
 $string['classwork'] = 'Práca triedy';
 $string['classwrong'] = 'Časté nesprávne výstupy:';
 $string['codeheader'] = 'Kód';
+$string['collapseall'] = 'Zbaliť všetko';
 $string['compare'] = 'Porovnanie výstupu';
 $string['compare_help'] = 'Ako sa výstup programu porovnáva s očakávaným výstupom každého testu.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Časový limit procesora (sekundy)';
 $string['cputime_help'] = 'Najväčší čas procesora jedného spustenia testu pri hodnotení odpovede. Prázdne: nastavenie modulu editora CodeLab (5 sekúnd, ak nebolo zmenené). Najviac {$a} sekúnd (určuje správca). Spustiť a Spustiť testy v pokuse si ponechávajú nastavenie stránky.';
 $string['distractors'] = 'Klamlivé riadky';
 $string['distractors_help'] = 'Riadky, ktoré sa zamiešajú medzi riadky riešenia, ale nepatria doň, jeden na riadok (napríklad nesprávna podmienka alebo zbytočný riadok). Žiaci, ktorí ich použijú, neprejdú testami.';
+$string['expandall'] = 'Rozbaliť všetko';
 $string['failed'] = 'Neprešiel';
 $string['findbug'] = 'Nájdi chybu';
 $string['findbug_help'] = 'Šablóna je program s jednou chybou a riešenie je správny program. Študenti vyberú riadok s chybou a opravia program. Polovica bodov je za správny riadok, polovica za opravu, ktorá prejde testami. Testy musia oba programy rozlíšiť.';

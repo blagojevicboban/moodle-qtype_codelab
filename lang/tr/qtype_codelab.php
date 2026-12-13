@@ -79,6 +79,7 @@ $string['classunchecked'] = '{$a} yanıt sunucu tarafından kontrol edilemedi.';
 $string['classwork'] = 'Sınıf çalışması';
 $string['classwrong'] = 'Sık görülen yanlış çıktılar:';
 $string['codeheader'] = 'Kod';
+$string['collapseall'] = 'Tümünü daralt';
 $string['compare'] = 'Çıktı karşılaştırma';
 $string['compare_help'] = 'Programın çıktısının her testin beklenen çıktısıyla nasıl karşılaştırılacağı.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'CPU süre sınırı (saniye)';
 $string['cputime_help'] = 'Yanıt değerlendirilirken tek bir test çalıştırması için en fazla CPU süresi. Boşsa: CodeLab düzenleyici eklentisinin ayarı (değiştirilmediyse 5 saniye). En fazla {$a} saniye (yönetici tarafından ayarlanır). Denemedeki Çalıştır ve Testleri çalıştır düğmeleri site ayarını korur.';
 $string['distractors'] = 'Çeldirici satırlar';
 $string['distractors_help'] = 'Çözüm satırlarına karıştırılan ancak çözüme ait olmayan satırlar, her satırda bir tane (örneğin yanlış bir koşul veya gereksiz bir satır). Bunları kullanan öğrenciler testlerden geçemez.';
+$string['expandall'] = 'Tümünü genişlet';
 $string['failed'] = 'Başarısız';
 $string['findbug'] = 'Hatayı bul';
 $string['findbug_help'] = 'Şablon bir hatası olan programdır, çözüm ise doğru programdır. Öğrenciler hatalı satırı seçer ve programı düzeltir. Notun yarısı doğru satır için, yarısı testleri geçen bir düzeltme içindir. Testler iki programı ayırt etmelidir.';

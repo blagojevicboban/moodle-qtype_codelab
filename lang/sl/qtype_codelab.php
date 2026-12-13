@@ -79,6 +79,7 @@ $string['classunchecked'] = 'Strežnik ni mogel preveriti {$a} odgovorov.';
 $string['classwork'] = 'Delo razreda';
 $string['classwrong'] = 'Pogosti napačni izhodi:';
 $string['codeheader'] = 'Koda';
+$string['collapseall'] = 'Strni vse';
 $string['compare'] = 'Primerjava izhoda';
 $string['compare_help'] = 'Kako se izhod programa primerja s pričakovanim izhodom vsakega preizkusa.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Časovna omejitev procesorja (sekunde)';
 $string['cputime_help'] = 'Največji procesorski čas enega izvajanja preizkusa pri ocenjevanju odgovora. Prazno: nastavitev vtičnika urejevalnika CodeLab (5 sekund, če ni spremenjeno). Največ {$a} sekund (določi skrbnik). Zaženi in Zaženi preizkuse v poskusu ohranita nastavitev spletnega mesta.';
 $string['distractors'] = 'Zavajajoče vrstice';
 $string['distractors_help'] = 'Vrstice, ki so pomešane med vrstice rešitve, vendar ne spadajo vanjo, ena na vrstico (na primer napačen pogoj ali nepotrebna vrstica). Učenci, ki jih uporabijo, ne opravijo preizkusov.';
+$string['expandall'] = 'Razširi vse';
 $string['failed'] = 'Neuspešno';
 $string['findbug'] = 'Poišči napako';
 $string['findbug_help'] = 'Predloga je program z eno napako, rešitev pa je pravilen program. Študenti izberejo vrstico z napako in popravijo program. Polovica ocene je za pravo vrstico, polovica za popravek, ki opravi teste. Testi morajo ločiti med programoma.';

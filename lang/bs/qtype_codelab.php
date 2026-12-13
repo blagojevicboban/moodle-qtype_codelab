@@ -79,6 +79,7 @@ $string['classunchecked'] = 'Server nije mogao provjeriti {$a} odgovora.';
 $string['classwork'] = 'Rad razreda';
 $string['classwrong'] = 'Česti pogrešni izlazi:';
 $string['codeheader'] = 'Kod';
+$string['collapseall'] = 'Sklopi sve';
 $string['compare'] = 'Usporedba izlaza';
 $string['compare_help'] = 'Kako se izlaz programa uspoređuje s očekivanim izlazom svakog testa.
 
@@ -97,6 +98,7 @@ $string['cputime'] = 'Vremensko ograničenje procesora (sekunde)';
 $string['cputime_help'] = 'Najveće procesorsko vrijeme jednog izvršavanja testa pri ocjenjivanju odgovora. Prazno: postavka dodatka editora CodeLab (5 sekundi ako nije promijenjeno). Najviše {$a} sekundi (postavlja administrator). Pokreni i Pokreni testove u pokušaju zadržavaju postavku stranice.';
 $string['distractors'] = 'Redovi za zavaravanje';
 $string['distractors_help'] = 'Redovi koji se miješaju s redovima rješenja, ali mu ne pripadaju, jedan po redu (na primjer pogrešan uvjet ili suvišan red). Učenici koji ih koriste ne prolaze testove.';
+$string['expandall'] = 'Rasklopi sve';
 $string['failed'] = 'Nije prošao';
 $string['findbug'] = 'Pronađi grešku';
 $string['findbug_help'] = 'Šablon je program s jednom greškom, a rješenje je ispravan program. Studenti biraju red s greškom i ispravljaju program. Polovina ocjene je za pravi red, polovina za ispravku koja prolazi testove. Testovi moraju razlikovati ta dva programa.';
