@@ -186,6 +186,24 @@ export const bindMarker = ({editor, template, name, readonly, legend = ''}) => {
 };
 
 /**
+ * The review: a note under the line with the bug ("The bug is on line N."), where the line is now in the program of the
+ * student. Nothing when the student deleted that line.
+ *
+ * @param {Object} editor the editor
+ * @param {Object} findbug config.findbug: template and note {line, right, text}
+ */
+const showNote = (editor, findbug) => {
+    const note = findbug.note;
+    if (!note || !note.line || !editor.addLineNote) {
+        return;
+    }
+    const line = currentLineOf(findbug.template, editor.getValue(), note.line);
+    if (line) {
+        editor.addLineNote(line, note.text, note.right ? 'info' : 'bug');
+    }
+};
+
+/**
  * Find the bug of a question: put the marker of the editor in step with the buttons (nothing for another question).
  *
  * @param {Object} editor the editor, made with markLine
@@ -195,5 +213,6 @@ export const bindFindBug = (editor, config) => {
     if (config.findbug) {
         bindMarker({editor, template: config.findbug.template, name: config.findbug.name, readonly: config.readonly,
             legend: config.findbug.legend || ''});
+        showNote(editor, config.findbug);
     }
 };

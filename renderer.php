@@ -122,6 +122,12 @@ class qtype_codelab_renderer extends qtype_renderer {
                 'name' => $qa->get_qt_field_name('bugline'),
                 'template' => (string) $question->template,
                 'legend' => get_string('findbug_legend', 'qtype_codelab'),
+                // The review shows the line with the bug as a note in the editor, where the review options allow the right answer.
+                'note' => $options->readonly && $options->rightanswer && $qa->get_state()->is_finished() ? [
+                    'line' => (int) $question->bugline,
+                    'right' => \qtype_codelab\local\findbug::line_right($qa->get_last_qt_var('bugline'), (int) $question->bugline),
+                    'text' => get_string('findbug_linewrong', 'qtype_codelab', (int) $question->bugline),
+                ] : null,
             ] : null,
             // The prefix and the suffix shown as locked lines around the code (qtype_codelab/lockframe).
             'lockframe' => (bool) $question->lockframe,
