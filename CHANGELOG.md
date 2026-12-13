@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.29.0 (2026-12-13)
+
+- New question kind Find the bug: the template is a program with one bug and the solution is the correct program. The
+  student chooses the line with the bug and fixes the program; half of the mark is for the line, half for a fix that
+  passes the tests. The question form has a checkbox and the line number (when the line is missing it suggests the
+  lines where the template and the solution differ). Not combined with a Parsons problem.
+- Works in the class view and Follow the teacher; XML export and import keep the two new fields.
+
 ## 1.28.0 (2026-12-06)
 
 - Function tests in Java, C#, JavaScript and TypeScript: `assertEq`, `assertNe`, `assertTrue`, `assertFalse` and

@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\question_jobe;
 
@@ -107,6 +108,21 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addElement('select', 'gaps', get_string('gaps', 'qtype_codelab'), $gapoptions);
         $mform->addHelpButton('gaps', 'gaps', 'qtype_codelab');
         $mform->hideIf('gaps', 'parsons', 'notchecked');
+
+        // Find the bug: the template is the program with one bug, the solution is the correct one.
+        $mform->addElement(
+            'advcheckbox',
+            'findbug',
+            get_string('findbug', 'qtype_codelab'),
+            get_string('findbug_label', 'qtype_codelab')
+        );
+        $mform->addHelpButton('findbug', 'findbug', 'qtype_codelab');
+        $mform->hideIf('findbug', 'parsons', 'checked');
+        $mform->addElement('text', 'bugline', get_string('bugline', 'qtype_codelab'), ['size' => 5]);
+        $mform->setType('bugline', PARAM_INT);
+        $mform->setDefault('bugline', 0);
+        $mform->hideIf('bugline', 'findbug', 'notchecked');
+        $mform->hideIf('bugline', 'parsons', 'checked');
         $mform->addElement(
             'advcheckbox',
             'noassist',
@@ -399,6 +415,42 @@ class qtype_codelab_edit_form extends question_edit_form {
     }
 
     /**
+     * Errors of a find-the-bug question: it needs the program with the bug, the correct program, a line of the
+     * program and tests that tell them apart.
+     *
+     * @param array $data
+     * @return array errors
+     */
+    protected function findbug_errors(array $data): array {
+        $errors = [];
+        $template = (string) ($data['template'] ?? '');
+        $solution = (string) ($data['solution'] ?? '');
+        if (trim($template) === '') {
+            $errors['template'] = get_string('findbugnotemplate', 'qtype_codelab');
+        }
+        if (trim($solution) === '') {
+            $errors['solution'] = get_string('findbugnosolution', 'qtype_codelab');
+        }
+        $hastest = false;
+        foreach ($data['teststdin'] ?? [] as $i => $stdin) {
+            $filled = [$stdin, $data['testcode'][$i] ?? '', $data['testexpected'][$i] ?? ''];
+            if (trim(implode('', array_map('strval', $filled))) !== '') {
+                $hastest = true;
+            }
+        }
+        if (!$hastest) {
+            $errors['findbug'] = get_string('findbugnotests', 'qtype_codelab');
+        }
+        if (trim($template) !== '' && findbug::bugline($data['bugline'] ?? 0, $template) === 0) {
+            $changed = findbug::changed_lines($template, $solution);
+            $errors['bugline'] = $changed
+                ? get_string('findbugbadlinesuggest', 'qtype_codelab', implode(', ', $changed))
+                : get_string('findbugbadline', 'qtype_codelab', findbug::line_count($template));
+        }
+        return $errors;
+    }
+
+    /**
      * Every test needs an expected output, unless there is a solution to compute it from.
      *
      * @param array $data
@@ -410,6 +462,9 @@ class qtype_codelab_edit_form extends question_edit_form {
         $hassolution = trim((string) ($data['solution'] ?? '')) !== '';
         if (!empty($data['parsons']) && !$hassolution) {
             $errors['solution'] = get_string('parsonsnosolution', 'qtype_codelab');
+        }
+        if (!empty($data['findbug']) && empty($data['parsons'])) {
+            $errors = array_merge($errors, $this->findbug_errors($data));
         }
         $regex = ($data['comparison'] ?? '') === 'regex';
         $lang = (string) ($data['language'] ?? 'c');

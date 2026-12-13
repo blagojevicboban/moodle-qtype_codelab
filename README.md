@@ -103,6 +103,14 @@ moves them with the buttons (also by keyboard). In Python the student also sets 
 and the others the indentation follows the braces. The program made of the lines is the answer: Run, Step and the
 tests use it, and it is graded by the tests as any other answer. The question needs a solution.
 
+## Find the bug
+
+With **Find the bug** the *template* is the program with one bug and the *solution* is the correct program. The student
+sees the lines of the template, chooses the line with the bug and fixes the program in the editor. Half of the mark is
+for the right line and half for a fix that passes the tests, so the tests must tell the two programs apart. In the form
+enter the number of the line with the bug; if you leave it empty, the form shows the lines where the template and the
+solution differ. It cannot be combined with a Parsons problem.
+
 ## Tests and copying
 
 The option **Block pasting and dropping text into the editor** (in the question form, next to code completion) makes
