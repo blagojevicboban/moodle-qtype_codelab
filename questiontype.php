@@ -205,7 +205,9 @@ class qtype_codelab extends question_type {
         // Find the bug needs a template with the bug and a line of it; it is not a Parsons problem.
         $question->bugline = findbug::bugline($question->bugline ?? 0, (string) $question->template);
         $question->findbug = !empty($question->findbug) && $question->bugline > 0 && empty($question->parsons) ? 1 : 0;
-        $question->bugsafe = $question->findbug ? findbug::safe_spec($question->bugsafe ?? '', (string) $question->template, $question->bugline) : '';
+        $question->bugsafe = $question->findbug
+            ? findbug::safe_spec($question->bugsafe ?? '', (string) $question->template, $question->bugline)
+            : '';
         $question->compiler = trim((string) ($question->compiler ?? ''));
         $question->std = trim((string) ($question->std ?? ''));
         if (isset($question->rulesforbid) || isset($question->rulesrequire)) {

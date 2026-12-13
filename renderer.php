@@ -123,7 +123,10 @@ class qtype_codelab_renderer extends qtype_renderer {
                 'template' => (string) $question->template,
                 'legend' => get_string('findbug_legend', 'qtype_codelab'),
                 // Lines of the template that are not the bug: locked in the editor (the attempt, not the review).
-                'safe' => $options->readonly ? [] : \qtype_codelab\local\findbug::safe_lines($question->bugsafe, (string) $question->template),
+                'safe' => $options->readonly ? [] : \qtype_codelab\local\findbug::safe_lines(
+                    $question->bugsafe,
+                    (string) $question->template
+                ),
                 // The review shows the line with the bug as a note in the editor, where the review options allow the right answer.
                 'note' => $options->readonly && $options->rightanswer && $qa->get_state()->is_finished() ? [
                     'line' => (int) $question->bugline,
