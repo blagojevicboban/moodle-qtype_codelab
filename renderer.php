@@ -121,6 +121,7 @@ class qtype_codelab_renderer extends qtype_renderer {
             'findbug' => $question->findbug ? [
                 'name' => $qa->get_qt_field_name('bugline'),
                 'template' => (string) $question->template,
+                'legend' => get_string('findbug_legend', 'qtype_codelab'),
             ] : null,
             'prefix' => (string) $question->prefix,
             'suffix' => (string) $question->suffix,

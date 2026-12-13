@@ -111,6 +111,10 @@ for the right line and half for a fix that passes the tests, so the tests must t
 enter the number of the line with the bug; if you leave it empty, the form shows the lines where the template and the
 solution differ. It cannot be combined with a Parsons problem.
 
+The student can also click left of the line numbers of the editor to choose the line (a tap on a phone, Alt+M for the line
+of the cursor). The mark follows its line while the program is edited, and the buttons stay as the other way to answer.
+This needs tiny_codelab 1.49.0.
+
 ## Tests and copying
 
 The option **Block pasting and dropping text into the editor** (in the question form, next to code completion) makes

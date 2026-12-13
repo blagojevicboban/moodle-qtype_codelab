@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30.0 (2026-12-13)
+
+- Find the bug: the student can choose the line with the bug by a click left of the line numbers of the editor (a tap on a
+  phone, or Alt+M for the line of the cursor). The mark follows its line while the student edits the program, a new line
+  is not a line of the template, and the buttons stay as before. A screen reader hears the chosen line. Needs tiny_codelab 1.49.0.
+
 ## 1.29.0 (2026-12-13)
 
 - New question kind Find the bug: the template is a program with one bug and the solution is the correct program. The

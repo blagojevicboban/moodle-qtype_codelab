@@ -138,10 +138,21 @@ export const currentLineOf = (template, current, line) => originalLines(template
  * @param {string} args.template the template of the question
  * @param {string} args.name name of the buttons
  * @param {boolean} args.readonly the review: the mark shows the choice, a click changes nothing
+ * @param {string} [args.legend] the name of the choice ("Line with the bug"), said to a screen reader when it changes
  * @returns {function(): void} sync, for the caller to run after it changed the program
  */
-export const bindMarker = ({editor, template, name, readonly}) => {
+export const bindMarker = ({editor, template, name, readonly, legend = ''}) => {
     const radios = [...document.getElementsByName(name)];
+    // A screen reader hears the choice made in the editor: the legend and the text of the button ("Line 4").
+    const status = document.createElement('div');
+    status.className = 'sr-only visually-hidden';
+    status.setAttribute('role', 'status');
+    radios[0]?.closest('fieldset, .qtype_codelab-findbug, div')?.appendChild(status);
+    const announce = () => {
+        const radio = radios.find((item) => item.checked);
+        const label = radio ? (radio.labels?.[0]?.querySelector('.visually-hidden')?.textContent || radio.value).trim() : '';
+        status.textContent = label ? `${legend} ${label}`.trim() : '';
+    };
     const chosen = () => Number(radios.find((radio) => radio.checked)?.value) || 0;
     const sync = () => {
         const line = chosen() ? currentLineOf(template, editor.getValue(), chosen()) : 0;
@@ -166,7 +177,10 @@ export const bindMarker = ({editor, template, name, readonly}) => {
         (radios.find((radio) => radio.checked) || radios[0])?.dispatchEvent(new Event('change', {bubbles: true}));
     });
     editor.onChange(sync);
-    radios.forEach((radio) => radio.addEventListener('change', sync));
+    radios.forEach((radio) => radio.addEventListener('change', () => {
+        sync();
+        announce();
+    }));
     sync();
     return sync;
 };
@@ -179,6 +193,7 @@ export const bindMarker = ({editor, template, name, readonly}) => {
  */
 export const bindFindBug = (editor, config) => {
     if (config.findbug) {
-        bindMarker({editor, template: config.findbug.template, name: config.findbug.name, readonly: config.readonly});
+        bindMarker({editor, template: config.findbug.template, name: config.findbug.name, readonly: config.readonly,
+            legend: config.findbug.legend || ''});
     }
 };
