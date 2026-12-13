@@ -117,6 +117,11 @@ class qtype_codelab_renderer extends qtype_renderer {
             // Check order of a Parsons problem: the service needs the attempt (usage and slot).
             'ordercheck' => $question->parsons && $question->ordercheck && !$options->readonly
                 ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null,
+            // Find the bug: the buttons and the template, so that a click in the editor chooses a line (qtype_codelab/findbug).
+            'findbug' => $question->findbug ? [
+                'name' => $qa->get_qt_field_name('bugline'),
+                'template' => (string) $question->template,
+            ] : null,
             'prefix' => (string) $question->prefix,
             'suffix' => (string) $question->suffix,
             'files' => $question->files,

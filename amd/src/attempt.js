@@ -39,6 +39,7 @@ import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
 import {record} from 'qtype_codelab/history';
+import {bindFindBug} from 'qtype_codelab/findbug';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -1150,7 +1151,7 @@ export const blockPasting = (host, message, enabled = true) => {
  * @returns {string}
  */
 const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile')
-    || ['runtests', 'tooslow', 'nopastenotice'].includes(key) ? 'qtype_codelab' : 'tiny_codelab');
+    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend'].includes(key) ? 'qtype_codelab' : 'tiny_codelab');
 
 export const init = async(config) => {
     const modes = runModes(config);
@@ -1158,8 +1159,8 @@ export const init = async(config) => {
     if (!textarea) {
         return;
     }
-    const keys = ['run', 'input', 'output', 'runtests', 'testpassed', 'testfailed', 'testsof', 'testtime', 'testtimemem',
-        'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen', 'filescount', 'sqlschema',
+    const keys = ['findbug_legend', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed', 'testsof', 'testtime',
+        'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen', 'filescount', 'sqlschema',
         'comparesolution', 'hidediff', 'nopastenotice', 'outfilename', 'outfilemissing'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
@@ -1186,12 +1187,16 @@ export const init = async(config) => {
             sqlSetup: () => config.prefix || '',
             // Breakpoints where Step exists: Python in the browser, C and C++ on the interactive server.
             breakpoints: !config.readonly && modes.steps,
+            // Find the bug: a click left of the line numbers marks the line with the bug (qtype_codelab/findbug).
+            markLine: Boolean(config.findbug),
+            markLabel: s.findbug_legend,
         });
     } catch (e) {
         host.remove();
         return;
     }
     textarea.hidden = true;
+    bindFindBug(editor, config);
     const {questionFiles, tabs, getMain} = setupFileTabs({host, editor, config, textarea, parsons, s});
     // The teacher in a quiz (review, preview, grading): the answers of the class and their analysis.
     if (config.classwork) {
