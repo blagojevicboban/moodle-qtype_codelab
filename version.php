@@ -25,9 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_codelab';
-$plugin->version   = 2026121303;
+$plugin->version   = 2026121311;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.31.0';
-$plugin->dependencies = ['tiny_codelab' => 2026121302];
+$plugin->release   = '1.32.0';
+$plugin->dependencies = ['tiny_codelab' => 2026121310];

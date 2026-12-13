@@ -119,7 +119,7 @@ solution differ. It cannot be combined with a Parsons problem.
 
 The student can also click left of the line numbers of the editor to choose the line (a tap on a phone, Alt+M for the line
 of the cursor). The mark follows its line while the program is edited, and the buttons stay as the other way to answer.
-This needs tiny_codelab 1.49.0.
+This needs tiny_codelab 1.51.0.
 
 ## Tests and copying
 

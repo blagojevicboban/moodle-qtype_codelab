@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.32.0 (2026-12-13)
+
+- Review of an answer: Compare with previous version, start or final answer shows the lines that changed between two points
+  of the timeline; Collapse all folds the blocks of a long answer; the timeline lists the quick fixes the student used
+  (shown to the teacher only).
+- Find the bug: the review shows the note The bug is on line N under that line.
+- The messages for locked lines (Show the code before and after, Lines that are not the bug) are translated in all
+  languages. Needs tiny_codelab 1.51.0.
+
 ## 1.31.0 (2026-12-13)
 
 - New option Show the code before and after (Advanced): the prefix and the suffix are shown to students as locked lines around
