@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Korištene brze popravke';
 $string['historyinsert'] = 'Ubačeno odjednom: {$a} znakova';
 $string['historyminutes'] = 'Minuta od prvog do posljednjeg snimka';
 $string['historynotice'] = 'Način na koji pišete ovaj odgovor (snimci koda) čuva se uz pokušaj za vašeg nastavnika.';

@@ -19,8 +19,8 @@
  * answer in a hidden field (only those since the page was opened: each step of the question keeps its own). The review
  * shows them to the teacher on a timeline (classes/local/history.php joins the steps).
  *
- * A snapshot is {t: Unix time in seconds, d: [start line, lines removed, lines inserted], ev: paste, run, test, check or
- * empty, n: characters inserted at once (paste only)}.
+ * A snapshot is {t: Unix time in seconds, d: [start line, lines removed, lines inserted], ev: paste, run, test, check, fix (a quick
+ * fix of the editor was used) or empty, n: characters inserted at once (paste only)}.
  *
  * @module     qtype_codelab/history
  * @copyright  2026 Boban Blagojević
@@ -161,7 +161,7 @@ export class Recorder {
     /**
      * Keep a snapshot when the code is not the same as at the last one (or always for an event).
      *
-     * @param {string} ev paste, run, test, check or empty
+     * @param {string} ev paste, run, test, check, fix or empty
      * @param {number} [inserted] characters inserted at once
      * @returns {boolean} whether one was kept
      */
@@ -395,6 +395,7 @@ export const record = ({fieldid, read, editor, runs}) => {
         recorder.changed(value, previous);
         previous = value;
     });
+    editor.onQuickFix?.(() => recorder.snap('fix'));
     runs.forEach((button, i) => button?.addEventListener('click', () => recorder.snap(i === 0 ? 'run' : 'test'), true));
     field.form?.addEventListener('submit', (e) => recorder.snap(/-submit$/.test(e.submitter?.name || '') ? 'check' : ''));
     recorder.start();

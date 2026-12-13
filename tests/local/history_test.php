@@ -73,7 +73,8 @@ final class history_test extends \advanced_testcase {
         );
         $this->assertSame(['', 'run', 'check'], array_column($snaps, 'ev'));
         $stats = history::stats($snaps, "int x = 1;\nint y = 2;");
-        $this->assertSame(['runs' => 1, 'tests' => 0, 'checks' => 1, 'minutes' => 7, 'pastes' => 0, 'pasted' => 0], $stats);
+        $this->assertSame(['runs' => 1, 'tests' => 0, 'checks' => 1, 'minutes' => 7, 'pastes' => 0, 'pasted' => 0,
+            'fixes' => 0], $stats);
     }
 
     public function test_pasted_share_and_the_setting(): void {

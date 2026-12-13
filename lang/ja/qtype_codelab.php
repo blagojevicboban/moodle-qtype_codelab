@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = '使用したクイックフィックス';
 $string['historyinsert'] = '一度に {$a} 文字を挿入';
 $string['historyminutes'] = '最初から最後のスナップショットまでの分';
 $string['historynotice'] = 'この解答の書き方 (コードのスナップショット) は教師のために受験と一緒に保存されます。';

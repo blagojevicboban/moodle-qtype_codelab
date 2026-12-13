@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = '사용한 빠른 수정';
 $string['historyinsert'] = '한 번에 {$a}자 삽입';
 $string['historyminutes'] = '첫 스냅숏부터 마지막까지의 분';
 $string['historynotice'] = '이 답안을 작성하는 과정(코드 스냅숏)은 교사를 위해 응시와 함께 저장됩니다.';

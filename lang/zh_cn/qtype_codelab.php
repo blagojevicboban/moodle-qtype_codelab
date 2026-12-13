@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = '使用的快速修复';
 $string['historyinsert'] = '一次插入 {$a} 个字符';
 $string['historyminutes'] = '从第一个到最后一个快照的分钟数';
 $string['historynotice'] = '你编写此答案的过程（代码快照）会随作答保存，供教师查看。';

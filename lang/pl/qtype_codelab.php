@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Użyte szybkie poprawki';
 $string['historyinsert'] = 'Wstawiono naraz {$a} znaków';
 $string['historyminutes'] = 'Minuty od pierwszej do ostatniej migawki';
 $string['historynotice'] = 'Sposób pisania tej odpowiedzi (migawki kodu) jest zapisywany z podejściem dla nauczyciela.';

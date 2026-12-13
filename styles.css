@@ -309,6 +309,10 @@
     background: #357a32;
 }
 
+.qtype_codelab-history-fix {
+    background: #b8860b;
+}
+
 .qtype_codelab-history-test,
 .qtype_codelab-history-run {
     background: #0f6cbf;

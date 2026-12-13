@@ -36,7 +36,7 @@ class history {
     const MAX_SIZE = 262144;
 
     /** Events of a snapshot. */
-    const EVENTS = ['', 'paste', 'run', 'test', 'check'];
+    const EVENTS = ['', 'paste', 'run', 'test', 'check', 'fix'];
 
     /**
      * Whether the history of a question is recorded: the question's option and the setting of the site.
@@ -130,11 +130,11 @@ class history {
 
     /**
      * Facts of the timeline: runs, runs of the tests, checks, minutes from the first to the last snapshot, large
-     * insertions and the share of the final answer that came in them.
+     * insertions, the share of the final answer that came in them and the quick fixes of the editor that were used.
      *
      * @param array $snapshots of snapshots()
      * @param string $answer the final answer
-     * @return array ['runs', 'tests', 'checks', 'minutes', 'pastes', 'pasted' (percent)]
+     * @return array ['runs', 'tests', 'checks', 'minutes', 'pastes', 'pasted' (percent), 'fixes']
      */
     public static function stats(array $snapshots, string $answer): array {
         $count = fn(string $ev) => count(array_filter($snapshots, fn($s) => $s['ev'] === $ev));
@@ -147,6 +147,7 @@ class history {
             'minutes' => $minutes,
             'pastes' => $count('paste'),
             'pasted' => (int) min(100, round(100 * $pasted / max(1, strlen(trim($answer))))),
+            'fixes' => $count('fix'),
         ];
     }
 }

@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Használt gyorsjavítások';
 $string['historyinsert'] = 'Egyszerre beszúrt karakterek: {$a}';
 $string['historyminutes'] = 'Percek az első és az utolsó pillanatkép között';
 $string['historynotice'] = 'Az, ahogyan ezt a választ írja (a kód pillanatképei), a próbálkozással együtt mentődik a tanára számára.';

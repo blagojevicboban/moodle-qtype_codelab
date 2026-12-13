@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'الإصلاحات السريعة المستخدمة';
 $string['historyinsert'] = 'أُدرج {$a} حرفاً دفعة واحدة';
 $string['historyminutes'] = 'الدقائق من أول لقطة إلى آخرها';
 $string['historynotice'] = 'تُحفظ طريقة كتابتك لهذه الإجابة (لقطات من الشيفرة) مع المحاولة لمعلمك.';

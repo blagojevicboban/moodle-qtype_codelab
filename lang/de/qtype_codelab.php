@@ -129,6 +129,7 @@ $string['historycompare'] = 'Vergleichen mit';
 $string['historycompare_final'] = 'Endgültige Antwort';
 $string['historycompare_previous'] = 'Vorheriger Stand';
 $string['historycompare_start'] = 'Anfang (die Vorlage)';
+$string['historyfixes'] = 'Verwendete Schnellkorrekturen';
 $string['historyinsert'] = '{$a} Zeichen auf einmal eingefügt';
 $string['historyminutes'] = 'Minuten von der ersten bis zur letzten Momentaufnahme';
 $string['historynotice'] = 'Wie Sie diese Antwort schreiben (Momentaufnahmen des Codes), wird mit dem Versuch für Ihre Lehrkraft gespeichert.';

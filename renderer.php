@@ -246,6 +246,7 @@ class qtype_codelab_renderer extends qtype_renderer {
                 ['label' => get_string('historyminutes', 'qtype_codelab'), 'value' => $stats['minutes']],
                 ['label' => get_string('historypastes', 'qtype_codelab'), 'value' => $stats['pastes']],
                 ['label' => get_string('historypasted', 'qtype_codelab'), 'value' => $stats['pasted'] . ' %'],
+                ['label' => get_string('historyfixes', 'qtype_codelab'), 'value' => $stats['fixes']],
             ],
             'warning' => $stats['pasted'] >= 50,
         ]);

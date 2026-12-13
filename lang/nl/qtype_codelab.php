@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Gebruikte snelle oplossingen';
 $string['historyinsert'] = '{$a} tekens in één keer ingevoegd';
 $string['historyminutes'] = 'Minuten van de eerste tot de laatste momentopname';
 $string['historynotice'] = 'Hoe je dit antwoord schrijft (momentopnamen van de code) wordt met de poging bewaard voor je docent.';

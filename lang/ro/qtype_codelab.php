@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Remedieri rapide folosite';
 $string['historyinsert'] = '{$a} caractere inserate deodată';
 $string['historyminutes'] = 'Minute de la primul la ultimul instantaneu';
 $string['historynotice'] = 'Modul în care scrieți acest răspuns (instantanee ale codului) este salvat cu încercarea pentru profesorul dumneavoastră.';

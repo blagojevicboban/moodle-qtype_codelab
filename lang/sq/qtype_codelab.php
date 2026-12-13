@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Rregullime të shpejta të përdorura';
 $string['historyinsert'] = '{$a} shenja të futura njëherësh';
 $string['historyminutes'] = 'Minuta nga pamja e parë te e fundit';
 $string['historynotice'] = 'Mënyra si e shkruani këtë përgjigje (pamje të kodit) ruhet me përpjekjen për mësuesin tuaj.';

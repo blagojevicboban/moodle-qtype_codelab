@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Correzioni rapide usate';
 $string['historyinsert'] = '{$a} caratteri inseriti in una volta';
 $string['historyminutes'] = 'Minuti dalla prima all\'ultima istantanea';
 $string['historynotice'] = 'Il modo in cui scrivi questa risposta (istantanee del codice) viene salvato con il tentativo per il tuo docente.';

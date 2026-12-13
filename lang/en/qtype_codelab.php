@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Quick fixes used';
 $string['historyinsert'] = '{$a} characters inserted at once';
 $string['historyminutes'] = 'Minutes from the first to the last snapshot';
 $string['historynotice'] = 'How this answer is written (snapshots of the code) is saved with the attempt for your teacher.';

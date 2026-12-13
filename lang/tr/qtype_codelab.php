@@ -129,6 +129,7 @@ $string['historycompare'] = 'Compare with';
 $string['historycompare_final'] = 'The final answer';
 $string['historycompare_previous'] = 'The previous snapshot';
 $string['historycompare_start'] = 'The start (the template)';
+$string['historyfixes'] = 'Kullanılan hızlı düzeltmeler';
 $string['historyinsert'] = 'Bir kerede {$a} karakter eklendi';
 $string['historyminutes'] = 'İlk ve son anlık görüntü arası dakika';
 $string['historynotice'] = 'Bu yanıtı nasıl yazdığınız (kodun anlık görüntüleri) öğretmeniniz için denemeyle birlikte kaydedilir.';
