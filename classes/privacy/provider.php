@@ -29,7 +29,9 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
+use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
 
 /**
  * Privacy provider: answers are sent to Jobe or the CodeLab runner to be run, Python may run in the browser (Pyodide);
@@ -62,6 +64,14 @@ class provider implements
         ], 'privacy:metadata:runner');
         // How an answer was written (the snapshots of the timeline) is kept with the attempt by the question engine.
         $collection->link_subsystem('core_question', 'privacy:metadata:history');
+        // Notes of a teacher under the lines of an answer, in the review of a quiz attempt.
+        $collection->add_database_table('qtype_codelab_notes', [
+            'usageid' => 'privacy:metadata:notes:usageid',
+            'line' => 'privacy:metadata:notes:line',
+            'note' => 'privacy:metadata:notes:note',
+            'userid' => 'privacy:metadata:notes:userid',
+            'timecreated' => 'privacy:metadata:notes:timecreated',
+        ], 'privacy:metadata:notes');
         // Python in the attempt runs in the browser, which loads Pyodide from the address in the settings.
         $collection->add_external_location_link('pyodide', [
             'ipaddress' => 'privacy:metadata:pyodide:ipaddress',
@@ -70,52 +80,139 @@ class provider implements
     }
 
     /**
-     * No data is stored in Moodle.
+     * The quiz contexts with notes of a teacher on the answers of the user, or written by the user.
      *
      * @param int $userid
      * @return contextlist
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
-        return new contextlist();
+        $contextlist = new contextlist();
+        $contextlist->add_from_sql(
+            "SELECT DISTINCT qu.contextid
+               FROM {qtype_codelab_notes} n
+               JOIN {question_usages} qu ON qu.id = n.usageid
+          LEFT JOIN {quiz_attempts} quiza ON quiza.uniqueid = qu.id
+              WHERE n.userid = :author OR quiza.userid = :student",
+            ['author' => $userid, 'student' => $userid]
+        );
+        return $contextlist;
     }
 
     /**
-     * No data is stored in Moodle.
+     * The teachers who wrote notes and the students whose answers have notes, in a quiz context.
      *
      * @param userlist $userlist
      */
     public static function get_users_in_context(userlist $userlist) {
+        $context = $userlist->get_context();
+        if ($context->contextlevel !== CONTEXT_MODULE) {
+            return;
+        }
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT n.userid FROM {qtype_codelab_notes} n JOIN {question_usages} qu ON qu.id = n.usageid
+              WHERE qu.contextid = :contextid',
+            ['contextid' => $context->id]
+        );
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT quiza.userid FROM {qtype_codelab_notes} n JOIN {question_usages} qu ON qu.id = n.usageid
+               JOIN {quiz_attempts} quiza ON quiza.uniqueid = qu.id
+              WHERE qu.contextid = :contextid',
+            ['contextid' => $context->id]
+        );
     }
 
     /**
-     * No data is stored in Moodle.
+     * Export the notes written by the user and the notes on the answers of the user.
      *
      * @param approved_contextlist $contextlist
      */
     public static function export_user_data(approved_contextlist $contextlist) {
+        global $DB;
+        $userid = $contextlist->get_user()->id;
+        foreach ($contextlist->get_contexts() as $context) {
+            $rows = $DB->get_records_sql(
+                "SELECT n.id, n.slot, n.line, n.note, n.userid, n.timecreated
+                   FROM {qtype_codelab_notes} n
+                   JOIN {question_usages} qu ON qu.id = n.usageid
+              LEFT JOIN {quiz_attempts} quiza ON quiza.uniqueid = qu.id
+                  WHERE qu.contextid = :contextid AND (n.userid = :author OR quiza.userid = :student)
+               ORDER BY n.slot, n.line, n.id",
+                ['contextid' => $context->id, 'author' => $userid, 'student' => $userid]
+            );
+            if (!$rows) {
+                continue;
+            }
+            $notes = [];
+            foreach ($rows as $row) {
+                $notes[] = (object) [
+                    'slot' => (int) $row->slot,
+                    'line' => (int) $row->line,
+                    'note' => $row->note,
+                    'writtenbyyou' => (int) $row->userid === (int) $userid,
+                    'timecreated' => transform::datetime($row->timecreated),
+                ];
+            }
+            writer::with_context($context)->export_data(
+                [get_string('pluginname', 'qtype_codelab'), 'notes'],
+                (object) ['notes' => $notes]
+            );
+        }
     }
 
     /**
-     * No data is stored in Moodle.
+     * Delete the notes of a quiz context.
      *
      * @param \context $context
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
+        global $DB;
+        $DB->delete_records_select(
+            'qtype_codelab_notes',
+            'usageid IN (SELECT id FROM {question_usages} WHERE contextid = :contextid)',
+            ['contextid' => $context->id]
+        );
     }
 
     /**
-     * No data is stored in Moodle.
+     * Delete the notes written by the user and the notes on the answers of the user.
      *
      * @param approved_contextlist $contextlist
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
+        $userid = $contextlist->get_user()->id;
+        foreach ($contextlist->get_contexts() as $context) {
+            self::delete_for_users($context, [$userid]);
+        }
     }
 
     /**
-     * No data is stored in Moodle.
+     * Delete the notes written by the users and the notes on their answers.
      *
      * @param approved_userlist $userlist
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
+        self::delete_for_users($userlist->get_context(), $userlist->get_userids());
+    }
+
+    /**
+     * Delete the notes written by users and the notes on the answers of users in a quiz context.
+     *
+     * @param \context $context
+     * @param int[] $userids
+     */
+    protected static function delete_for_users(\context $context, array $userids): void {
+        global $DB;
+        if (!$userids) {
+            return;
+        }
+        [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        $DB->delete_records_select(
+            'qtype_codelab_notes',
+            "usageid IN (SELECT qu.id FROM {question_usages} qu WHERE qu.contextid = :contextid)
+             AND (userid $insql OR usageid IN (SELECT quiza.uniqueid FROM {quiz_attempts} quiza WHERE quiza.userid $insql))",
+            ['contextid' => $context->id] + $inparams
+        );
     }
 }

@@ -45,6 +45,12 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
     ],
+    'qtype_codelab_save_note' => [
+        'classname' => \qtype_codelab\external\save_note::class,
+        'description' => 'A note of a teacher under a line of the answer of a student in a quiz review (empty text removes it).',
+        'type' => 'write',
+        'ajax' => true,
+    ],
     'qtype_codelab_check_order' => [
         'classname' => \qtype_codelab\external\check_order::class,
         'description' => 'Check order of a Parsons problem in an attempt: how many lines are in their place.',

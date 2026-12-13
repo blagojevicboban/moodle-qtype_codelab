@@ -40,7 +40,8 @@ import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
 import {framed, wrapFrame} from 'qtype_codelab/lockframe';
 import {record} from 'qtype_codelab/history';
-import {bindFindBug, safeRanges} from 'qtype_codelab/findbug';
+import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
+import {mountNotes} from 'qtype_codelab/notes';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -1180,7 +1181,7 @@ export const blockPasting = (host, message, enabled = true) => {
  * @param {string} key
  * @returns {string}
  */
-const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile')
+const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile') || key.startsWith('notes_')
     || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend', 'lockframe_locked', 'collapseall', 'expandall']
         .includes(key)
     ? 'qtype_codelab' : 'tiny_codelab');
@@ -1239,6 +1240,20 @@ const safeOptions = (config, answer, label) => {
     return ranges.length ? {lockedRanges: ranges, lockedLabel: label} : {};
 };
 
+/**
+ * The notes of the teacher under the lines of the answer (review); redrawing them keeps the note of Find the bug.
+ *
+ * @param {HTMLElement} host the box of the editor
+ * @param {Object} editor the editor
+ * @param {Object} config the configuration of the attempt
+ * @param {Object<string, string>} s strings
+ */
+const teacherNotes = (host, editor, config, s) => {
+    if (config.notes) {
+        mountNotes(host, editor, config.notes, s, () => config.findbug && showNote(editor, config.findbug));
+    }
+};
+
 export const init = async(config) => {
     const modes = runModes(config);
     const textarea = document.getElementById(config.textareaid);
@@ -1248,7 +1263,8 @@ export const init = async(config) => {
     const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed',
         'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
         'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'collapseall', 'expandall',
-        'nopastenotice', 'outfilename', 'outfilemissing'];
+        'nopastenotice', 'outfilename', 'outfilemissing', 'notes_title', 'notes_line', 'notes_text', 'notes_save',
+        'notes_remove'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
 
@@ -1292,6 +1308,7 @@ export const init = async(config) => {
     if (config.classwork) {
         addClassWork(host, config.classwork);
     }
+    teacherNotes(host, editor, config, s);
     if (config.readonly) {
         setupFoldButton(host, editor, textarea.value, s);
         setupSolutionDiff(host, textarea.value, config, s);

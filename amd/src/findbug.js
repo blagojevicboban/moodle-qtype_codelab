@@ -220,7 +220,7 @@ export const bindMarker = ({editor, template, name, readonly, legend = ''}) => {
  * @param {Object} editor the editor
  * @param {Object} findbug config.findbug: template and note {line, right, text}
  */
-const showNote = (editor, findbug) => {
+export const showNote = (editor, findbug) => {
     const note = findbug.note;
     if (!note || !note.line || !editor.addLineNote) {
         return;

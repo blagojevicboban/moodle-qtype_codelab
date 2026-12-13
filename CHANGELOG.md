@@ -5,6 +5,10 @@
 - Review of an answer: Compare with previous version, start or final answer shows the lines that changed between two points
   of the timeline; Collapse all folds the blocks of a long answer; the timeline lists the quick fixes the student used
   (shown to the teacher only).
+- Notes of the teacher: in the review of a quiz attempt a teacher (who may see the quiz reports) writes a note under a line
+  of the answer of a student; the same line again replaces it and an empty note removes it. Every teacher of the course
+  sees the notes; the student sees them where the review shows the comments of the teacher. New table, new web service,
+  privacy export and deletion, new messages in all 28 languages. Run the Moodle upgrade after you update.
 - Find the bug: the review shows the note The bug is on line N under that line.
 - The messages for locked lines (Show the code before and after, Lines that are not the bug) are translated in all
   languages. Needs tiny_codelab 1.51.0.

@@ -160,6 +160,8 @@ class qtype_codelab_renderer extends qtype_renderer {
                 ? (string) $question->solution : '',
             // The teacher in a quiz: the answers of the class and their analysis.
             'classwork' => $this->class_work($qa),
+            // Notes of the teacher under the lines of the answer (qtype_codelab/notes).
+            'notes' => $this->notes_config($qa, $options),
         ]]);
         return $result;
     }
@@ -200,6 +202,34 @@ class qtype_codelab_renderer extends qtype_renderer {
             'legend' => get_string('findbug_legend', 'qtype_codelab'),
             'lines' => $lines,
         ]);
+    }
+
+    /**
+     * The notes of the teacher under the lines of the answer: shown in the review to the teacher, who may also write
+     * them, and to the student where the review shows the comments of the teacher.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return array|null notes and, for the teacher, the usage and the slot to save them; null where there is nothing
+     */
+    protected function notes_config(question_attempt $qa, question_display_options $options): ?array {
+        if (!$options->readonly) {
+            return null;
+        }
+        $teacher = $this->class_work($qa) !== null;
+        if (!$teacher && !$options->manualcomment) {
+            return null;
+        }
+        $items = \qtype_codelab\local\notes::load((int) $qa->get_usage_id(), (int) $qa->get_slot());
+        if (!$teacher && !$items) {
+            return null;
+        }
+        return [
+            'items' => $items,
+            'edit' => $teacher,
+            'usageid' => (int) $qa->get_usage_id(),
+            'slot' => (int) $qa->get_slot(),
+        ];
     }
 
     /**
