@@ -293,6 +293,10 @@ class qtype_codelab_question extends question_graded_automatically {
         if (!$this->is_gradable_response($response)) {
             return false;
         }
+        // Find the bug: the line with the bug must be chosen (the answer is still graded without it when the attempt ends).
+        if ($this->findbug && (int) ($response['bugline'] ?? 0) <= 0) {
+            return false;
+        }
         return !$this->check_requested() || !grader::sandbox_failed($this->test_results($response));
     }
 
@@ -303,7 +307,7 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_gradable_response(array $response) {
-        return trim((string) ($response['answer'] ?? '')) !== '' && (!$this->findbug || (int) ($response['bugline'] ?? 0) > 0);
+        return trim((string) ($response['answer'] ?? '')) !== '';
     }
 
     /**
@@ -315,6 +319,9 @@ class qtype_codelab_question extends question_graded_automatically {
     public function get_validation_error(array $response) {
         if (!$this->is_gradable_response($response)) {
             return get_string('noanswer', 'qtype_codelab');
+        }
+        if ($this->findbug && (int) ($response['bugline'] ?? 0) <= 0) {
+            return get_string('findbug_noline', 'qtype_codelab');
         }
         return $this->is_complete_response($response) ? '' : get_string('checkfailed', 'qtype_codelab');
     }

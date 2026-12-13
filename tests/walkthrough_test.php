@@ -116,6 +116,51 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         \qtype_codelab_question::$checkrequested = false;
     }
 
+    public function test_find_the_bug(): void {
+        $q = $this->make_question();
+        // The template has the bug on its second line; the right program passes the tests.
+        $q->template = "n = int(input())\nprint(int(n))\n";
+        $q->findbug = true;
+        $q->bugline = 2;
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        // The lines of the template are offered as radio buttons.
+        $this->check_output_contains_selectable_radios();
+        // The right line and the right program: the whole mark.
+        $this->process_submission(['answer' => self::RIGHT, 'bugline' => 2]);
+        $this->quba->finish_all_questions();
+        $this->check_current_mark(1);
+        $this->render();
+        $this->assertStringContainsString(get_string('findbug_lineright', 'qtype_codelab'), $this->currentoutput);
+    }
+
+    public function test_find_the_bug_wrong_line_and_missing_line(): void {
+        $q = $this->make_question();
+        $q->template = "n = int(input())\nprint(int(n))\n";
+        $q->findbug = true;
+        $q->bugline = 2;
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        // Without the line the answer is not complete, with the message of the question.
+        $this->process_submission(['answer' => self::RIGHT]);
+        $this->assertSame(
+            get_string('findbug_noline', 'qtype_codelab'),
+            $this->quba->get_question_attempt($this->slot)->get_question()->get_validation_error(['answer' => self::RIGHT])
+        );
+        // A wrong line: only the fix counts.
+        $this->process_submission(['answer' => self::RIGHT, 'bugline' => 1]);
+        $this->quba->finish_all_questions();
+        $this->check_current_mark(0.5);
+    }
+
+    /**
+     * The attempt page offers the lines of the template as radio buttons.
+     */
+    protected function check_output_contains_selectable_radios(): void {
+        $this->render();
+        $this->assertMatchesRegularExpression('/type="radio"[^>]*name="[^"]*_bugline"[^>]*value="1"/', $this->currentoutput);
+        $this->assertMatchesRegularExpression('/type="radio"[^>]*name="[^"]*_bugline"[^>]*value="2"/', $this->currentoutput);
+        $this->assertStringContainsString('print(int(n))', $this->currentoutput);
+    }
+
     public function test_interactive_penalty(): void {
         $this->start_attempt_at_question($this->make_question(), 'interactive', 1);
         $this->check(self::WRONG);

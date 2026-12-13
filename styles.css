@@ -357,3 +357,42 @@
     margin: 0;
     font-weight: bold;
 }
+
+/* Find the bug: the lines of the program as radio buttons. */
+.qtype_codelab-findbug-lines {
+    max-height: 18rem;
+    overflow: auto;
+    padding: 0.25rem 0;
+}
+
+.qtype_codelab-findbug-line {
+    margin: 0;
+    padding: 0.1rem 0.5rem 0.1rem 2rem;
+}
+
+.qtype_codelab-findbug-line .form-check-label {
+    display: flex;
+    gap: 0.75rem;
+    width: 100%;
+    cursor: pointer;
+}
+
+.qtype_codelab-findbug-number {
+    min-width: 2ch;
+    text-align: right;
+    user-select: none;
+}
+
+.qtype_codelab-findbug-code {
+    white-space: pre;
+    min-height: 1.5em;
+    color: inherit;
+}
+
+.qtype_codelab-findbug-line:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.qtype_codelab-findbug-right {
+    background-color: rgba(25, 135, 84, 0.18);
+}

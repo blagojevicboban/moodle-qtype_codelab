@@ -52,6 +52,7 @@ class qtype_codelab_renderer extends qtype_renderer {
         $langname = get_string('lang_' . $question->language, 'qtype_codelab');
 
         $result = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
+        $result .= $this->findbug_lines($qa, $options);
         $attrs = [
             'name' => $inputname,
             'id' => $inputname,
@@ -81,9 +82,10 @@ class qtype_codelab_renderer extends qtype_renderer {
         if ($qa->get_state() == question_state::$invalid) {
             // An answer with code is invalid only when Jobe failed during Check (see is_complete_response); the
             // failure is not kept, so it is not asked again here.
-            $error = $question->is_gradable_response(['answer' => $answer])
+            $response = ['answer' => $answer, 'bugline' => (int) $qa->get_last_qt_var('bugline')];
+            $error = $question->is_gradable_response($response) && (!$question->findbug || $response['bugline'] > 0)
                 ? get_string('checkfailed', 'qtype_codelab')
-                : $question->get_validation_error(['answer' => $answer]);
+                : $question->get_validation_error($response);
             $result .= html_writer::nonempty_tag('div', $error, ['class' => 'validationerror']);
         }
 
@@ -141,6 +143,44 @@ class qtype_codelab_renderer extends qtype_renderer {
             'classwork' => $this->class_work($qa),
         ]]);
         return $result;
+    }
+
+    /**
+     * Find the bug: the lines of the template to choose from.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return string HTML, empty for another kind of question
+     */
+    protected function findbug_lines(question_attempt $qa, question_display_options $options): string {
+        $question = $qa->get_question();
+        if (!$question->findbug) {
+            return '';
+        }
+        $name = $qa->get_qt_field_name('bugline');
+        $chosen = (int) $qa->get_last_qt_var('bugline');
+        // The right line is shown only in the review, when the question allows the right answer.
+        $showright = $options->readonly && $options->rightanswer;
+        $lines = [];
+        foreach (explode("\n", rtrim(grader::unix((string) $question->template), "\n")) as $i => $text) {
+            $number = $i + 1;
+            $lines[] = [
+                'number' => $number,
+                'text' => $text,
+                'inputid' => $name . $number,
+                'name' => $name,
+                'checked' => $chosen === $number,
+                'disabled' => (bool) $options->readonly,
+                'right' => $showright && $number === (int) $question->bugline,
+                'label' => get_string('findbug_line', 'qtype_codelab', $number),
+            ];
+        }
+        return $this->render_from_template('qtype_codelab/findbug', [
+            'id' => $name . '_findbug',
+            'instruction' => get_string('findbug_instruction', 'qtype_codelab'),
+            'legend' => get_string('findbug_legend', 'qtype_codelab'),
+            'lines' => $lines,
+        ]);
     }
 
     /**
@@ -204,6 +244,39 @@ class qtype_codelab_renderer extends qtype_renderer {
      * @return string HTML
      */
     public function specific_feedback(question_attempt $qa) {
+        return $this->findbug_feedback($qa) . $this->tests_feedback($qa);
+    }
+
+    /**
+     * Find the bug: whether the line the student chose is the line with the bug, once the answer is graded.
+     *
+     * @param question_attempt $qa
+     * @return string HTML, empty for another kind of question or an answer not graded yet
+     */
+    protected function findbug_feedback(question_attempt $qa): string {
+        $question = $qa->get_question();
+        if (!$question->findbug || !$qa->get_state()->is_finished()) {
+            return '';
+        }
+        if (\qtype_codelab\local\findbug::line_right($qa->get_last_qt_var('bugline'), (int) $question->bugline)) {
+            return html_writer::div(
+                get_string('findbug_lineright', 'qtype_codelab'),
+                'qtype_codelab-bugfeedback alert alert-success py-2'
+            );
+        }
+        return html_writer::div(
+            get_string('findbug_linewrong', 'qtype_codelab', (int) $question->bugline),
+            'qtype_codelab-bugfeedback alert alert-warning py-2'
+        );
+    }
+
+    /**
+     * Results of the tests of the answer.
+     *
+     * @param question_attempt $qa
+     * @return string HTML
+     */
+    protected function tests_feedback(question_attempt $qa): string {
         $question = $qa->get_question();
         $answer = $qa->get_last_qt_var('answer');
         if (!$question->has_tests() || $answer === null || trim($answer) === '') {
