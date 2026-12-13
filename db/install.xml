@@ -34,6 +34,7 @@
         <FIELD NAME="history" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 to record how the answer was written (snapshots kept with the attempt) for the timeline of the review."/>
         <FIELD NAME="findbug" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a Find the bug question: the template has one bug, the student names its line and fixes the program."/>
         <FIELD NAME="bugline" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Find the bug: the line of the template that has the bug, counted from 1."/>
+        <FIELD NAME="lockframe" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 to show the prefix and the suffix to students as locked lines around their code, instead of hiding them."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

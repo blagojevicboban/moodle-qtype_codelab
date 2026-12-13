@@ -38,6 +38,7 @@ import {addClassWork} from './classwork';
 import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
+import {framed, wrapFrame} from 'qtype_codelab/lockframe';
 import {record} from 'qtype_codelab/history';
 import {bindFindBug} from 'qtype_codelab/findbug';
 
@@ -1151,7 +1152,45 @@ export const blockPasting = (host, message, enabled = true) => {
  * @returns {string}
  */
 const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile')
-    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend'].includes(key) ? 'qtype_codelab' : 'tiny_codelab');
+    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend', 'lockframe_locked'].includes(key)
+    ? 'qtype_codelab' : 'tiny_codelab');
+
+/**
+ * The code before and after shown as locked lines around the answer: not for SQL, Parsons, Find the bug, questions with
+ * files and the review.
+ *
+ * @param {Object} config of init()
+ * @param {string} answer code of the student
+ * @param {boolean} parsons a Parsons problem
+ * @returns {?Object} framed() or null
+ */
+const frameOf = (config, answer, parsons) => {
+    const usable = config.lockframe && !config.readonly && !parsons && !config.findbug && !config.files?.length
+        && config.lang !== 'mysql' && (config.prefix || config.suffix);
+    return usable ? framed(config.prefix || '', answer, config.suffix || '') : null;
+};
+
+/**
+ * The options of the editor for the frame of locked lines (the plain answer without one).
+ *
+ * @param {?Object} frame of frameOf()
+ * @param {string} answer
+ * @param {string} label
+ * @returns {Object}
+ */
+const frameOptions = (frame, answer, label) => (frame
+    ? {value: frame.value, lockedRanges: frame.ranges, lockedLabel: label} : {value: answer});
+
+/**
+ * The editor as the page sees it: with the frame hidden, so that only the code of the student is read and written.
+ *
+ * @param {Object} editor
+ * @param {?Object} frame of frameOf()
+ * @param {Object} config of init()
+ * @returns {Object}
+ */
+const withFrame = (editor, frame, config) => (frame
+    ? wrapFrame(editor, config.prefix || '', config.suffix || '') : editor);
 
 export const init = async(config) => {
     const modes = runModes(config);
@@ -1159,9 +1198,9 @@ export const init = async(config) => {
     if (!textarea) {
         return;
     }
-    const keys = ['findbug_legend', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed', 'testsof', 'testtime',
-        'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen', 'filescount', 'sqlschema',
-        'comparesolution', 'hidediff', 'nopastenotice', 'outfilename', 'outfilemissing'];
+    const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed',
+        'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
+        'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'nopastenotice', 'outfilename', 'outfilemissing'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
 
@@ -1170,10 +1209,11 @@ export const init = async(config) => {
     textarea.after(host);
     const parsons = Array.isArray(config.parsons) ? await parsonsBox(config, textarea, host) : null;
 
+    const frame = frameOf(config, textarea.value, Boolean(parsons));
     let editor;
     try {
         editor = await createEditor(host, {
-            value: textarea.value,
+            ...frameOptions(frame, textarea.value, s.lockframe_locked),
             lang: editorLanguage(config.lang),
             // A Parsons problem is answered with the lines: the editor shows the program they make.
             readOnly: config.readonly || Boolean(parsons),
@@ -1196,6 +1236,7 @@ export const init = async(config) => {
         return;
     }
     textarea.hidden = true;
+    editor = withFrame(editor, frame, config);
     bindFindBug(editor, config);
     const {questionFiles, tabs, getMain} = setupFileTabs({host, editor, config, textarea, parsons, s});
     // The teacher in a quiz (review, preview, grading): the answers of the class and their analysis.

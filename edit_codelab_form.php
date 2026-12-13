@@ -76,6 +76,14 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         $mform->setAdvanced('prefix');
         $mform->setAdvanced('suffix');
+        $mform->addElement(
+            'advcheckbox',
+            'lockframe',
+            get_string('lockframe', 'qtype_codelab'),
+            get_string('lockframe_label', 'qtype_codelab')
+        );
+        $mform->addHelpButton('lockframe', 'lockframe', 'qtype_codelab');
+        $mform->setAdvanced('lockframe');
 
         // Parsons problem: the student puts the lines of the solution in order instead of writing them.
         $mform->addElement(

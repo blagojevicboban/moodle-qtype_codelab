@@ -56,7 +56,8 @@ class qtype_codelab extends question_type {
     public function extra_question_fields() {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
-            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline'];
+            'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
+            'lockframe'];
     }
 
     /**
@@ -189,7 +190,7 @@ class qtype_codelab extends question_type {
         foreach (['prefix', 'suffix', 'template', 'solution', 'distractors'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
         }
-        foreach (['showtests', 'noassist', 'nopaste', 'parsons', 'aihints'] as $field) {
+        foreach (['showtests', 'noassist', 'nopaste', 'parsons', 'aihints', 'lockframe'] as $field) {
             $question->$field = empty($question->$field) ? 0 : 1;
         }
         // Recorded unless turned off (questions saved by scripts and imports without the field keep it on).
@@ -478,6 +479,7 @@ class qtype_codelab extends question_type {
         $bugline = findbug::bugline($questiondata->options->bugline ?? 0, (string) $question->template);
         $question->findbug = !empty($questiondata->options->findbug) && $bugline > 0 && !$question->parsons;
         $question->bugline = $question->findbug ? $bugline : 0;
+        $question->lockframe = !empty($questiondata->options->lockframe) && !$question->parsons;
         $question->compiler = (string) ($questiondata->options->compiler ?? '');
         $question->std = (string) ($questiondata->options->std ?? '');
     }

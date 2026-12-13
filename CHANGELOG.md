@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.0 (2026-12-13)
+
+- New option Show the code before and after (Advanced): the prefix and the suffix are shown to students as locked lines around
+  the place where they write, instead of being hidden. They can read these lines but not change them, and only the lines
+  of the student are saved as the answer. Off by default; not used for SQL, Parsons problems, Find the bug and questions
+  with files. Needs tiny_codelab 1.50.0.
+
 ## 1.30.0 (2026-12-13)
 
 - Find the bug: the student can choose the line with the bug by a click left of the line numbers of the editor (a tap on a

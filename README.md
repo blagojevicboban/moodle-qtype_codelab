@@ -103,6 +103,12 @@ moves them with the buttons (also by keyboard). In Python the student also sets 
 and the others the indentation follows the braces. The program made of the lines is the answer: Run, Step and the
 tests use it, and it is graded by the tests as any other answer. The question needs a solution.
 
+## Code before and after, locked
+
+The **prefix** and the **suffix** are hidden by default and added when the program runs. With **Show the code before and
+after** (Advanced) students see them as locked lines around the place where they write: they can read them but not
+change them, and the answer is only their own lines. Not for SQL, Parsons problems, Find the bug and questions with files.
+
 ## Find the bug
 
 With **Find the bug** the *template* is the program with one bug and the *solution* is the correct program. The student

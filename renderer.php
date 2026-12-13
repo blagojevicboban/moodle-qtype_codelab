@@ -123,6 +123,8 @@ class qtype_codelab_renderer extends qtype_renderer {
                 'template' => (string) $question->template,
                 'legend' => get_string('findbug_legend', 'qtype_codelab'),
             ] : null,
+            // The prefix and the suffix shown as locked lines around the code (qtype_codelab/lockframe).
+            'lockframe' => (bool) $question->lockframe,
             'prefix' => (string) $question->prefix,
             'suffix' => (string) $question->suffix,
             'files' => $question->files,

@@ -88,6 +88,8 @@ class qtype_codelab_question extends question_graded_automatically {
     public $rules = '';
     /** @var bool Find the bug: the template has one bug, the student names its line and fixes the program */
     public $findbug = false;
+    /** @var bool the prefix and the suffix are shown as locked lines around the code of the student */
+    public $lockframe = false;
     /** @var int Find the bug: the line of the template that has the bug, counted from 1 */
     public $bugline = 0;
 
