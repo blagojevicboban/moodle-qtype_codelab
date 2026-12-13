@@ -44,6 +44,12 @@
             data-region="history-slider">
         <div class="qtype_codelab-history-marks" data-region="history-marks" aria-hidden="true"></div>
         <div class="small text-muted mb-1" data-region="history-where"></div>
+        <label class="form-label small mb-1" for="{{id}}-compare">{{#str}}historycompare, qtype_codelab{{/str}}</label>
+        <select class="form-select form-select-sm w-auto mb-1" id="{{id}}-compare" data-region="history-compare">
+            <option value="previous">{{#str}}historycompare_previous, qtype_codelab{{/str}}</option>
+            <option value="start">{{#str}}historycompare_start, qtype_codelab{{/str}}</option>
+            <option value="final">{{#str}}historycompare_final, qtype_codelab{{/str}}</option>
+        </select>
         <div class="qtype_codelab-history-code font-monospace" data-region="history-code" tabindex="0"
             role="region" aria-label="{{#str}}historycode, qtype_codelab{{/str}}"></div>
         <dl class="qtype_codelab-history-facts small mt-2 mb-0">

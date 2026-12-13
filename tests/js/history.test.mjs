@@ -25,7 +25,7 @@ import {readFileSync} from 'node:fs';
 
 // The module imports core/str, which Node cannot load; the functions tested here do not use it.
 const source = readFileSync(new URL('../../amd/src/history.js', import.meta.url), 'utf8').replace(/^import .*;$/gm, '');
-const {lineDiff, applyDiff, replay, changedLines, insertedChars, Recorder, LARGE, MAX_SNAPSHOTS, INTERVAL} =
+const {lineDiff, applyDiff, replay, changedLines, diffLines, insertedChars, Recorder, LARGE, MAX_SNAPSHOTS, INTERVAL} =
     await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 test('line differences go there and back', () => {
@@ -100,4 +100,13 @@ test('a full history joins the next snapshot into the last one, and still replay
     assert.equal(list().length, MAX_SNAPSHOTS);
     const texts = replay('', list());
     assert.equal(texts[texts.length - 1], code);
+});
+
+test('diffLines shows removed and added lines between the shared ones', () => {
+    const show = (a, b) => diffLines(a, b).map((r) => ({same: ' ', removed: '-', added: '+'}[r.type]) + r.text).join('|');
+    assert.equal(show('a\nb\nc', 'a\nX\nc'), ' a|-b|+X| c');
+    assert.equal(show('a\nb\nc\nd', 'a\nc\nd\ne'), ' a|-b| c| d|+e');
+    assert.equal(show('', 'x'), '-|+x');
+    assert.equal(show('same', 'same'), ' same');
+    assert.equal(show('a\nb\nc\nd\ne', 'b\nX\nd'), '-a| b|-c|+X| d|-e');
 });

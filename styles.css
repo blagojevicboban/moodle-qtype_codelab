@@ -333,6 +333,22 @@
     background: #fff3cd;
 }
 
+.qtype_codelab-history-added {
+    background: #d4edda;
+}
+
+.qtype_codelab-history-removed {
+    background: #f8d7da;
+    text-decoration: line-through;
+}
+
+.qtype_codelab-history-sign {
+    display: inline-block;
+    width: 1rem;
+    text-align: center;
+    user-select: none;
+}
+
 .qtype_codelab-history-number {
     display: inline-block;
     min-width: 2.5rem;

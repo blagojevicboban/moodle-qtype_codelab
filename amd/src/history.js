@@ -227,6 +227,63 @@ export const changedLines = (before, after) => {
     return lines;
 };
 
+/** Largest middle part (lines before by lines after) that diffLines compares line by line. */
+const MAX_CELLS = 4000000;
+
+/**
+ * The line difference of two texts as rows to show: the lines they share at the start and the end, and in between a
+ * longest common subsequence (a middle part too large for that is shown as all removed, then all added).
+ *
+ * @param {string} before
+ * @param {string} after
+ * @returns {Array<{type: string, text: string}>} type is same, removed or added
+ */
+export const diffLines = (before, after) => {
+    const a = before.split('\n');
+    const b = after.split('\n');
+    let start = 0;
+    while (start < a.length && start < b.length && a[start] === b[start]) {
+        start++;
+    }
+    let endA = a.length;
+    let endB = b.length;
+    while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+        endA--;
+        endB--;
+    }
+    const rows = a.slice(0, start).map((text) => ({type: 'same', text}));
+    const midA = a.slice(start, endA);
+    const midB = b.slice(start, endB);
+    if (midA.length * midB.length > MAX_CELLS) {
+        midA.forEach((text) => rows.push({type: 'removed', text}));
+        midB.forEach((text) => rows.push({type: 'added', text}));
+    } else {
+        const n = midA.length;
+        const m = midB.length;
+        const size = Array.from({length: n + 1}, () => new Uint32Array(m + 1));
+        for (let i = n - 1; i >= 0; i--) {
+            for (let j = m - 1; j >= 0; j--) {
+                size[i][j] = midA[i] === midB[j] ? size[i + 1][j + 1] + 1 : Math.max(size[i + 1][j], size[i][j + 1]);
+            }
+        }
+        let i = 0;
+        let j = 0;
+        while (i < n || j < m) {
+            if (i < n && j < m && midA[i] === midB[j]) {
+                rows.push({type: 'same', text: midA[i]});
+                i++;
+                j++;
+            } else if (i < n && (j >= m || size[i + 1][j] >= size[i][j + 1])) {
+                rows.push({type: 'removed', text: midA[i++]});
+            } else {
+                rows.push({type: 'added', text: midB[j++]});
+            }
+        }
+    }
+    a.slice(endA).forEach((text) => rows.push({type: 'same', text}));
+    return rows;
+};
+
 /**
  * Show the timeline of an answer in the review (for the teacher): a slider over the snapshots, the code at the chosen
  * one with the lines changed since the one before marked, and the marks of large insertions, runs and checks.
@@ -241,6 +298,7 @@ export const mountTimeline = (root, snapshots, s, base = '') => {
     const where = root.querySelector('[data-region="history-where"]');
     const code = root.querySelector('[data-region="history-code"]');
     const marks = root.querySelector('[data-region="history-marks"]');
+    const compare = root.querySelector('[data-region="history-compare"]');
     if (!slider || !snapshots.length) {
         return;
     }
@@ -270,18 +328,30 @@ export const mountTimeline = (root, snapshots, s, base = '') => {
         }
         where.textContent = text;
         slider.setAttribute('aria-valuetext', text);
-        const changed = changedLines(i > 0 ? snapshots[i - 1].text : base, snap.text);
-        code.replaceChildren(...snap.text.split('\n').map((line, n) => {
+        const mode = compare ? compare.value : 'previous';
+        let from = i > 0 ? snapshots[i - 1].text : base;
+        if (mode === 'start') {
+            from = base;
+        } else if (mode === 'final') {
+            from = snapshots[snapshots.length - 1].text;
+        }
+        let number = 0;
+        code.replaceChildren(...diffLines(from, snap.text).map((item) => {
             const row = document.createElement('div');
-            row.className = 'qtype_codelab-history-line' + (changed.has(n) ? ' qtype_codelab-history-changed' : '');
-            const number = document.createElement('span');
-            number.className = 'qtype_codelab-history-number';
-            number.textContent = String(n + 1);
-            row.append(number, document.createTextNode(line || ' '));
+            row.className = 'qtype_codelab-history-line' + (item.type === 'same' ? '' : " qtype_codelab-history-" + item.type);
+            const label = document.createElement('span');
+            label.className = 'qtype_codelab-history-number';
+            label.textContent = item.type === 'removed' ? '' : String(++number);
+            const sign = document.createElement('span');
+            sign.className = 'qtype_codelab-history-sign';
+            sign.setAttribute('aria-hidden', 'true');
+            sign.textContent = {added: '+', removed: '-'}[item.type] || ' ';
+            row.append(label, sign, document.createTextNode(item.text || ' '));
             return row;
         }));
     };
     slider.addEventListener('input', show);
+    compare?.addEventListener('change', show);
     show();
 };
 
