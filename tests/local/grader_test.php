@@ -89,7 +89,7 @@ final class grader_test extends \advanced_testcase {
         $tests = grader::decode_tests('[{"stdin":"1","expected":"2"},{"stdin":"x","expected":"y","hidden":1,"weight":"3"},5]');
         $this->assertCount(2, $tests);
         $this->assertSame(['stdin' => '1', 'expected' => '2', 'code' => '', 'hidden' => false, 'weight' => 1.0,
-            'setup' => '', 'statecheck' => false, 'outfile' => '', 'outexpected' => ''], $tests[0]);
+            'setup' => '', 'statecheck' => false, 'outfile' => '', 'outexpected' => '', 'args' => ''], $tests[0]);
         $this->assertTrue($tests[1]['hidden']);
         $this->assertSame(3.0, $tests[1]['weight']);
         $this->assertSame([], grader::decode_tests('not json'));
