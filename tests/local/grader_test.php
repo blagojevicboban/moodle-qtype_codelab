@@ -60,6 +60,9 @@ final class grader_test extends \advanced_testcase {
              * @param array $files
              * @param string $compiler
              * @param string $std
+             * @param string $setup
+             * @param array|null $steps
+             * @param array $args
              * @return array
              */
             public function run(
@@ -68,7 +71,10 @@ final class grader_test extends \advanced_testcase {
                 string $stdin = '',
                 array $files = [],
                 string $compiler = '',
-                string $std = ''
+                string $std = '',
+                string $setup = '',
+                ?array $steps = null,
+                array $args = []
             ): array {
                 $this->runs++;
                 return array_merge(

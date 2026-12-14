@@ -1255,6 +1255,28 @@ const teacherNotes = (host, editor, config, s) => {
     }
 };
 
+/**
+ * The field for the command line arguments of Run (a question whose tests have them), one argument per line.
+ *
+ * @param {Object} config
+ * @param {string} label
+ * @returns {{argsLabel: HTMLElement, argsField: HTMLTextAreaElement, getArgs: function(): string[]}}
+ */
+const argsControls = (config, label) => {
+    const argsLabel = document.createElement('label');
+    argsLabel.textContent = label;
+    argsLabel.htmlFor = `${config.textareaid}_args`;
+    argsLabel.className = 'form-label mb-1 d-block';
+    const argsField = document.createElement('textarea');
+    argsField.id = `${config.textareaid}_args`;
+    argsField.className = 'form-control font-monospace mb-2';
+    argsField.rows = 2;
+    argsField.spellcheck = false;
+    argsField.value = config.args || '';
+    argsLabel.hidden = argsField.hidden = !config.hasargs;
+    return {argsLabel, argsField, getArgs: () => (config.hasargs ? argsFromText(argsField.value) : [])};
+};
+
 export const init = async(config) => {
     const modes = runModes(config);
     const textarea = document.getElementById(config.textareaid);
@@ -1329,18 +1351,7 @@ export const init = async(config) => {
     stdin.rows = 2;
     stdin.spellcheck = false;
     // The command line arguments of Run (a question whose tests have them), one per line.
-    const argsLabel = document.createElement('label');
-    argsLabel.textContent = s.args;
-    argsLabel.htmlFor = `${config.textareaid}_args`;
-    argsLabel.className = 'form-label mb-1 d-block';
-    const argsField = document.createElement('textarea');
-    argsField.id = `${config.textareaid}_args`;
-    argsField.className = 'form-control font-monospace mb-2';
-    argsField.rows = 2;
-    argsField.spellcheck = false;
-    argsField.value = config.args || '';
-    argsLabel.hidden = argsField.hidden = !config.hasargs;
-    const getArgs = () => (config.hasargs ? argsFromText(argsField.value) : []);
+    const {argsLabel, argsField, getArgs} = argsControls(config, s.args);
     const runButton = button(s.run, 'btn-secondary');
     // Python runs in the browser when it can: input() asks while the program runs, Step goes line by line.
     const browser = modes.browser;

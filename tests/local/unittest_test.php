@@ -147,6 +147,9 @@ final class unittest_test extends \basic_testcase {
              * @param array $files
              * @param string $compiler
              * @param string $std
+             * @param string $setup
+             * @param array|null $steps
+             * @param array $args
              * @return array
              */
             public function run(
@@ -155,7 +158,10 @@ final class unittest_test extends \basic_testcase {
                 string $stdin = '',
                 array $files = [],
                 string $compiler = '',
-                string $std = ''
+                string $std = '',
+                string $setup = '',
+                ?array $steps = null,
+                array $args = []
             ): array {
                 $this->calls[] = $code;
                 if (count($this->calls) === 1) {
