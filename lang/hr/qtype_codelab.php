@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Učenici smiju zatražiti od umjetne inteligencije d
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Vaš program ({$a})';
 $string['assist'] = 'Pomoć pri pisanju';
+$string['badargs'] = 'Najviše 16 argumenata, po jedan u retku, svaki do 256 znakova; SQL ih nema.';
 $string['badlimit'] = 'Upišite cijeli broj od 1 do {$a} ili ostavite prazno za zadanu vrijednost.';
 $string['badregex'] = 'Ovo nije valjani regularni izraz.';
 $string['badtimelimit'] = 'Unesite broj sekundi od 0.1 do 30 ili ostavite prazno za bez ograničenja.';

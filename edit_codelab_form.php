@@ -254,6 +254,13 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('testinputn', 'qtype_codelab'),
                 ['rows' => 3, 'cols' => 60, 'spellcheck' => 'false']
             ),
+            // Command line arguments of the program in this test, one per line.
+            $mform->createElement(
+                'textarea',
+                'testargs',
+                get_string('args', 'tiny_codelab'),
+                ['rows' => 2, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
+            ),
             $mform->createElement(
                 'textarea',
                 'testexpected',
@@ -287,6 +294,7 @@ class qtype_codelab_edit_form extends question_edit_form {
             'testsetup' => ['type' => PARAM_RAW, 'helpbutton' => ['testsetupn', 'qtype_codelab'],
                 'hideif' => ['language', 'neq', 'mysql']],
             'teststdin' => ['type' => PARAM_RAW],
+            'testargs' => ['type' => PARAM_RAW, 'hideif' => ['language', 'eq', 'mysql']],
             'testexpected' => ['type' => PARAM_RAW],
             'testoutfile' => ['type' => PARAM_RAW_TRIMMED, 'helpbutton' => ['testoutfile', 'qtype_codelab'],
                 'hideif' => ['language', 'eq', 'mysql']],
@@ -399,6 +407,7 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         foreach ($question->options->testlist ?? [] as $i => $tc) {
             $question->teststdin[$i] = $tc['stdin'];
+            $question->testargs[$i] = $tc['args'] ?? '';
             $question->testexpected[$i] = $tc['expected'];
             $question->testcode[$i] = $tc['code'];
             $question->testsetup[$i] = $tc['setup'] ?? '';
@@ -499,7 +508,11 @@ class qtype_codelab_edit_form extends question_edit_form {
             } else if ($regex && $outexpected !== '' && !grader::regex_valid($outexpected)) {
                 $errors["testoutexpected[$i]"] = get_string('badregex', 'qtype_codelab');
             }
-            $used = trim((string) $stdin) !== '' || trim($tcode) !== '';
+            $args = (string) ($data['testargs'][$i] ?? '');
+            if (trim($args) !== '' && (!grader::valid_args($args) || $lang === 'mysql')) {
+                $errors["testargs[$i]"] = get_string('badargs', 'qtype_codelab');
+            }
+            $used = trim((string) $stdin) !== '' || trim($tcode) !== '' || trim($args) !== '';
             $isunit = \qtype_codelab\local\unittest::is_unit_test($lang, $tcode);
             // A test of an output file may expect that the program prints nothing.
             $hasfile = $outfile !== '' && $outexpected !== '';

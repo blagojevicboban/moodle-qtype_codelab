@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Uczniowie mogą prosić AI o wyjaśnienie komunikatu
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Twój program ({$a})';
 $string['assist'] = 'Pomoc przy pisaniu';
+$string['badargs'] = 'Najwyżej 16 argumentów, po jednym w wierszu, każdy do 256 znaków; SQL ich nie ma.';
 $string['badlimit'] = 'Podaj liczbę całkowitą od 1 do {$a} albo zostaw puste dla wartości domyślnej.';
 $string['badregex'] = 'To nie jest poprawne wyrażenie regularne.';
 $string['badtimelimit'] = 'Podaj liczbę sekund od 0.1 do 30 albo zostaw puste, aby nie było limitu.';

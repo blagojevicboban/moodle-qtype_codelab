@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Öğrenciler bir derleyici mesajını veya hatayı a
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Programınız ({$a})';
 $string['assist'] = 'Yazma yardımı';
+$string['badargs'] = 'En fazla 16 argüman, satır başına bir tane, her biri en fazla 256 karakter; SQL için yoktur.';
 $string['badlimit'] = '1 ile {$a} arasında bir tam sayı girin veya varsayılan için boş bırakın.';
 $string['badregex'] = 'Bu geçerli bir düzenli ifade değil.';
 $string['badtimelimit'] = '0.1 ile 30 arasında saniye cinsinden bir sayı girin veya sınırsız olması için boş bırakın.';

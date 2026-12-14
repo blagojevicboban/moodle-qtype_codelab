@@ -31,6 +31,7 @@ $string['aihints_label'] = '학생이 AI에게 컴파일러 메시지나 오류 
 $string['answer'] = '프로그램';
 $string['answerlabel'] = '내 프로그램 ({$a})';
 $string['assist'] = '입력 보조';
+$string['badargs'] = '인수는 한 줄에 하나씩 최대 16개, 각각 최대 256자입니다. SQL에는 인수가 없습니다.';
 $string['badlimit'] = '1에서 {$a} 사이의 정수를 입력하거나, 기본값을 사용하려면 비워 두세요.';
 $string['badregex'] = '올바른 정규 표현식이 아닙니다.';
 $string['badtimelimit'] = '0.1에서 30 사이의 초 단위 숫자를 입력하거나, 제한 없이 사용하려면 비워 두세요.';

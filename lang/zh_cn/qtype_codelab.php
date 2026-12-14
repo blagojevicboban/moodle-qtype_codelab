@@ -31,6 +31,7 @@ $string['aihints_label'] = '允许学生请 AI 解释编译器消息或错误';
 $string['answer'] = '程序';
 $string['answerlabel'] = '你的程序（{$a}）';
 $string['assist'] = '输入辅助';
+$string['badargs'] = '最多 16 个参数，每行一个，每个最多 256 个字符；SQL 没有参数。';
 $string['badlimit'] = '请输入 1 到 {$a} 之间的整数，或留空以使用默认值。';
 $string['badregex'] = '这不是有效的正则表达式。';
 $string['badtimelimit'] = '请输入 0.1 到 30 之间的秒数，或留空表示不限制。';

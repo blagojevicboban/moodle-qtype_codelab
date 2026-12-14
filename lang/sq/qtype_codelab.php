@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Nxënësit mund t\'i kërkojnë IA-së të shpjegoj�
 $string['answer'] = 'Programi';
 $string['answerlabel'] = 'Programi juaj ({$a})';
 $string['assist'] = 'Ndihmë gjatë shkrimit';
+$string['badargs'] = 'Më së shumti 16 argumente, një për rresht, secili deri në 256 karaktere; SQL nuk ka.';
 $string['badlimit'] = 'Jepni një numër të plotë nga 1 deri në {$a}, ose lëreni bosh për parazgjedhjen.';
 $string['badregex'] = 'Kjo nuk është një shprehje e rregullt e vlefshme.';
 $string['badtimelimit'] = 'Jepni një numër sekondash nga 0.1 deri në 30, ose lëreni bosh për pa kufi.';

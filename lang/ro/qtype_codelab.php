@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Elevii pot cere AI-ului să explice un mesaj al comp
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Programul tău ({$a})';
 $string['assist'] = 'Asistență la tastare';
+$string['badargs'] = 'Cel mult 16 argumente, câte unul pe linie, fiecare de cel mult 256 de caractere; SQL nu are.';
 $string['badlimit'] = 'Introduceți un număr întreg de la 1 la {$a}, sau lăsați gol pentru valoarea implicită.';
 $string['badregex'] = 'Aceasta nu este o expresie regulată validă.';
 $string['badtimelimit'] = 'Introduceți un număr de secunde de la 0.1 la 30, sau lăsați gol pentru fără limită.';

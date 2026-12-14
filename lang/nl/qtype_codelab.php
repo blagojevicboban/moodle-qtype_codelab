@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Studenten mogen de AI vragen om een compilermelding 
 $string['answer'] = 'Programma';
 $string['answerlabel'] = 'Jouw programma ({$a})';
 $string['assist'] = 'Typhulp';
+$string['badargs'] = 'Maximaal 16 argumenten, één per regel, elk maximaal 256 tekens; SQL heeft er geen.';
 $string['badlimit'] = 'Geef een geheel getal van 1 tot {$a}, of laat leeg voor de standaardwaarde.';
 $string['badregex'] = 'Dit is geen geldige reguliere expressie.';
 $string['badtimelimit'] = 'Geef een aantal seconden van 0.1 tot 30, of laat leeg voor geen limiet.';

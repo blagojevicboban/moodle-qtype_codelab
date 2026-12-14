@@ -106,7 +106,8 @@ class grader {
      * @param string|null $json
      * @return array list of ['stdin' => string, 'expected' => string, 'code' => string, 'hidden' => bool,
      *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
-     *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string]
+     *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string,
+     *     'args' => string (command line arguments of the program, one per line)]
      */
     public static function decode_tests(?string $json): array {
         $tests = json_decode((string) $json, true);
@@ -126,9 +127,46 @@ class grader {
                 'statecheck' => !empty($tc['statecheck']),
                 'outfile' => trim((string) ($tc['outfile'] ?? '')),
                 'outexpected' => self::unix((string) ($tc['outexpected'] ?? '')),
+                'args' => rtrim(self::unix((string) ($tc['args'] ?? '')), "\n"),
             ];
         }
         return $out;
+    }
+
+    /** At most this many command line arguments per test (as the runner allows). */
+    const MAX_ARGS = 16;
+
+    /** At most this many characters per command line argument (as the runner allows). */
+    const MAX_ARG_LENGTH = 256;
+
+    /**
+     * The command line arguments of a test: the lines of its text, without empty lines.
+     *
+     * @param array|string $test a decoded test, or the text of its arguments
+     * @return string[]
+     */
+    public static function args_of($test): array {
+        $text = is_array($test) ? (string) ($test['args'] ?? '') : (string) $test;
+        return array_values(array_filter(explode("\n", self::unix($text)), fn($line) => $line !== ''));
+    }
+
+    /**
+     * Whether the text of the arguments is acceptable: at most 16 lines of at most 256 characters, none with a NUL.
+     *
+     * @param string $text
+     * @return bool
+     */
+    public static function valid_args(string $text): bool {
+        $args = self::args_of($text);
+        if (count($args) > self::MAX_ARGS) {
+            return false;
+        }
+        foreach ($args as $arg) {
+            if (strlen($arg) > self::MAX_ARG_LENGTH || str_contains($arg, "\0")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -603,7 +641,8 @@ class grader {
                 $tc['stdin'],
                 $files,
                 $compiler,
-                $std
+                $std,
+                args: self::args_of($tc)
             );
             $isunit = unittest::is_unit_test($lang, $tc['code'] ?? '') && trim($tc['expected']) === '';
             // SQL that checks the state of the database: only the output of the test code counts.

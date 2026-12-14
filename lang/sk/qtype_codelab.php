@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Žiaci môžu požiadať AI o vysvetlenie správy pr
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Váš program ({$a})';
 $string['assist'] = 'Pomoc pri písaní';
+$string['badargs'] = 'Najviac 16 argumentov, po jednom na riadok, každý najviac 256 znakov; SQL ich nemá.';
 $string['badlimit'] = 'Zadajte celé číslo od 1 do {$a} alebo nechajte prázdne pre predvolenú hodnotu.';
 $string['badregex'] = 'Toto nie je platný regulárny výraz.';
 $string['badtimelimit'] = 'Zadajte počet sekúnd od 0.1 do 30 alebo nechajte prázdne pre žiadny limit.';

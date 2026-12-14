@@ -95,12 +95,17 @@ class qtype_codelab_renderer extends qtype_renderer {
             foreach ($question->tests as $tc) {
                 if (!$tc['hidden']) {
                     $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? '',
-                        'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? ''];
+                        'args' => $tc['args'] ?? '', 'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? ''];
                 }
             }
         }
+        // The arguments of the first test that has them are the start of the field of the student's Run; a hidden test
+        // keeps its own to itself.
+        $argtests = array_values(array_filter($question->tests, fn($tc) => ($tc['args'] ?? '') !== ''));
         $this->page->requires->js_call_amd('qtype_codelab/attempt', 'init', [[
             'textareaid' => $inputname,
+            'hasargs' => !empty($argtests) && !in_array($question->language, ['mysql', 'web'], true),
+            'args' => $argtests && !$argtests[0]['hidden'] ? $argtests[0]['args'] : '',
             'lang' => $question->language,
             'readonly' => (bool) $options->readonly,
             'noassist' => (bool) $question->noassist,

@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Lernende dürfen die KI bitten, eine Compilermeldung
 $string['answer'] = 'Programm';
 $string['answerlabel'] = 'Ihr Programm ({$a})';
 $string['assist'] = 'Eingabehilfe';
+$string['badargs'] = 'Höchstens 16 Argumente, eines pro Zeile, jedes höchstens 256 Zeichen; SQL hat keine.';
 $string['badlimit'] = 'Geben Sie eine ganze Zahl von 1 bis {$a} an oder lassen Sie das Feld für den Standardwert leer.';
 $string['badregex'] = 'Dies ist kein gültiger regulärer Ausdruck.';
 $string['badtimelimit'] = 'Geben Sie eine Zahl von Sekunden von 0.1 bis 30 an oder lassen Sie das Feld leer für keine Grenze.';

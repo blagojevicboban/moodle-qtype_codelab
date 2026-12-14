@@ -416,4 +416,19 @@ final class grader_test extends \advanced_testcase {
         $this->assertSame([1], array_keys($check['failed']));
         $this->assertStringContainsString('A,5', $check['failed'][1]);
     }
+
+    /**
+     * The command line arguments of a test: one per line, empty lines dropped, limits checked.
+     */
+    public function test_arguments_of_a_test(): void {
+        $tests = grader::decode_tests(json_encode([['args' => "a\r\n\nb c\n"], ['expected' => 'x']]));
+        $this->assertSame(['a', 'b c'], grader::args_of($tests[0]));
+        $this->assertSame([], grader::args_of($tests[1]));
+        $this->assertSame(['x', 'y'], grader::args_of("x\ny"));
+        $this->assertTrue(grader::valid_args(''));
+        $this->assertTrue(grader::valid_args(implode("\n", array_fill(0, 16, 'a'))));
+        $this->assertFalse(grader::valid_args(implode("\n", array_fill(0, 17, 'a'))));
+        $this->assertFalse(grader::valid_args(str_repeat('a', 257)));
+        $this->assertFalse(grader::valid_args("a\0b"));
+    }
 }

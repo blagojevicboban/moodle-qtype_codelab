@@ -31,6 +31,7 @@ $string['aihints_label'] = 'A tanulók kérhetik az AI-tól egy fordítóüzenet
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'A programod ({$a})';
 $string['assist'] = 'Gépelési segítség';
+$string['badargs'] = 'Legfeljebb 16 argumentum, soronként egy, egyenként legfeljebb 256 karakter; SQL-nél nincs.';
 $string['badlimit'] = 'Adj meg egy egész számot 1 és {$a} között, vagy hagyd üresen az alapértelmezett értékhez.';
 $string['badregex'] = 'Ez nem érvényes reguláris kifejezés.';
 $string['badtimelimit'] = 'Adj meg egy másodpercértéket 0.1 és 30 között, vagy hagyd üresen, ha nincs korlát.';

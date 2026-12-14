@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Los estudiantes pueden pedir a la IA que explique un
 $string['answer'] = 'Programa';
 $string['answerlabel'] = 'Su programa ({$a})';
 $string['assist'] = 'Ayuda de escritura';
+$string['badargs'] = 'Como máximo 16 argumentos, uno por línea, de 256 caracteres como máximo cada uno; SQL no tiene.';
 $string['badlimit'] = 'Indique un número entero de 1 a {$a}, o déjelo vacío para el valor predeterminado.';
 $string['badregex'] = 'Esta no es una expresión regular válida.';
 $string['badtimelimit'] = 'Indique un número de segundos de 0.1 a 30, o déjelo vacío para no tener límite.';

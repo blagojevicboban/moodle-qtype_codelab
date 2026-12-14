@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Gli studenti possono chiedere all\'IA di spiegare un
 $string['answer'] = 'Programma';
 $string['answerlabel'] = 'Il tuo programma ({$a})';
 $string['assist'] = 'Aiuto alla scrittura';
+$string['badargs'] = 'Al massimo 16 argomenti, uno per riga, ciascuno di al massimo 256 caratteri; SQL non ne ha.';
 $string['badlimit'] = 'Indica un numero intero da 1 a {$a}, oppure lascia vuoto per il valore predefinito.';
 $string['badregex'] = 'Questa non è un\'espressione regolare valida.';
 $string['badtimelimit'] = 'Indicare un numero di secondi da 0.1 a 30, oppure lasciare vuoto per nessun limite.';

@@ -135,7 +135,8 @@ class qtype_codelab extends question_type {
             $setup = rtrim(grader::unix((string) ($form->testsetup[$i] ?? '')), "\n");
             $outfile = trim((string) ($form->testoutfile[$i] ?? ''));
             $outexpected = grader::unix((string) ($form->testoutexpected[$i] ?? ''));
-            if (trim($stdin . $expected . $code . $setup . $outfile . $outexpected) === '') {
+            $args = rtrim(grader::unix((string) ($form->testargs[$i] ?? '')), "\n");
+            if (trim($stdin . $expected . $code . $setup . $outfile . $outexpected . $args) === '') {
                 continue;
             }
             $weight = $form->testweight[$i] ?? 1;
@@ -149,6 +150,7 @@ class qtype_codelab extends question_type {
                 'statecheck' => !empty($form->teststatecheck[$i]),
                 'outfile' => $outfile,
                 'outexpected' => $outexpected,
+                'args' => $args,
             ];
         }
         return $tests;
@@ -316,7 +318,8 @@ class qtype_codelab extends question_type {
                 $tests[$i] = ['outfile' => $outfile, 'outexpected' => $outexpected,
                     'stdin' => grader::unix((string) $stdin), 'expected' => $expected,
                     'code' => $tcode, 'hidden' => false, 'weight' => 1.0,
-                    'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i])];
+                    'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i]),
+                    'args' => rtrim(grader::unix((string) ($data['testargs'][$i] ?? '')), "\n")];
             }
         }
         if (!$tests) {

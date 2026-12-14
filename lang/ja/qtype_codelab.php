@@ -31,6 +31,7 @@ $string['aihints_label'] = '学生がコンパイラのメッセージやエラ�
 $string['answer'] = 'プログラム';
 $string['answerlabel'] = 'あなたのプログラム（{$a}）';
 $string['assist'] = '入力支援';
+$string['badargs'] = '引数は 1 行に 1 つ、最大 16 個、各 256 文字以内です。SQL には引数がありません。';
 $string['badlimit'] = '1から{$a}までの整数を入力するか、デフォルト値を使う場合は空欄にしてください。';
 $string['badregex'] = '有効な正規表現ではありません。';
 $string['badtimelimit'] = '0.1から30までの秒数を入力するか、制限なしにする場合は空欄にしてください。';

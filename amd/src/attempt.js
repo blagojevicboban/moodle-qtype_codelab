@@ -31,6 +31,7 @@ import {available as pythonAvailable} from 'tiny_codelab/python';
 import {PythonSession} from 'tiny_codelab/session';
 import {fullscreenButton} from 'tiny_codelab/fullscreen';
 import {RemoteSession, runsInteractively, stepsInteractively} from 'tiny_codelab/remote';
+import {argsFromText} from 'tiny_codelab/embed';
 import {getStrings} from 'core/str';
 import Ajax from 'core/ajax';
 import Templates from 'core/templates';
@@ -736,7 +737,7 @@ const button = (text, style) => {
  * @param {boolean} [config.nopaste] pasting and dropping text into the editor is blocked
  * @param {string} config.prefix
  * @param {string} config.suffix
- * @param {Array<{stdin: string, expected: string, code: string, outfile: string, outexpected: string}>} config.tests
+ * @param {Array<{stdin: string, expected: string, code: string, args: string, outfile: string, outexpected: string}>} config.tests
  *     tests that are not hidden
  * @param {string} config.comparison exact, spaces, numbers or regex
  * @param {number} config.tolerance for the comparison numbers
@@ -1260,7 +1261,7 @@ export const init = async(config) => {
     if (!textarea) {
         return;
     }
-    const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'output', 'runtests', 'testpassed', 'testfailed',
+    const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'args', 'output', 'runtests', 'testpassed', 'testfailed',
         'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
         'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'collapseall', 'expandall',
         'nopastenotice', 'outfilename', 'outfilemissing', 'notes_title', 'notes_line', 'notes_text', 'notes_save',
@@ -1327,6 +1328,19 @@ export const init = async(config) => {
     stdin.className = 'form-control font-monospace mb-2';
     stdin.rows = 2;
     stdin.spellcheck = false;
+    // The command line arguments of Run (a question whose tests have them), one per line.
+    const argsLabel = document.createElement('label');
+    argsLabel.textContent = s.args;
+    argsLabel.htmlFor = `${config.textareaid}_args`;
+    argsLabel.className = 'form-label mb-1 d-block';
+    const argsField = document.createElement('textarea');
+    argsField.id = `${config.textareaid}_args`;
+    argsField.className = 'form-control font-monospace mb-2';
+    argsField.rows = 2;
+    argsField.spellcheck = false;
+    argsField.value = config.args || '';
+    argsLabel.hidden = argsField.hidden = !config.hasargs;
+    const getArgs = () => (config.hasargs ? argsFromText(argsField.value) : []);
     const runButton = button(s.run, 'btn-secondary');
     // Python runs in the browser when it can: input() asks while the program runs, Step goes line by line.
     const browser = modes.browser;
@@ -1349,7 +1363,7 @@ export const init = async(config) => {
     // SQL and HTML/CSS/JS read no input (the class d-block would show the hidden label).
     stdinLabel.hidden = stdin.hidden = !readsInput(config.lang);
     stdinLabel.classList.toggle('d-block', !stdinLabel.hidden);
-    tools.append(stdinLabel, stdin, runButton);
+    tools.append(stdinLabel, stdin, argsLabel, argsField, runButton);
     [stepButton, stopButton, testsButton, tablesButton].filter(Boolean).forEach((b) => tools.append(b));
     const vars = document.createElement('div');
     vars.className = 'tiny_codelab-vars mt-2';
@@ -1398,6 +1412,7 @@ export const init = async(config) => {
             // As Run on the server: the call of the first test with test code, after the student's lines.
             program: () => testProgram(config.lang, code(), config.tests.find((tc) => tc.code)?.code || ''),
             offset: prefixLines(config.prefix),
+            args: getArgs,
             errorHints,
             onState: (state) => {
                 busy(state !== 'idle');
@@ -1460,7 +1475,7 @@ export const init = async(config) => {
             // A question with function tests has no main of its own: Run calls the function as the first test does.
             const first = config.tests.find((tc) => tc.code)?.code || '';
             await showResult(panel, await run(config.lang, testProgram(config.lang, code(), first), stdin.value,
-                config.contextid, questionFiles, config.compiler || '', config.std || ''), hintOptions);
+                config.contextid, questionFiles, config.compiler || '', config.std || '', getArgs()), hintOptions);
         } catch (e) {
             await showError(panel, e);
         } finally {
@@ -1482,7 +1497,7 @@ export const init = async(config) => {
             // rate limit, a server problem) stops the tests that have not started, and is shown once.
             const results = await runPool(config.tests,
                 (tc) => run(config.lang, testProgram(config.lang, answer, tc.code), tc.stdin, config.contextid,
-                    questionFiles, config.compiler || '', config.std || ''),
+                    questionFiles, config.compiler || '', config.std || '', argsFromText(tc.args)),
                 PARALLEL_TESTS, (result) => result.status !== 'ok' && !isAssertFail(result));
             for (const [i, tc] of config.tests.entries()) {
                 const result = results[i];

@@ -31,6 +31,7 @@ $string['aihints_label'] = 'Učenci lahko prosijo umetno inteligenco, naj pojasn
 $string['answer'] = 'Program';
 $string['answerlabel'] = 'Vaš program ({$a})';
 $string['assist'] = 'Pomoč pri pisanju';
+$string['badargs'] = 'Največ 16 argumentov, po en v vrstici, vsak do 256 znakov; SQL jih nima.';
 $string['badlimit'] = 'Vnesite celo število od 1 do {$a} ali pustite prazno za privzeto vrednost.';
 $string['badregex'] = 'To ni veljaven regularni izraz.';
 $string['badtimelimit'] = 'Vnesite število sekund od 0.1 do 30 ali pustite prazno za brez omejitve.';

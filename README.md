@@ -121,6 +121,12 @@ The student can also click left of the line numbers of the editor to choose the 
 of the cursor). The mark follows its line while the program is edited, and the buttons stay as the other way to answer.
 This needs tiny_codelab 1.51.0.
 
+## Command line arguments
+
+Each test can have Arguments of the program, one per line (at most 16, each up to 256 characters; not for SQL). C and C++
+read them as argv, Java and C# as args, Python as sys.argv. This is how a task like "read the file named on the command
+line" is graded. The student can also type arguments for Run in the editor. Needs tiny_codelab 1.52.1.
+
 ## Tests and copying
 
 The option **Block pasting and dropping text into the editor** (in the question form, next to code completion) makes

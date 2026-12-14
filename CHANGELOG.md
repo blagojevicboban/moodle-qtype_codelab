@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.33.0 (2026-12-14)
+
+- Command line arguments per test: each test of a question can have Arguments of the program (one per line, at most 16 of
+  256 characters; not for SQL). C and C++ read them as argv, Java and C# as args, Python as sys.argv. The teacher sees
+  them in the list of tests, the student in the field Arguments for Run and in Run tests. The solution is checked with
+  them, and a wrong list gives a message in the form. Stored in the JSON of the tests, no database change. New message
+  in all 28 languages. Needs tiny_codelab 1.52.1.
+
 ## 1.32.0 (2026-12-13)
 
 - Review of an answer: Compare with previous version, start or final answer shows the lines that changed between two points
