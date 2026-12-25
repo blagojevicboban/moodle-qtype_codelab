@@ -203,6 +203,15 @@ The [CodeLab manual](https://github.com/blagojevicboban/moodle-tiny_codelab/blob
 The answers are stored like any quiz answer. Programs and their input are sent to the server set by the administrator
 (Jobe or the CodeLab runner, own or hosted) to be compiled and run.
 
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
+
 ## License
 
 GNU GPL v3 or later. © 2026 Boban Blagojević
