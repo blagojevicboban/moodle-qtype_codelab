@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.33.1 (2026-12-25)
+
+- Fixed: in the question preview a teacher who is not an administrator could not run the program or the tests
+  (no permission to run programs on the Jobe server).
+
 ## 1.33.0 (2026-12-14)
 
 - Command line arguments per test: each test of a question can have Arguments of the program (one per line, at most 16 of

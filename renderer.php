@@ -99,6 +99,9 @@ class qtype_codelab_renderer extends qtype_renderer {
                 }
             }
         }
+        // The preview of a question keeps its usage in the context of the user, where a teacher has no role: Run, Run the
+        // tests and the AI explanations are then checked in the context of the page (the course or the question bank).
+        $context = $options->context->contextlevel == CONTEXT_USER ? $this->page->context : $options->context;
         // The arguments of the first test that has them are the start of the field of the student's Run; a hidden test
         // keeps its own to itself.
         $argtests = array_values(array_filter($question->tests, fn($tc) => ($tc['args'] ?? '') !== ''));
@@ -151,14 +154,14 @@ class qtype_codelab_renderer extends qtype_renderer {
             'tolerance' => (float) $question->tolerance,
             // Seconds a test may take; Run tests applies it to the times the runner reports (none from Jobe).
             'timelimit' => (float) $question->timelimit,
-            'contextid' => $options->context->id,
+            'contextid' => $context->id,
             // Run and Step of a Python answer in the browser; the tests and the grade still come from Jobe.
             'pyodide' => \tiny_codelab\local\runtime::config()['pyodide'],
             // Run with the input typed while the program runs, on the interactive server of the site (if any).
             'interactive' => \tiny_codelab\local\runtime::config()['interactive'] ?? [],
             // AI explanations of errors, when the question allows them and the site offers them here.
             'aihints' => !$options->readonly && $question->aihints
-                && \tiny_codelab\local\ai_hint::available($options->context, (int) $question->id),
+                && \tiny_codelab\local\ai_hint::available($context, (int) $question->id),
             'questionid' => (int) $question->id,
             // Model solution for side-by-side diff in review, only when Moodle's review options allow rightanswer.
             'solution' => $options->readonly && $options->rightanswer && trim((string) $question->solution) !== ''
