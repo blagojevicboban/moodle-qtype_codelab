@@ -46,6 +46,7 @@ import {testLens} from 'qtype_codelab/functionlens';
 import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
 import {mountNotes} from 'qtype_codelab/notes';
 import {checkOutputs, partial} from 'qtype_codelab/checker';
+import {showQuality} from 'qtype_codelab/quality';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -1591,6 +1592,7 @@ export const init = async(config) => {
             if (region) {
                 region.textContent = summary.textContent;
             }
+            await showQuality(config.quality, getMain(), panel);
         } catch (e) {
             await showError(panel, e);
         } finally {

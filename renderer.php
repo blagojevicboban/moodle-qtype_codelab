@@ -26,6 +26,7 @@ use qtype_codelab\local\checker;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\history;
+use qtype_codelab\local\quality;
 
 /**
  * Renders the question text, the code editor (a text area that qtype_codelab/attempt turns into a Monaco editor) and,
@@ -54,6 +55,7 @@ class qtype_codelab_renderer extends qtype_renderer {
 
         $result = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
         $result .= $this->findbug_lines($qa, $options);
+        $result .= $options->readonly ? '' : $this->quality_note($question);
         $blanksfield = '';
         if ($question->blanks !== '' && !$options->readonly) {
             $result .= html_writer::div(get_string('blanks_instruction', 'qtype_codelab'), 'qtype_codelab-blanksnote mb-2');
@@ -172,6 +174,9 @@ class qtype_codelab_renderer extends qtype_renderer {
             'tolerance' => (float) $question->tolerance,
             // A checker script: Run the tests asks the service about the outputs. The script itself stays on the server.
             'checker' => $tests && checker::of($question)
+                ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null,
+            // Code quality: Run the tests also asks the service about memory errors and warnings.
+            'quality' => $tests && quality::of($question)
                 ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null,
             // Seconds a test may take; Run tests applies it to the times the runner reports (none from Jobe).
             'timelimit' => (float) $question->timelimit,
@@ -401,6 +406,7 @@ class qtype_codelab_renderer extends qtype_renderer {
             $items[] = get_string('rules_violated_penalty', 'qtype_codelab', (int) $violations['penalty']);
             $out .= html_writer::div(implode(' · ', $items), 'qtype_codelab-rules alert alert-warning py-2 mb-2');
         }
+        $out .= $this->quality_feedback($question, $response);
         // When no test compiles, the answer itself does not: one message. With test code, a single test may not compile.
         if ($results && !array_filter($results, fn($r) => $r['status'] !== 'compile')) {
             $out .= html_writer::div(get_string('compileerror', 'qtype_codelab'), 'qtype_codelab-compile fw-bold');
@@ -524,6 +530,47 @@ class qtype_codelab_renderer extends qtype_renderer {
             $out .= html_writer::div(get_string('hiddensummary', 'qtype_codelab', $hidden), 'qtype_codelab-hidden');
         }
         return $out;
+    }
+
+    /**
+     * What a part of the mark is taken for, before the student answers.
+     *
+     * @param qtype_codelab_question $question
+     * @return string HTML
+     */
+    protected function quality_note(qtype_codelab_question $question): string {
+        $quality = $question->has_tests() ? quality::of($question) : null;
+        $items = array_filter([
+            $quality && $quality->safety ? get_string('quality_notesafety', 'qtype_codelab', $quality->safety) : '',
+            $quality && $quality->warnings ? get_string('quality_notewarnings', 'qtype_codelab', $quality->warnings) : '',
+        ]);
+        return html_writer::nonempty_tag('div', implode(' ', $items), ['class' => 'qtype_codelab-qualitynote mb-2']);
+    }
+
+    /**
+     * The memory errors and warnings found in an answer, and how much of the mark they take.
+     *
+     * @param qtype_codelab_question $question
+     * @param array $response
+     * @return string HTML
+     */
+    protected function quality_feedback(qtype_codelab_question $question, array $response): string {
+        $found = $question->quality_result($response);
+        if ($found === null) {
+            return '';
+        }
+        if ($found['status'] !== quality::DONE) {
+            return html_writer::div(get_string('sandboxfailed', 'qtype_codelab'), 'qtype_codelab-sandbox alert alert-warning');
+        }
+        $messages = quality::messages($found);
+        if (!$messages) {
+            return '';
+        }
+        $title = get_string('quality_deducted', 'qtype_codelab', quality::of($question)->deduction($found));
+        return html_writer::div(
+            html_writer::div($title, 'fw-bold') . html_writer::alist(array_map('s', $messages), ['class' => 'mb-0']),
+            'qtype_codelab-quality alert alert-warning py-2 mb-2'
+        );
     }
 
     /**

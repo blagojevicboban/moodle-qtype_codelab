@@ -97,6 +97,15 @@ class bulk_checker {
             return array_merge($result, ['status' => 'compile', 'detail' => (string) $results[0]['cmpinfo']]);
         }
         $passed = count(array_filter($results, fn($r) => !empty($r['passed'])));
+        // The solution must not lose a part of the mark for the code quality.
+        $found = $question->quality_result(['answer' => (string) $question->solution]);
+        if ($passed === $total && $found !== null && $found['status'] !== quality::DONE) {
+            return array_merge($result, ['status' => 'jobe', 'passed' => $passed]);
+        }
+        if ($passed === $total && $found !== null && quality::messages($found)) {
+            return array_merge($result, ['status' => 'failed', 'passed' => $passed,
+                'detail' => implode("\n", quality::messages($found))]);
+        }
         return array_merge($result, ['status' => $passed === $total ? 'ok' : 'failed', 'passed' => $passed]);
     }
 

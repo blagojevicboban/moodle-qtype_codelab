@@ -29,6 +29,7 @@ use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
 use qtype_codelab\local\params;
+use qtype_codelab\local\quality;
 use qtype_codelab\local\question_jobe;
 
 /**
@@ -91,6 +92,10 @@ class qtype_codelab_question extends question_graded_automatically {
     public $compiler = '';
     /** @var string C/C++ language standard (empty for default) */
     public $std = '';
+    /** @var int C and C++: percent of the mark taken for memory errors, 0 for no check (see quality) */
+    public $safetypenalty = 0;
+    /** @var int C and C++: percent of the mark taken for warnings of the compiler, 0 for no check */
+    public $warningpenalty = 0;
     /** @var string JSON code constraints: forbid, require, penalty */
     public $rules = '';
     /** @var bool Find the bug: the template has one bug, the student names its line and fixes the program */
@@ -362,6 +367,51 @@ class qtype_codelab_question extends question_graded_automatically {
     }
 
     /**
+     * The code quality of an answer (memory errors, warnings of the compiler), kept in the cache like the results of the
+     * tests. An answer that passes no test has nothing to lose and is not checked.
+     *
+     * @param array $response
+     * @return array|null result of quality::check(), null when there is nothing to check
+     */
+    public function quality_result(array $response): ?array {
+        $quality = quality::of($this);
+        $answer = (string) ($response['answer'] ?? '');
+        if (!$quality || !$this->has_tests() || trim($answer) === '') {
+            return null;
+        }
+        $results = $this->test_results($response);
+        if (grader::sandbox_failed($results) || grader::fraction($this->tests, $results) <= 0) {
+            return null;
+        }
+        $key = sha1(json_encode(['quality', $this->results_key($answer), (string) $this->prefix, $quality->safety > 0,
+            $quality->warnings > 0]));
+        if (isset($this->resultcache[$key])) {
+            return $this->resultcache[$key];
+        }
+        $cache = \cache::make('qtype_codelab', 'results');
+        $result = $cache->get($key);
+        if ($result === false) {
+            $result = $quality->check($this, $answer, $this->tests);
+            if ($result['status'] === quality::DONE) {
+                $cache->set($key, $result);
+            }
+        }
+        $this->resultcache[$key] = $result;
+        return $result;
+    }
+
+    /**
+     * Whether the code quality had to be checked and the runner could not do it.
+     *
+     * @param array $response
+     * @return bool
+     */
+    protected function quality_failed(array $response): bool {
+        $result = $this->quality_result($response);
+        return $result !== null && $result['status'] !== quality::DONE;
+    }
+
+    /**
      * Grade by the share of the weight of the passed tests. When Jobe could not check the program, the teacher grades it.
      *
      * @param array $response
@@ -395,6 +445,13 @@ class qtype_codelab_question extends question_graded_automatically {
                 (string) $this->solution,
                 (string) $this->language
             ));
+        }
+        if ($this->quality_failed($response)) {
+            return [0, question_state::$needsgrading];
+        }
+        $found = $this->quality_result($response);
+        if ($found !== null) {
+            $fraction = max(0.0, round($fraction * (1 - quality::of($this)->deduction($found) / 100), 7));
         }
         $violations = constraints::check($this->own_code($response), (string) $this->language, (string) $this->rules);
         $fraction = constraints::apply_penalty($fraction, $violations);
@@ -478,7 +535,8 @@ class qtype_codelab_question extends question_graded_automatically {
         if ($this->blanks_error($response) !== '') {
             return false;
         }
-        return !$this->check_requested() || !grader::sandbox_failed($this->test_results($response));
+        return !$this->check_requested()
+            || (!grader::sandbox_failed($this->test_results($response)) && !$this->quality_failed($response));
     }
 
     /**

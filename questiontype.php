@@ -30,6 +30,7 @@ use qtype_codelab\local\gaps;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
 use qtype_codelab\local\params;
+use qtype_codelab\local\quality;
 use qtype_codelab\local\predict_question;
 use qtype_codelab\local\question_jobe;
 
@@ -68,7 +69,7 @@ class qtype_codelab extends question_type {
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
             'lockframe', 'bugsafe', 'predict', 'checker', 'checkerlang',
-            'params', 'variants'];
+            'params', 'variants', 'safetypenalty', 'warningpenalty'];
     }
 
     /**
@@ -239,6 +240,10 @@ class qtype_codelab extends question_type {
         $question->bugsafe = $question->findbug
             ? findbug::safe_spec($question->bugsafe ?? '', (string) $question->template, $question->bugline)
             : '';
+        // Code quality: only for C and C++ programs that are run.
+        $quality = quality::of($question);
+        $question->safetypenalty = $quality ? $quality->safety : 0;
+        $question->warningpenalty = $quality ? $quality->warnings : 0;
         $question->compiler = trim((string) ($question->compiler ?? ''));
         $question->std = trim((string) ($question->std ?? ''));
         if (isset($question->rulesforbid) || isset($question->rulesrequire)) {

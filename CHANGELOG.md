@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.39.0 (2026-12-27)
+
+- Code quality of C and C++: the teacher chooses how much of the mark is taken for memory errors and undefined behaviour
+  (the tests run once more in safe mode) and how much for warnings of the compiler (-Wall). Both are off by default.
+- Students see the line and the reason at Run the tests, for the visible tests, and in the review. The question says before
+  the answer what takes a part of the mark. Warnings count only in the lines of the student.
+- The solution must pass these checks before the question is saved, and the check of the solutions of a course does them
+  too. When the runner cannot check an answer, the teacher grades it.
+- Needs the CodeLab runner, also on sites that grade with Jobe; for the warnings 0.39.0 or newer. New fields
+  safetypenalty and warningpenalty in the table of options, new web service qtype_codelab_check_quality.
+
 ## 1.38.0 (2026-12-27)
 
 - Parameters: every student gets the question with other values, so an answer copied from a neighbour does not pass as it

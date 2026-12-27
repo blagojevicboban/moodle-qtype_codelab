@@ -27,6 +27,7 @@ use qtype_codelab\local\checker;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\params;
+use qtype_codelab\local\quality;
 use qtype_codelab\local\question_jobe;
 
 /**
@@ -392,6 +393,18 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->addHelpButton('timelimit', 'timelimit', 'qtype_codelab');
         $mform->setAdvanced('timelimit');
 
+        // Code quality of C and C++: a part of the mark for memory errors and for warnings of the compiler.
+        $percents = array_combine(quality::PERCENTS, array_map(fn($p) => $p . '%', quality::PERCENTS));
+        $percents[0] = get_string('none');
+        $others = implode('|', array_diff(array_keys($languages), quality::LANGUAGES));
+        foreach (['safetypenalty', 'warningpenalty'] as $field) {
+            $mform->addElement('select', $field, get_string($field, 'qtype_codelab'), $percents);
+            $mform->addHelpButton($field, $field, 'qtype_codelab');
+            $mform->setAdvanced($field);
+            $mform->hideIf($field, 'language', 'in', $others);
+            $mform->hideIf($field, 'predict', 'checked');
+        }
+
         // Optional static code constraints (forbidden / required tokens and penalty percentage).
         $mform->addElement('text', 'rulesforbid', get_string('rulesforbid', 'qtype_codelab'), ['size' => 45]);
         $mform->setType('rulesforbid', PARAM_RAW_TRIMMED);
@@ -653,12 +666,17 @@ class qtype_codelab_edit_form extends question_edit_form {
             $seenfiles[$name] = true;
         }
 
+        if (quality::of((object) $data) && !quality::available()) {
+            $field = quality::of((object) $data)->safety > 0 ? 'safetypenalty' : 'warningpenalty';
+            $errors[$field] = get_string('quality_needsrunner', 'qtype_codelab');
+        }
+
         // The solution must pass the tests; it runs on Jobe only when the rest of the form is right.
         if (trim((string) ($data['params'] ?? '')) !== '') {
             return $errors + $this->params_errors($data, $predict, $hassolution, (bool) $errors);
         }
         if (!$errors && empty($data['savefailing'])) {
-            $errors = $this->solution_errors($data, $predict, $hassolution);
+            $errors = $this->solution_errors($data, $predict, $hassolution) ?: $this->quality_errors($data, $hassolution);
         }
         // Every output must be known: written by the teacher or printed by the program.
         if (!$errors && $predict) {
@@ -699,6 +717,34 @@ class qtype_codelab_edit_form extends question_edit_form {
     }
 
     /**
+     * The solution must not lose a part of the mark for the code quality.
+     *
+     * @param array $data
+     * @param bool $hassolution
+     * @return array errors; none when the runner does not answer, so that the teacher can still save
+     */
+    protected function quality_errors(array $data, bool $hassolution): array {
+        $quality = quality::of((object) $data);
+        if (!$quality || !$hassolution) {
+            return [];
+        }
+        $question = (object) (['files' => qtype_codelab::files_from_form((object) $data)] + $data);
+        $tests = qtype_codelab::needed_tests((object) $data, qtype_codelab::tests_from_form((object) $data));
+        $found = $quality->check($question, (string) $data['solution'], $tests);
+        if ($found['status'] === quality::OLD) {
+            return ['warningpenalty' => get_string('quality_needsrunner', 'qtype_codelab')];
+        }
+        $errors = [];
+        foreach (['safetypenalty' => ['warnings' => []], 'warningpenalty' => ['safety' => null]] as $field => $without) {
+            $messages = quality::messages($without + $found);
+            if ($messages) {
+                $errors[$field] = get_string('quality_solution', 'qtype_codelab', implode('<br>', array_map('s', $messages)));
+            }
+        }
+        return $errors;
+    }
+
+    /**
      * Errors of the parameters. When the rest of the form is right, the solution is checked in every variant, up to the
      * first one that is not right, and its outputs are kept for the save that follows.
      *
@@ -734,6 +780,10 @@ class qtype_codelab_edit_form extends question_edit_form {
             $label = s(qtype_codelab::variant_label($n, $values)) . ': ';
             $own = params::apply_form($data, $values);
             $errors = empty($data['savefailing']) ? $this->solution_errors($own, $predict, $hassolution) : [];
+            // The code quality once: the variants differ only in values.
+            if (!$errors && $n === 0 && empty($data['savefailing'])) {
+                $errors = $this->quality_errors($own, $hassolution);
+            }
             foreach ($errors as $field => $error) {
                 // An output written for one variant is usually wrong in the others.
                 $errors[$field] = $label . $error . (str_starts_with($field, 'testexpected') && $hassolution

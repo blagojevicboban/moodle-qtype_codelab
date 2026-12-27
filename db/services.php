@@ -63,6 +63,12 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
     ],
+    'qtype_codelab_check_quality' => [
+        'classname' => \qtype_codelab\external\check_quality::class,
+        'description' => 'Memory errors and compiler warnings of a C or C++ answer in an attempt, on the visible tests.',
+        'type' => 'write',
+        'ajax' => true,
+    ],
     'qtype_codelab_check_outputs' => [
         'classname' => \qtype_codelab\external\check_outputs::class,
         'description' => 'What the checker script of a question says about outputs of its visible tests in an attempt.',

@@ -126,6 +126,23 @@ Question text: *Print the {{word}} of the numbers divisible by {{k}}, from {{lo}
 - If you change the values and regrade with the new version, attempts whose values are no longer there are not regraded.
 - Import and restore bring the outputs with them and run nothing. A version before 1.38.0 shows the marks as they are.
 
+## Code quality of C and C++
+
+A program can pass all tests and still read outside an array. Under **Tests** choose how much of the mark is taken for:
+
+- **memory errors**: the tests run once more with AddressSanitizer and UndefinedBehaviorSanitizer. Reading or writing outside
+  an array, using freed memory, a null pointer, signed overflow and division by zero count. Memory leaks do not count, nor
+  does a program that only needs more stack or memory in this mode;
+- **compiler warnings**: `-Wall`, only in the lines of the student and not in your hidden code.
+
+The part is taken from the mark for the tests, once for each kind, whatever the number of errors. Both together take their
+sum. Students read this before they answer, and *Run the tests* shows the line and the reason. A hidden test that finds a
+memory error takes the mark too, and the review then shows only the line and the kind of the error.
+
+The checks need the CodeLab runner in the settings of CodeLab for TinyMCE, also when Jobe grades the tests; the warnings need
+runner 0.39.0. Your solution must pass them. When the runner does not answer, the answer waits for your grade. The memory
+errors double the number of runs on the server.
+
 ## The student
 
 - writes the program in the code editor, with typing help;

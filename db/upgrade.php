@@ -277,5 +277,20 @@ function xmldb_qtype_codelab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122704, 'qtype', 'codelab');
     }
 
+    if ($oldversion < 2026122705) {
+        // Code quality: a part of the mark is taken for memory errors and for warnings of the compiler.
+        $table = new xmldb_table('qtype_codelab_options');
+        $fields = [
+            new xmldb_field('safetypenalty', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, '0', 'variants'),
+            new xmldb_field('warningpenalty', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, '0', 'safetypenalty'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122705, 'qtype', 'codelab');
+    }
+
     return true;
 }
