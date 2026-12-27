@@ -132,6 +132,19 @@ required words are looked for only in the places. The given code is checked on t
 changed is not run and waits for the teacher. The same happens when you change the given code of a question and regrade
 old answers. Not with Find the bug; a Parsons problem does not use the starting code.
 
+## Predict the output
+
+With **Predict the output** the *starting code* is a program that students read, and they write what it prints for the
+input of each test. A program without input needs no test. Leave the expected outputs empty to take them from the program
+when you save; if you write them, they are checked with the program. All tests are shown with their inputs, also the hidden
+ones, and each counts by its weight. Outputs are compared as in the other questions, but a regular expression and lines in
+any order become the usual comparison; an empty line or a line end after the last line does not count.
+
+Students cannot run the program in the question before they finish. In the review, where the review options show the right
+answer, they see the right output next to their own and can run the program or go through it with **Step**. The grade is a
+comparison of text, so no server is used when students submit. Not for SQL and HTML/CSS/JS, and not together with a Parsons
+problem or Find the bug. *Class work* does not show the answers to these questions yet.
+
 ## Find the bug
 
 With **Find the bug** the *template* is the program with one bug and the *solution* is the correct program. The student

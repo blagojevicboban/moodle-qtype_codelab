@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_codelab/predict
+
+    Predict the output: the program to read, its files, and for each test the input and a field for the output. The
+    module qtype_codelab/predict shows the program in the code editor (read only).
+
+    Context variables required for this template:
+    * id - id of the region
+    * program - the whole program
+    * files - input files: list of {name, text}
+    * rows - list of {title, code, args, stdin, name, value, readonly, graded, right}; title is empty for one test, value
+      starts with a line end that the browser drops
+
+    Example context (json):
+    {
+        "id": "predict1",
+        "program": "n = int(input())\nprint(n * 2)\n",
+        "files": [{"name": "data.txt", "text": "1 2"}],
+        "rows": [{"title": "Test 1", "code": "", "args": "", "stdin": "3", "name": "q1:1_p0", "value": "\n6",
+            "readonly": false, "graded": false, "right": false}]
+    }
+}}
+<div class="qtype_codelab-predict" id="{{id}}">
+    <p class="mb-2">{{#str}}predict_instruction, qtype_codelab{{/str}}</p>
+    <div data-region="program"><pre class="qtype_codelab-predict-code border rounded p-2">{{program}}</pre></div>
+    {{#files}}
+    <details class="mt-2">
+        <summary>{{name}}</summary>
+        <pre class="qtype_codelab-predict-code border rounded p-2">{{text}}</pre>
+    </details>
+    {{/files}}
+    {{#rows}}
+    <fieldset class="qtype_codelab-predict-row mt-3">
+        <legend class="fs-6 fw-bold mb-1{{^title}} visually-hidden{{/title}}">{{title}}{{^title}}{{#str}}predict_output, qtype_codelab{{/str}}{{/title}}</legend>
+        {{#code}}<pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{code}}</pre>{{/code}}
+        {{#args}}<div>{{#str}}args, tiny_codelab{{/str}}</div><pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{args}}</pre>{{/args}}
+        {{#stdin}}<div>{{#str}}teststdin, qtype_codelab{{/str}}</div><pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{stdin}}</pre>{{/stdin}}
+        <label for="{{name}}">{{#str}}predict_output, qtype_codelab{{/str}}</label>
+        {{#graded}}
+            {{#right}}<span class="badge bg-success">{{#str}}passed, qtype_codelab{{/str}}</span>{{/right}}
+            {{^right}}<span class="badge bg-danger">{{#str}}failed, qtype_codelab{{/str}}</span>{{/right}}
+        {{/graded}}
+        <textarea class="form-control font-monospace" name="{{name}}" id="{{name}}" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"{{#readonly}} readonly{{/readonly}}>{{value}}</textarea>
+    </fieldset>
+    {{/rows}}
+</div>

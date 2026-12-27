@@ -416,3 +416,10 @@
 .qtype_codelab-findbug-right {
     background-color: rgba(25, 135, 84, 0.18);
 }
+
+/* Predict the output (qtype_codelab/predict): the program before the editor is loaded, the input and the files. */
+.qtype_codelab-predict-code {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: .875rem;
+}

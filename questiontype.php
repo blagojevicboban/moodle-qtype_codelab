@@ -28,6 +28,7 @@ use qtype_codelab\local\findbug;
 use qtype_codelab\local\gaps;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
+use qtype_codelab\local\predict_question;
 use qtype_codelab\local\question_jobe;
 
 defined('MOODLE_INTERNAL') || die();
@@ -58,7 +59,7 @@ class qtype_codelab extends question_type {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
-            'lockframe', 'bugsafe'];
+            'lockframe', 'bugsafe', 'predict'];
     }
 
     /**
@@ -189,6 +190,11 @@ class qtype_codelab extends question_type {
         $files = self::files_from_form($question);
         $question->files = json_encode($files);
         $tests = self::tests_from_form($question);
+        $question->predict = self::is_predict($question) ? 1 : 0;
+        if ($question->predict) {
+            $question = self::prepare_predict($question);
+            $tests = self::predict_tests($tests);
+        }
         $question->tests = json_encode(self::fill_expected($question, $tests, null, $files));
         foreach (['prefix', 'suffix', 'template', 'solution', 'distractors'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
@@ -225,6 +231,57 @@ class qtype_codelab extends question_type {
         $result = parent::save_question_options($question);
         $this->save_hints($question);
         return $result;
+    }
+
+    /**
+     * Whether form data or saved options are a Predict the output question: it needs a program, and it is not a Parsons
+     * problem, Find the bug or a question in a language without a printed output.
+     *
+     * @param stdClass $data
+     * @return bool
+     */
+    public static function is_predict($data): bool {
+        return !empty($data->predict) && empty($data->parsons) && empty($data->findbug)
+            && trim((string) ($data->template ?? '')) !== ''
+            && !in_array((string) ($data->language ?? 'c'), predict_question::NOT_FOR, true);
+    }
+
+    /**
+     * Predict the output: the program is also the solution, so the outputs are taken from it and checked with it; they are
+     * compared as text or as numbers.
+     *
+     * @param stdClass $data form data
+     * @return stdClass
+     */
+    public static function prepare_predict($data) {
+        $data->solution = (string) $data->template;
+        $data->comparison = in_array(self::comparison($data), ['exact', 'numbers'], true) ? self::comparison($data) : 'spaces';
+        return $data;
+    }
+
+    /**
+     * Predict the output: a program without input has one empty test.
+     *
+     * @param array $tests decoded tests
+     * @return array
+     */
+    public static function predict_tests(array $tests): array {
+        return $tests ?: grader::decode_tests('[{}]');
+    }
+
+    #[\Override]
+    public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
+        // This type exports no answers, which the parent expects.
+        if (isset($data['#'])) {
+            $data['#']['answer'] = $data['#']['answer'] ?? [];
+        }
+        return parent::import_from_xml($data, $question, $format, $extra);
+    }
+
+    #[\Override]
+    protected function make_question_instance($questiondata) {
+        $question = parent::make_question_instance($questiondata);
+        return self::is_predict($questiondata->options) ? new predict_question() : $question;
     }
 
     /**
@@ -490,7 +547,8 @@ class qtype_codelab extends question_type {
         $question->bugsafe = $question->findbug ? (string) ($questiondata->options->bugsafe ?? '') : '';
         // Fill in the blanks: the student starts from the program with empty places instead of the marks.
         $question->blanks = '';
-        if (!$question->parsons && !$question->findbug && blanks::has((string) $question->template)) {
+        $predict = $question instanceof predict_question;
+        if (!$predict && !$question->parsons && !$question->findbug && blanks::has((string) $question->template)) {
             $question->blanks = (string) $question->template;
             $question->template = blanks::start($question->blanks);
         }

@@ -92,6 +92,9 @@ class qtype_codelab_question extends question_graded_automatically {
     /** @var bool the prefix and the suffix are shown as locked lines around the code of the student */
     public $lockframe = false;
 
+    /** @var bool Predict the output: such a question is a local\predict_question */
+    public $predict = false;
+
     /** @var string Fill in the blanks: the starting code with the marks ($template is then without them), '' for others */
     public $blanks = '';
 

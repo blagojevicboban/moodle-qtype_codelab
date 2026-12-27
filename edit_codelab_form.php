@@ -138,6 +138,21 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->setAdvanced('bugsafe');
         $mform->hideIf('bugsafe', 'findbug', 'notchecked');
         $mform->hideIf('bugsafe', 'parsons', 'checked');
+        // Predict the output: the starting code is the program, the expected outputs are the answers.
+        $mform->addElement(
+            'advcheckbox',
+            'predict',
+            get_string('predict', 'qtype_codelab'),
+            get_string('predict_label', 'qtype_codelab')
+        );
+        $mform->addHelpButton('predict', 'predict', 'qtype_codelab');
+        $mform->hideIf('predict', 'parsons', 'checked');
+        $mform->hideIf('predict', 'findbug', 'checked');
+        $notused = ['solution', 'lockframe', 'parsons', 'findbug', 'noassist', 'nopaste', 'history', 'aihints', 'showtests',
+            'timelimit', 'rulesforbid', 'rulesrequire', 'rulespenalty'];
+        foreach ($notused as $field) {
+            $mform->hideIf($field, 'predict', 'checked');
+        }
         $mform->addElement(
             'advcheckbox',
             'noassist',
@@ -486,6 +501,16 @@ class qtype_codelab_edit_form extends question_edit_form {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
+        $predict = !empty($data['predict']) && empty($data['parsons']) && empty($data['findbug']);
+        if ($predict) {
+            if (trim((string) ($data['template'] ?? '')) === '') {
+                return $errors + ['template' => get_string('predict_noprogram', 'qtype_codelab')];
+            }
+            if (!qtype_codelab::is_predict((object) $data)) {
+                return $errors + ['predict' => get_string('predict_language', 'qtype_codelab')];
+            }
+            $data = (array) qtype_codelab::prepare_predict((object) $data);
+        }
         $hassolution = trim((string) ($data['solution'] ?? '')) !== '';
         if (!empty($data['parsons']) && !$hassolution) {
             $errors['solution'] = get_string('parsonsnosolution', 'qtype_codelab');
@@ -495,8 +520,8 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         $template = (string) ($data['template'] ?? '');
         // Fill in the blanks (a Parsons problem does not use the starting code).
-        $hasblanks = empty($data['parsons']) && blanks::has($template);
-        if (empty($data['parsons']) && blanks::misplaced($template) || $hasblanks && !empty($data['findbug'])) {
+        $hasblanks = !$predict && empty($data['parsons']) && blanks::has($template);
+        if (!$predict && empty($data['parsons']) && blanks::misplaced($template) || $hasblanks && !empty($data['findbug'])) {
             $errors['template'] = get_string('blanks_misplaced', 'qtype_codelab');
         } else if ($hasblanks && $hassolution && blanks::zones($template, (string) $data['solution']) === null) {
             $errors['solution'] = get_string('blanks_solution', 'qtype_codelab');
@@ -575,7 +600,7 @@ class qtype_codelab_edit_form extends question_edit_form {
         if (!$errors && empty($data['savefailing'])) {
             $check = qtype_codelab::check_solution($data);
             if ($check['compile'] !== null) {
-                $errors['solution'] = get_string(
+                $errors[$predict ? 'template' : 'solution'] = get_string(
                     'solutionnocompile',
                     'qtype_codelab',
                     s(core_text::substr($check['compile'], 0, 1000))
@@ -583,6 +608,14 @@ class qtype_codelab_edit_form extends question_edit_form {
             }
             foreach ($check['failed'] as $i => $got) {
                 $errors["testexpected[$i]"] = get_string('solutionfails', 'qtype_codelab', s(core_text::substr($got, 0, 300)));
+            }
+        }
+        // Every output must be known: written by the teacher or printed by the program.
+        if (!$errors && $predict) {
+            $tests = qtype_codelab::predict_tests(qtype_codelab::tests_from_form((object) $data));
+            $tests = qtype_codelab::fill_expected((object) $data, $tests);
+            if (array_filter($tests, fn($tc) => trim($tc['expected']) === '')) {
+                $errors['template'] = get_string('predict_nooutput', 'qtype_codelab');
             }
         }
         return $errors;

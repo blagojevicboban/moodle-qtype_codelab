@@ -60,6 +60,7 @@ class restore_qtype_codelab_plugin extends restore_qtype_extrafields_plugin {
         $data['bugline'] = $data['bugline'] ?? 0;
         $data['lockframe'] = $data['lockframe'] ?? 0;
         $data['bugsafe'] = $data['bugsafe'] ?? '';
+        $data['predict'] = $data['predict'] ?? 0;
         $data['compiler'] = $data['compiler'] ?? '';
         $data['std'] = $data['std'] ?? '';
         $this->really_process_extra_question_fields($data);

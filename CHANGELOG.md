@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.35.0 (2026-12-27)
+
+- Predict the output: students read a program and write what it prints for the input of each test, without running it.
+  The starting code is the program; empty expected outputs are taken from it when the question is saved. Each test counts
+  by its weight. The grade compares text, so no program runs when students submit.
+- In the review, where the right answer is shown, the outputs stand next to each other with the first line that differs
+  marked, and students can run the program and go through it with Step, with the input of any test.
+- Fixed: a PHP warning (undefined key answer) when CodeLab questions were imported from Moodle XML in debug mode.
+- For all languages except SQL and HTML/CSS/JS. New field predict in the table of options.
+
 ## 1.34.0 (2026-12-27)
 
 - Fill in the blanks: write a whole program as the starting code and put {{BLANK}} alone on a line wherever students

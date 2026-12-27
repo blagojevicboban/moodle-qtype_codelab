@@ -753,7 +753,7 @@ const button = (text, style) => {
  * @param {Object} config of init()
  * @returns {{browser: boolean, remote: boolean, steps: boolean}}
  */
-const runModes = (config) => {
+export const runModes = (config) => {
     const browser = Boolean(config.lang === 'python' && config.pyodide && pythonAvailable());
     const remote = !browser && runsInteractively(config.interactive, config.lang);
     return {browser, remote, steps: browser || (remote && stepsInteractively(config.interactive, config.lang))};

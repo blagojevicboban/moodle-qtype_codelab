@@ -1,0 +1,49 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_codelab/predictanswer
+
+    Predict the output, the review: what the program prints for each test next to what the student wrote, with the first
+    line that differs marked.
+
+    Context variables required for this template:
+    * rows - list of {number, expected, got}; expected and got are contexts of qtype_codelab/output
+
+    Example context (json):
+    {
+        "rows": [{"number": 1, "expected": {"lines": [{"text": "6", "differs": true}]},
+            "got": {"lines": [{"text": "9", "differs": true}]}}]
+    }
+}}
+<table class="generaltable qtype_codelab-results">
+    <thead>
+        <tr>
+            <th scope="col">{{#str}}test, qtype_codelab{{/str}}</th>
+            <th scope="col">{{#str}}testexpected, qtype_codelab{{/str}}</th>
+            <th scope="col">{{#str}}predict_yours, qtype_codelab{{/str}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#rows}}
+        <tr>
+            <th scope="row">{{number}}</th>
+            <td>{{#expected}}{{> qtype_codelab/output }}{{/expected}}</td>
+            <td>{{#got}}{{> qtype_codelab/output }}{{/got}}</td>
+        </tr>
+        {{/rows}}
+    </tbody>
+</table>
