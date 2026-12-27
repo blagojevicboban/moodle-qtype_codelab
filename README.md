@@ -111,6 +111,13 @@ The **prefix** and the **suffix** are hidden by default and added when the progr
 after** (Advanced) students see them as locked lines around the place where they write: they can read them but not
 change them, and the answer is only their own lines. Not for SQL, Parsons problems, Find the bug and questions with files.
 
+## Run the tests of one function
+
+When the visible tests have test code (`assert_eq(add(1, 2), 3)`), a small link stands in the editor above each function,
+method or class that they call, with the numbers of its tests: *Run the tests: 1, 3*. It runs only those tests; the button
+**Run the tests** still runs all of them. In C, C++, Python, Java, C#, JavaScript and TypeScript. Hidden tests are not
+counted in the links, and the grade does not change.
+
 ## Fill in the blanks
 
 Write a whole program in **Starting code** and put `{{BLANK}}` alone on a line wherever students should write:

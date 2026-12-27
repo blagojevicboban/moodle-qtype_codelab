@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.36.0 (2026-12-27)
+
+- Run the tests of one function: a small link above each function, method or class that the visible tests call runs only
+  those tests. The link shows their numbers. For questions whose tests have test code, in C, C++, Python, Java, C#,
+  JavaScript and TypeScript. The button Run the tests still runs all of them, and the grade does not change.
+- Needs tiny_codelab 1.54.0.
+
 ## 1.35.0 (2026-12-27)
 
 - Predict the output: students read a program and write what it prints for the input of each test, without running it.

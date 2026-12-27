@@ -42,6 +42,7 @@ import {showWebPreview} from 'tiny_codelab/webpreview';
 import {blanksFrame, wrapBlanks} from 'qtype_codelab/blanks';
 import {framed, wrapFrame} from 'qtype_codelab/lockframe';
 import {record} from 'qtype_codelab/history';
+import {testLens} from 'qtype_codelab/functionlens';
 import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
 import {mountNotes} from 'qtype_codelab/notes';
 
@@ -1311,6 +1312,8 @@ export const init = async(config) => {
 
     const frame = frameOf(config, textarea.value, Boolean(parsons));
     let editor;
+    // Set when the button of the tests is there.
+    let runOnly = () => null;
     try {
         editor = await createEditor(host, {
             ...frameOptions(frame, textarea.value, s.lockframe_locked),
@@ -1331,6 +1334,8 @@ export const init = async(config) => {
             // Find the bug: a click left of the line numbers marks the line with the bug (qtype_codelab/findbug).
             markLine: Boolean(config.findbug),
             markLabel: s.findbug_legend,
+            // Links above the functions that the tests call: run only those tests (qtype_codelab/functionlens).
+            lens: testLens(config, s.runtests, (indexes) => runOnly(indexes)),
         });
     } catch (e) {
         host.remove();
@@ -1507,7 +1512,17 @@ export const init = async(config) => {
         }
     });
 
+    // The tests of the next click: all, or those of a link above a function, which clicks the button (so that it does
+    // nothing while a program runs, and the timeline records it).
+    let chosen = null;
+    runOnly = (indexes) => {
+        chosen = indexes;
+        testsButton?.click();
+        chosen = null;
+    };
     testsButton?.addEventListener('click', async() => {
+        const indexes = chosen || config.tests.map((tc, i) => i);
+        const tests = indexes.map((i) => config.tests[i]);
         busy(true);
         vars.hidden = true;
         await showRunning(panel);
@@ -1519,26 +1534,26 @@ export const init = async(config) => {
             const isAssertFail = (result) => result.status === 'runtime' && /FAIL:/.test(result.stderr || '');
             // Up to three tests at the same time; the first result that is not a normal end (a compilation error, the
             // rate limit, a server problem) stops the tests that have not started, and is shown once.
-            const results = await runPool(config.tests,
+            const results = await runPool(tests,
                 (tc) => run(config.lang, testProgram(config.lang, answer, tc.code), tc.stdin, config.contextid,
                     questionFiles, config.compiler || '', config.std || '', argsFromText(tc.args)),
                 PARALLEL_TESTS, (result) => result.status !== 'ok' && !isAssertFail(result));
-            for (const [i, tc] of config.tests.entries()) {
-                const result = results[i];
+            for (const [at, tc] of tests.entries()) {
+                const result = results[at];
                 const unitFail = isAssertFail(result);
                 if (result.status !== 'ok' && !unitFail) {
                     // A compilation error or a server problem: show it as a normal run.
                     await showResult(panel, result, hintOptions);
                     return;
                 }
-                const {item, ok} = await renderTestItem({i, tc, result, unitFail, config, s});
+                const {item, ok} = await renderTestItem({i: indexes[at], tc, result, unitFail, config, s});
                 passed += ok ? 1 : 0;
                 list.append(item);
             }
             panel.replaceChildren();
             const summary = document.createElement('div');
-            summary.className = 'tiny_codelab-console-status' + (passed === config.tests.length ? ' tiny_codelab-status-ok' : '');
-            summary.textContent = s.testsof.replace('{$a->passed}', passed).replace('{$a->total}', config.tests.length);
+            summary.className = 'tiny_codelab-console-status' + (passed === tests.length ? ' tiny_codelab-status-ok' : '');
+            summary.textContent = s.testsof.replace('{$a->passed}', passed).replace('{$a->total}', tests.length);
             panel.append(summary, list);
             const region = liveRegion(panel);
             if (region) {
