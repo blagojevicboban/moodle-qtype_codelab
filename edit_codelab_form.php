@@ -23,6 +23,7 @@
  */
 
 use qtype_codelab\local\blanks;
+use qtype_codelab\local\checker;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\question_jobe;
@@ -149,7 +150,7 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->hideIf('predict', 'parsons', 'checked');
         $mform->hideIf('predict', 'findbug', 'checked');
         $notused = ['solution', 'lockframe', 'parsons', 'findbug', 'noassist', 'nopaste', 'history', 'aihints', 'showtests',
-            'timelimit', 'rulesforbid', 'rulesrequire', 'rulespenalty'];
+            'timelimit', 'rulesforbid', 'rulesrequire', 'rulespenalty', 'checker', 'checkerlang'];
         foreach ($notused as $field) {
             $mform->hideIf($field, 'predict', 'checked');
         }
@@ -357,6 +358,22 @@ class qtype_codelab_edit_form extends question_edit_form {
         $mform->setDefault('tolerance', grader::TOLERANCE);
         $mform->addHelpButton('tolerance', 'tolerance', 'qtype_codelab');
         $mform->hideIf('tolerance', 'comparison', 'neq', 'numbers');
+        // The checker script of the teacher (qtype_codelab/edit makes it an editor and fills in an example).
+        $mform->addElement('select', 'checkerlang', get_string('checkerlang', 'qtype_codelab'), array_combine(
+            checker::LANGUAGES,
+            array_map(fn($lang) => get_string('lang_' . $lang, 'qtype_codelab'), checker::LANGUAGES)
+        ));
+        $mform->setDefault('checkerlang', 'python');
+        $mform->hideIf('checkerlang', 'comparison', 'neq', 'checker');
+        $mform->addElement(
+            'textarea',
+            'checker',
+            get_string('checker', 'qtype_codelab'),
+            ['rows' => 10, 'cols' => 80, 'spellcheck' => 'false']
+        );
+        $mform->setType('checker', PARAM_RAW);
+        $mform->addHelpButton('checker', 'checker', 'qtype_codelab');
+        $mform->hideIf('checker', 'comparison', 'neq', 'checker');
 
         // Limits for this question; empty keeps the defaults of the site and of Jobe.
         $limits = (object) ['cputime' => question_jobe::max_cputime(), 'memorylimit' => question_jobe::max_memory()];
@@ -528,6 +545,12 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         $regex = ($data['comparison'] ?? '') === 'regex';
         $lang = (string) ($data['language'] ?? 'c');
+        $byscript = ($data['comparison'] ?? '') === 'checker';
+        if ($byscript && in_array($lang, checker::NOT_FOR, true)) {
+            $errors['comparison'] = get_string('checker_language', 'qtype_codelab');
+        } else if ($byscript && trim((string) ($data['checker'] ?? '')) === '') {
+            $errors['checker'] = get_string('checker_empty', 'qtype_codelab');
+        }
         foreach ($data['teststdin'] ?? [] as $i => $stdin) {
             $expected = (string) ($data['testexpected'][$i] ?? '');
             $tcode = (string) ($data['testcode'][$i] ?? '');
@@ -553,7 +576,7 @@ class qtype_codelab_edit_form extends question_edit_form {
             if (\qtype_codelab\local\unittest::is_http_test($lang, $tcode) && !grader::tests_servers($lang)) {
                 $errors["testcode[$i]"] = get_string('httpneedsrunner', 'qtype_codelab');
             }
-            if ($used && $expected === '' && !$hassolution && !$isunit && !$hasfile) {
+            if ($used && $expected === '' && !$hassolution && !$isunit && !$hasfile && !$byscript) {
                 $errors["testexpected[$i]"] = get_string('noexpected', 'qtype_codelab');
             } else if ($regex && $expected !== '' && !grader::regex_valid($expected)) {
                 $errors["testexpected[$i]"] = get_string('badregex', 'qtype_codelab');
@@ -598,7 +621,10 @@ class qtype_codelab_edit_form extends question_edit_form {
 
         // The solution must pass the tests; it runs on Jobe only when the rest of the form is right.
         if (!$errors && empty($data['savefailing'])) {
-            $check = qtype_codelab::check_solution($data);
+            $check = qtype_codelab::check_solution($data) + $this->check_script($data, $hassolution);
+            if (isset($check['checker'])) {
+                $errors['checker'] = get_string('checker_error', 'qtype_codelab', s($check['checker']));
+            }
             if ($check['compile'] !== null) {
                 $errors[$predict ? 'template' : 'solution'] = get_string(
                     'solutionnocompile',
@@ -619,6 +645,20 @@ class qtype_codelab_edit_form extends question_edit_form {
             }
         }
         return $errors;
+    }
+
+    /**
+     * Without a solution the checker script is only started, to see that it is a program with the function check.
+     *
+     * @param array $data
+     * @param bool $hassolution
+     * @return array ['checker' => why the script does not work], or empty
+     */
+    protected function check_script(array $data, bool $hassolution): array {
+        $checker = $hassolution ? null : checker::of((object) $data);
+        $checked = $checker ? $checker->check([]) : null;
+        // A server that is down must not keep the teacher from saving.
+        return $checked && $checked['status'] === checker::FAILED ? ['checker' => $checked['error']] : [];
     }
 
     /**

@@ -27,7 +27,8 @@ use tiny_codelab\local\jobe;
  */
 class grader {
     /** Statuses meaning the server could not check the program: the answer is then left for the teacher. */
-    const SANDBOX_FAILURES = ['error', 'busy', 'notconfigured', 'nolanguage', 'quota', 'suspended', 'expired'];
+    const SANDBOX_FAILURES = ['error', 'busy', 'notconfigured', 'nolanguage', 'quota', 'suspended', 'expired',
+        checker::FAILED];
 
     /** SQL: place of the data of a test, between the hidden code before the answer and the answer (see program()). */
     const DATA_MARKER = '-- {{CODELAB_DATA}}';
@@ -39,7 +40,7 @@ class grader {
     const MARKER = '{{TEST}}';
 
     /** Ways to compare the output with the expected output. */
-    const COMPARISONS = ['exact', 'spaces', 'unordered', 'numbers', 'regex'];
+    const COMPARISONS = ['exact', 'spaces', 'unordered', 'numbers', 'regex', 'checker'];
 
     /** Default tolerance of the comparison numbers. */
     const TOLERANCE = 0.001;
@@ -408,7 +409,7 @@ class grader {
     /**
      * The first line where the output differs from the expected output, as the comparison sees lines: exact (only line
      * ends of Windows do not count) or spaces (spaces at the end of lines and empty lines at the end do not count). The
-     * comparisons numbers, regex and unordered do not compare line by line, so they give null.
+     * comparisons numbers, regex, unordered and checker do not compare line by line, so they give null.
      *
      * @param string $expected
      * @param string $got
@@ -416,7 +417,7 @@ class grader {
      * @return int|null line from 0, null when no line differs or the comparison has no lines
      */
     public static function first_difference(string $expected, string $got, string $comparison): ?int {
-        if (in_array($comparison, ['numbers', 'regex', 'unordered'], true)) {
+        if (in_array($comparison, ['numbers', 'regex', 'unordered', 'checker'], true)) {
             return null;
         }
         $ignorespaces = $comparison !== 'exact';
@@ -602,7 +603,7 @@ class grader {
      * @param string $lang
      * @param string $program the whole program (see program())
      * @param array $tests decoded tests
-     * @param string $comparison one of COMPARISONS
+     * @param string $comparison one of COMPARISONS (the script of the comparison checker runs after it, see checker::apply())
      * @param float $tolerance for the comparison numbers
      * @param array $files input files placed in the working folder before each run
      * @param string $compiler C/C++ compiler profile
@@ -693,6 +694,9 @@ class grader {
             $r['slow'] = $limit > 0 && $time !== null && ($r['status'] ?? '') === 'ok' && $time > $limit;
             if ($r['slow']) {
                 $r['passed'] = false;
+                if (isset($r['fraction'])) {
+                    $r['fraction'] = 0.0;
+                }
             }
         }
         return $results;
@@ -714,7 +718,17 @@ class grader {
     }
 
     /**
-     * Share of the weight of the passed tests.
+     * The part of a test that is right: what the checker script said, otherwise everything or nothing.
+     *
+     * @param array $result
+     * @return float between 0 and 1
+     */
+    public static function share(array $result): float {
+        return !empty($result['passed']) ? 1.0 : (float) ($result['fraction'] ?? 0.0);
+    }
+
+    /**
+     * Share of the weight of the passed tests; a test that a checker script finds partly right gives a part of its weight.
      *
      * @param array $tests decoded tests
      * @param array $results
@@ -725,14 +739,12 @@ class grader {
         $passed = 0.0;
         foreach ($tests as $i => $tc) {
             $total += $tc['weight'];
-            if (!empty($results[$i]['passed'])) {
-                $passed += $tc['weight'];
-            }
+            $passed += $tc['weight'] * self::share($results[$i] ?? []);
         }
         if ($total <= 0) {
             // All weights 0: every test counts the same.
             $count = count($tests);
-            return $count ? count(array_filter($results, fn($r) => !empty($r['passed']))) / $count : 0.0;
+            return $count ? array_sum(array_map([self::class, 'share'], $results)) / $count : 0.0;
         }
         return $passed / $total;
     }

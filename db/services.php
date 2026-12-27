@@ -57,4 +57,10 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
     ],
+    'qtype_codelab_check_outputs' => [
+        'classname' => \qtype_codelab\external\check_outputs::class,
+        'description' => 'What the checker script of a question says about outputs of its visible tests in an attempt.',
+        'type' => 'write',
+        'ajax' => true,
+    ],
 ];

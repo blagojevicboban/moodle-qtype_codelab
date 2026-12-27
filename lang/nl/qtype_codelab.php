@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'Er zijn geen CodeLab-vragen in de vragenpools van d
 $string['bulkcheck_progress'] = 'Controleren {$a->done} van {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Resultaat';
 $string['bulkcheck_start'] = 'Controle starten';
+$string['cachedef_orderchecks'] = 'Tijden van de laatste controles van de volgorde en van de uitvoer, voor de limiet per minuut';
 $string['cachedef_results'] = 'Resultaten van de tests van ingeleverde programma\'s';
 $string['check_compile'] = 'Compileert niet';
 $string['check_failed'] = 'Slaagt voor {$a->passed} van {$a->total} tests';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe kon het niet uitvoeren';
 $string['check_nosolution'] = 'Geen oplossing';
 $string['check_notests'] = 'Geen tests (beoordeeld door de docent)';
 $string['check_ok'] = 'Slaagt voor alle tests ({$a->total})';
+$string['checker'] = 'Controlescript';
+$string['checker_empty'] = 'Schrijf het controlescript.';
+$string['checker_error'] = 'Het controlescript werkt niet: {$a}';
+$string['checker_help'] = 'Een functie <code>check(stdin, actual, expected)</code> die de invoer van een test, de uitvoer van het programma en de verwachte uitvoer krijgt. Ze geeft True of False terug, een getal van 0 tot 1 (het deel van de punten van de test), of een getal en een bericht voor de student. Het script draait op de server na het programma van de student, hoogstens 5 seconden voor alle tests samen. Studenten zien het nooit, alleen de berichten bij de tests die niet verborgen zijn. Als het script mislukt, beoordeelt de docent het antwoord.';
+$string['checker_language'] = 'Vragen met SQL en HTML kunnen geen controlescript gebruiken.';
+$string['checker_limit'] = 'Te veel controles van de uitvoer in een minuut. Wacht even en probeer het opnieuw.';
+$string['checker_noresult'] = 'Het script eindigde zonder resultaat.';
+$string['checker_unavailable'] = 'De uitvoer kon nu niet worden gecontroleerd. Probeer het zo opnieuw; dit verandert uw cijfer niet.';
+$string['checkerlang'] = 'Taal van het controlescript';
 $string['checkfailed'] = 'Het programma kon niet op de server (Jobe) worden gecontroleerd, dus deze poging telt niet mee. Klik zo meteen opnieuw op Controleren.';
 $string['checkorder'] = 'Volgorde controleren';
 $string['classanalysis'] = 'Analyse';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Hoe de uitvoer van het programma wordt vergeleken met
 * **Spaties aan het einde tellen niet mee**: spaties aan het einde van regels en lege regels aan het einde worden weggelaten.
 * **Regels in willekeurige volgorde**: zoals de vorige, maar de regels mogen in elke volgorde staan, voor SQL-query\'s zonder ORDER BY.
 * **Getallen met tolerantie**: de uitvoer wordt woord voor woord vergeleken, en twee getallen zijn gelijk als ze niet meer verschillen dan de tolerantie (absoluut, of relatief ten opzichte van het grootste getal). Spaties en regelovergangen tussen de woorden tellen niet mee.
-* **Reguliere expressie**: de verwachte uitvoer van elke test is een reguliere expressie (PCRE) die met de hele uitvoer moet overeenkomen, bijvoorbeeld <code>Sum: [0-9]+</code>. Lege verwachte uitvoer wordt ingevuld vanuit de oplossing als patronen die alleen met die uitvoer overeenkomen.';
+* **Reguliere expressie**: de verwachte uitvoer van elke test is een reguliere expressie (PCRE) die met de hele uitvoer moet overeenkomen, bijvoorbeeld <code>Sum: [0-9]+</code>. Lege verwachte uitvoer wordt ingevuld vanuit de oplossing als patronen die alleen met die uitvoer overeenkomen.
+* **Controlescript**: uw eigen script bepaalt hoe goed de uitvoer is, voor opdrachten met meer dan één juiste uitvoer en voor een deel van de punten.';
+$string['comparison_checker'] = 'Controlescript';
 $string['comparison_exact'] = 'Exact';
 $string['comparison_numbers'] = 'Getallen met tolerantie';
 $string['comparison_regex'] = 'Reguliere expressie';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Regels';
 $string['parsonsprogram'] = 'Het programma opgebouwd uit jouw regels (Uitvoeren, Stappen en de tests gebruiken dit):';
 $string['parsonsremove'] = 'Terug naar de regels';
 $string['parsonsup'] = 'Omhoog verplaatsen';
+$string['partial'] = 'Gedeeltelijk juist: {$a}%';
 $string['passed'] = 'Geslaagd';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'De student schrijft een programma in een code-editor. Met tests wordt het programma op de Jobe-server uitgevoerd met de invoer van elke test en beoordeeld op het aandeel tests met de juiste uitvoer. Zonder tests beoordeelt de docent het antwoord.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: invoer';
 $string['testoutexpected'] = 'Verwachte inhoud van het uitvoerbestand';
 $string['testoutfile'] = 'Uitvoerbestand';
 $string['testoutfile_help'] = 'Naam van een bestand dat het programma moet schrijven, bijvoorbeeld <code>results.csv</code>. De test slaagt als de uitvoer en de inhoud van het bestand allebei zijn zoals verwacht; ze worden op dezelfde manier vergeleken. Laat de inhoud leeg om die uit de oplossing te halen. Vereist de CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: {$a->percent}% juist';
 $string['testpassed'] = 'Test {$a}: geslaagd';
 $string['testresult'] = 'Verwacht resultaat';
 $string['tests'] = 'Tests';

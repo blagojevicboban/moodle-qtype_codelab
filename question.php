@@ -23,6 +23,7 @@
  */
 
 use qtype_codelab\local\blanks;
+use qtype_codelab\local\checker;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
@@ -52,8 +53,12 @@ class qtype_codelab_question extends question_graded_automatically {
     public $tests = [];
     /** @var bool students may run the tests that are not hidden */
     public $showtests = true;
-    /** @var string how the output is compared: exact, spaces, numbers or regex (see grader::COMPARISONS) */
+    /** @var string how the output is compared: exact, spaces, numbers, regex or checker (see grader::COMPARISONS) */
     public $comparison = 'spaces';
+    /** @var string the checker script of the teacher, never shown to students (see checker) */
+    public $checker = '';
+    /** @var string language of the checker script */
+    public $checkerlang = 'python';
     /** @var float largest difference of two numbers for the comparison numbers */
     public $tolerance = grader::TOLERANCE;
     /** @var int CPU time limit in seconds, 0 for the site setting */
@@ -199,8 +204,13 @@ class qtype_codelab_question extends question_graded_automatically {
      */
     public function results_key(string $answer): string {
         $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix, (string) $this->language);
-        return sha1(json_encode([$this->language, $program, $this->tests, $this->comparison, (float) $this->tolerance,
-            (int) $this->cputime, (int) $this->memorylimit, $this->files, (string) $this->compiler, (string) $this->std]));
+        $parts = [$this->language, $program, $this->tests, $this->comparison, (float) $this->tolerance,
+            (int) $this->cputime, (int) $this->memorylimit, $this->files, (string) $this->compiler, (string) $this->std];
+        // Only with a checker script, so that the kept results of other questions stay valid.
+        if ($this->comparison === 'checker') {
+            array_push($parts, (string) $this->checkerlang, (string) $this->checker);
+        }
+        return sha1(json_encode($parts));
     }
 
     /**
@@ -236,7 +246,9 @@ class qtype_codelab_question extends question_graded_automatically {
                 (string) $this->compiler,
                 (string) $this->std
             );
-            // A failure of the sandbox is not kept: the next try may work.
+            $checker = checker::of($this);
+            $results = $checker ? $checker->apply($this->language, $this->tests, $results) : $results;
+            // A failure of the sandbox or of the checker script is not kept: the next try may work.
             if (!grader::sandbox_failed($results)) {
                 $cache->set($key, $results);
             }

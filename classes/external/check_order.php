@@ -20,6 +20,7 @@ use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use qtype_codelab\local\attempt_access;
 use qtype_codelab\local\order;
 
 /**
@@ -55,7 +56,7 @@ class check_order extends external_api {
      * @return array placed and total
      */
     public static function execute(int $usageid, int $slot, string $answer): array {
-        global $CFG, $DB, $USER;
+        global $CFG, $USER;
         require_once($CFG->dirroot . '/question/engine/lib.php');
         require_once($CFG->dirroot . '/question/type/codelab/question.php');
         $params = self::validate_parameters(
@@ -65,22 +66,8 @@ class check_order extends external_api {
         $quba = \question_engine::load_questions_usage_by_activity($params['usageid']);
         self::validate_context($quba->get_owning_context());
 
-        // The owner of a quiz attempt in progress, or of a question preview.
-        if ($quba->get_owning_component() === 'mod_quiz') {
-            $attempt = $DB->get_record('quiz_attempts', ['uniqueid' => $quba->get_id()], 'id, userid, state');
-            if (!$attempt || (int) $attempt->userid !== (int) $USER->id || $attempt->state !== 'inprogress') {
-                throw new \moodle_exception('nopermissions', 'error', '', 'check order');
-            }
-        } else if ($quba->get_owning_component() === 'core_question_preview') {
-            require_capability('moodle/question:usemine', $quba->get_owning_context());
-        } else {
-            throw new \moodle_exception('nopermissions', 'error', '', 'check order');
-        }
-        $qa = $quba->get_question_attempt($params['slot']);
-        $question = $qa->get_question(false);
-        $allowed = $question instanceof \qtype_codelab_question && $question->parsons
-            && (int) $question->ordercheck !== order::OFF;
-        if (!$allowed || $qa->get_state()->is_finished()) {
+        $question = attempt_access::question($quba, $params['slot'], 'check order');
+        if (!$question->parsons || (int) $question->ordercheck === order::OFF) {
             throw new \moodle_exception('nopermissions', 'error', '', 'check order');
         }
         // The number of lines in place is an oracle for guessing the solution: limit the asks per user.
@@ -107,15 +94,7 @@ class check_order extends external_api {
      * @return bool
      */
     public static function allow_check(int $userid): bool {
-        $cache = \cache::make('qtype_codelab', 'orderchecks');
-        $now = time();
-        $times = array_values(array_filter((array) ($cache->get($userid) ?: []), fn($t) => $t > $now - 60));
-        if (count($times) >= self::PER_MINUTE) {
-            return false;
-        }
-        $times[] = $now;
-        $cache->set($userid, $times);
-        return true;
+        return attempt_access::allow((string) $userid, self::PER_MINUTE);
     }
 
     /**

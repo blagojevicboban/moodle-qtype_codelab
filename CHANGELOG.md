@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.37.0 (2026-12-27)
+
+- Checker script: a new way to compare the output, for tasks with more than one right output and for a part of the mark.
+  The teacher writes a function check(stdin, actual, expected) in Python or JavaScript, which returns True or False, a
+  number from 0 to 1, or a number and a message for the student. The form starts with an example.
+- Students see how right each visible test is, with the message, at Run the tests and in the review. They never see the
+  script. The grade is always computed on the server.
+- The script runs once for all tests of an answer, after the program and apart from it. When it fails, the teacher
+  grades the answer and sees why. The solution must get the full mark from it before the question is saved.
+- Works with Jobe and the CodeLab runner, for all languages of the question except SQL and HTML/CSS/JS. New fields
+  checker and checkerlang in the table of options, new web service qtype_codelab_check_outputs.
+
 ## 1.36.0 (2026-12-27)
 
 - Run the tests of one function: a small link above each function, method or class that the visible tests call runs only

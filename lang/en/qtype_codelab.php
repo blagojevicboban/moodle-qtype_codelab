@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'There are no CodeLab questions in the question bank
 $string['bulkcheck_progress'] = 'Checking {$a->done} of {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Result';
 $string['bulkcheck_start'] = 'Start the check';
+$string['cachedef_orderchecks'] = 'Times of the last checks of the order and of outputs, for the limit per minute';
 $string['cachedef_results'] = 'Results of the tests of submitted programs';
 $string['check_compile'] = 'Does not compile';
 $string['check_failed'] = 'Passes {$a->passed} of {$a->total} tests';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe could not run it';
 $string['check_nosolution'] = 'No solution';
 $string['check_notests'] = 'No tests (graded by the teacher)';
 $string['check_ok'] = 'Passes all tests ({$a->total})';
+$string['checker'] = 'Checker script';
+$string['checker_empty'] = 'Write the checker script.';
+$string['checker_error'] = 'The checker script does not work: {$a}';
+$string['checker_help'] = 'A function <code>check(stdin, actual, expected)</code> that gets the input of a test, the output of the program and the expected output. It returns True or False, a number from 0 to 1 (the part of the mark of the test), or a number and a message for the student. The script runs on the server after the program of the student, at most 5 seconds for all tests together. Students never see it, only its messages for the tests that are not hidden. When the script fails, the teacher grades the answer.';
+$string['checker_language'] = 'SQL and HTML questions cannot use a checker script.';
+$string['checker_limit'] = 'Too many checks of outputs in a minute. Wait a little and try again.';
+$string['checker_noresult'] = 'The script ended without a result.';
+$string['checker_unavailable'] = 'The outputs could not be checked now. Try again in a moment; this does not change your grade.';
+$string['checkerlang'] = 'Language of the checker script';
 $string['checkfailed'] = 'The program could not be checked on the server (Jobe), so this try does not count. Press Check again in a moment.';
 $string['checkorder'] = 'Check order';
 $string['classanalysis'] = 'Analysis';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'How the output of the program is compared with the ex
 * **Spaces at the end do not count**: spaces at the end of lines and empty lines at the end are left out.
 * **Lines in any order**: like the previous, but the lines may come in any order, for SQL queries without ORDER BY.
 * **Numbers with a tolerance**: the outputs are compared word by word, and two numbers are equal when they differ by no more than the tolerance (absolute, or relative to the larger number). Spaces and line breaks between the words do not count.
-* **Regular expression**: the expected output of each test is a regular expression (PCRE) that must match the whole output, for example <code>Sum: [0-9]+</code>. Empty expected outputs are filled from the solution as patterns that match only that output.';
+* **Regular expression**: the expected output of each test is a regular expression (PCRE) that must match the whole output, for example <code>Sum: [0-9]+</code>. Empty expected outputs are filled from the solution as patterns that match only that output.
+* **Checker script**: a script of yours says how right the output is, for tasks with more than one right output and for a part of the mark.';
+$string['comparison_checker'] = 'Checker script';
 $string['comparison_exact'] = 'Exactly';
 $string['comparison_numbers'] = 'Numbers with a tolerance';
 $string['comparison_regex'] = 'Regular expression';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Lines';
 $string['parsonsprogram'] = 'The program made of your lines (Run, Step and the tests use it):';
 $string['parsonsremove'] = 'Back to the lines';
 $string['parsonsup'] = 'Move up';
+$string['partial'] = 'Partly right: {$a}%';
 $string['passed'] = 'Passed';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'The student writes a program in a code editor. With tests, the program is run on the Jobe server with the input of each test and graded by the share of tests whose output is right. Without tests, the teacher grades it.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: input';
 $string['testoutexpected'] = 'Expected content of the output file';
 $string['testoutfile'] = 'Output file';
 $string['testoutfile_help'] = 'Name of a file the program must write, for example <code>results.csv</code>. The test passes when the output and the content of this file are both as expected; both are compared in the same way. Leave the content empty to take it from the solution. Needs the CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: {$a->percent}% right';
 $string['testpassed'] = 'Test {$a}: passed';
 $string['testresult'] = 'Expected result';
 $string['tests'] = 'Tests';

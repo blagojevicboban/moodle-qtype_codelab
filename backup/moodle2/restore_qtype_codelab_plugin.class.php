@@ -61,6 +61,8 @@ class restore_qtype_codelab_plugin extends restore_qtype_extrafields_plugin {
         $data['lockframe'] = $data['lockframe'] ?? 0;
         $data['bugsafe'] = $data['bugsafe'] ?? '';
         $data['predict'] = $data['predict'] ?? 0;
+        $data['checker'] = $data['checker'] ?? '';
+        $data['checkerlang'] = $data['checkerlang'] ?? 'python';
         $data['compiler'] = $data['compiler'] ?? '';
         $data['std'] = $data['std'] ?? '';
         $this->really_process_extra_question_fields($data);

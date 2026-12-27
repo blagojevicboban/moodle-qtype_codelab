@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'U bankama pitanja ovog kursa nema CodeLab pitanja.'
 $string['bulkcheck_progress'] = 'Provjeravam {$a->done} od {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Rezultat';
 $string['bulkcheck_start'] = 'Pokreni provjeru';
+$string['cachedef_orderchecks'] = 'Vremena posljednjih provjera redoslijeda i izlaza, za ograničenje po minuti';
 $string['cachedef_results'] = 'Rezultati testova predanih programa';
 $string['check_compile'] = 'Ne kompajlira se';
 $string['check_failed'] = 'Prolazi {$a->passed} od {$a->total} testova';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe ga nije mogao izvršiti';
 $string['check_nosolution'] = 'Nema rješenja';
 $string['check_notests'] = 'Nema testova (ocjenjuje nastavnik)';
 $string['check_ok'] = 'Prolazi sve testove ({$a->total})';
+$string['checker'] = 'Skripta za provjeru';
+$string['checker_empty'] = 'Napišite skriptu za provjeru.';
+$string['checker_error'] = 'Skripta za provjeru ne radi: {$a}';
+$string['checker_help'] = 'Funkcija <code>check(stdin, actual, expected)</code> koja dobija ulaz testa, izlaz programa i očekivani izlaz. Vraća True ili False, broj od 0 do 1 (dio bodova testa), ili broj i poruku za učenika. Skripta se izvršava na serveru poslije učenikovog programa, najviše 5 sekundi za sve testove zajedno. Učenici je nikad ne vide, samo njene poruke za testove koji nisu skriveni. Kad skripta ne uspije, odgovor ocjenjuje nastavnik.';
+$string['checker_language'] = 'SQL i HTML pitanja ne mogu koristiti skriptu za provjeru.';
+$string['checker_limit'] = 'Previše provjera izlaza u minuti. Sačekajte malo i pokušajte ponovo.';
+$string['checker_noresult'] = 'Skripta se završila bez rezultata.';
+$string['checker_unavailable'] = 'Izlazi se trenutno nisu mogli provjeriti. Pokušajte ponovo za koji trenutak; to ne mijenja vašu ocjenu.';
+$string['checkerlang'] = 'Jezik skripte za provjeru';
 $string['checkfailed'] = 'Program nije bilo moguće provjeriti na serveru (Jobe), pa se ovaj pokušaj ne računa. Za trenutak ponovno pritisnite Provjeri.';
 $string['checkorder'] = 'Provjeri redoslijed';
 $string['classanalysis'] = 'Analiza';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Kako se izlaz programa uspoređuje s očekivanim izla
 * **Razmaci na kraju se ne računaju**: razmaci na kraju redova i prazni redovi na kraju se izostavljaju.
 * **Redovi bilo kojim redoslijedom**: kao prethodno, ali redovi mogu doći bilo kojim redoslijedom, za SQL upite bez ORDER BY.
 * **Brojevi s tolerancijom**: izlazi se uspoređuju riječ po riječ, a dva broja su jednaka kad se razlikuju najviše za toleranciju (apsolutnu ili relativnu prema većem broju). Razmaci i prijelomi redova između riječi se ne računaju.
-* **Regularni izraz**: očekivani izlaz svakog testa je regularni izraz (PCRE) koji mora odgovarati cijelom izlazu, na primjer <code>Sum: [0-9]+</code>. Prazni očekivani izlazi popunjavaju se iz rješenja kao uzorci koji odgovaraju samo tom izlazu.';
+* **Regularni izraz**: očekivani izlaz svakog testa je regularni izraz (PCRE) koji mora odgovarati cijelom izlazu, na primjer <code>Sum: [0-9]+</code>. Prazni očekivani izlazi popunjavaju se iz rješenja kao uzorci koji odgovaraju samo tom izlazu.
+* **Skripta za provjeru**: vaša skripta kaže koliko je izlaz tačan, za zadatke s više tačnih izlaza i za dio bodova.';
+$string['comparison_checker'] = 'Skripta za provjeru';
 $string['comparison_exact'] = 'Tačno';
 $string['comparison_numbers'] = 'Brojevi s tolerancijom';
 $string['comparison_regex'] = 'Regularni izraz';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Redovi';
 $string['parsonsprogram'] = 'Program sastavljen od vaših redova (koriste ga Pokreni, Korak i testovi):';
 $string['parsonsremove'] = 'Natrag među redove';
 $string['parsonsup'] = 'Pomakni gore';
+$string['partial'] = 'Djelimično tačno: {$a}%';
 $string['passed'] = 'Prošao';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Učenik piše program u editoru koda. S testovima se program izvršava na Jobe serveru s ulazom svakog testa i ocjenjuje prema udjelu testova čiji je izlaz tačan. Bez testova ocjenjuje ga nastavnik.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: ulaz';
 $string['testoutexpected'] = 'Očekivani sadržaj izlazne datoteke';
 $string['testoutfile'] = 'Izlazna datoteka';
 $string['testoutfile_help'] = 'Naziv datoteke koju program treba upisati, na primjer <code>results.csv</code>. Test prolazi kada su i ispis i sadržaj te datoteke očekivani; porede se na isti način. Ostavite sadržaj prazan da se preuzme iz rješenja. Potreban je CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: tačno {$a->percent}%';
 $string['testpassed'] = 'Test {$a}: prošao';
 $string['testresult'] = 'Očekivani rezultat';
 $string['tests'] = 'Testovi';

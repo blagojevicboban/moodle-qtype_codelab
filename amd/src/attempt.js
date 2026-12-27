@@ -45,6 +45,7 @@ import {record} from 'qtype_codelab/history';
 import {testLens} from 'qtype_codelab/functionlens';
 import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
 import {mountNotes} from 'qtype_codelab/notes';
+import {checkOutputs, partial} from 'qtype_codelab/checker';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -670,7 +671,7 @@ export const matches = (expected, got, comparison, tolerance) => {
  * @returns {number|null} line from 0
  */
 export const firstDifference = (expected, got, comparison) => {
-    if (['numbers', 'regex', 'unordered'].includes(comparison)) {
+    if (['numbers', 'regex', 'unordered', 'checker'].includes(comparison)) {
         return null;
     }
     const ignorespaces = comparison !== 'exact';
@@ -741,8 +742,9 @@ const button = (text, style) => {
  * @param {string} config.suffix
  * @param {Array<{stdin: string, expected: string, code: string, args: string, outfile: string, outexpected: string}>} config.tests
  *     tests that are not hidden
- * @param {string} config.comparison exact, spaces, numbers or regex
+ * @param {string} config.comparison exact, spaces, numbers, regex or checker
  * @param {number} config.tolerance for the comparison numbers
+ * @param {?{usageid: number, slot: number}} [config.checker] a checker script says how right the outputs are
  * @param {number} config.contextid
  * @param {string} config.pyodide address of Pyodide for Run and Step of Python in the browser, or ''
  * @param {string[]} [config.interactive] languages that Run sends to the interactive server (input typed while running)
@@ -963,6 +965,15 @@ export const fileAfter = (result, given, name) =>
     [...(result.files || []), ...(given || [])].find((file) => file.name === name)?.text ?? null;
 
 /**
+ * Whether the assertions of a test alone say if it passed (test code without an expected output).
+ *
+ * @param {Object} config question config
+ * @param {Object} tc test case
+ * @returns {boolean}
+ */
+const assertsOnly = (config, tc) => isUnitTest(config.lang, tc.code) && tc.expected.trim() === '';
+
+/**
  * Add the comparison of an expected and an actual text to a test item.
  *
  * @param {HTMLElement} item
@@ -988,6 +999,17 @@ const addComparison = async(item, config, {expected, got, stdin = '', title = ''
 };
 
 /**
+ * Whether the output of a test is right by the comparison of the question; the assertions of a test passed when it ended.
+ *
+ * @param {Object} config question config
+ * @param {Object} tc test case
+ * @param {Object} result run result
+ * @returns {boolean}
+ */
+const outputRight = (config, tc, result) => assertsOnly(config, tc)
+    || matches(tc.expected, result.stdout, config.comparison, config.tolerance);
+
+/**
  * Render one test result item in "Run the tests".
  *
  * @param {Object} args
@@ -997,11 +1019,11 @@ const addComparison = async(item, config, {expected, got, stdin = '', title = ''
  * @param {boolean} args.unitFail true when a unit-test assertion failed
  * @param {Object} args.config question config
  * @param {Object<string, string>} args.s strings
+ * @param {{percent: number, message: string}} [args.verdict] of the checker script, instead of the comparison
  * @returns {Promise<{item: HTMLLIElement, ok: boolean}>}
  */
-const renderTestItem = async({i, tc, result, unitFail, config, s}) => {
-    const unitTest = isUnitTest(config.lang, tc.code) && tc.expected.trim() === '';
-    const printed = !unitFail && (unitTest || matches(tc.expected, result.stdout, config.comparison, config.tolerance));
+const renderTestItem = async({i, tc, result, unitFail, config, s, verdict}) => {
+    const printed = !unitFail && (verdict ? verdict.percent === 100 : outputRight(config, tc, result));
     const file = tc.outfile ? fileAfter(result, config.files, tc.outfile) : null;
     const wrote = !tc.outfile || (file !== null && matches(tc.outexpected, file, config.comparison, config.tolerance));
     const same = printed && wrote;
@@ -1012,6 +1034,10 @@ const renderTestItem = async({i, tc, result, unitFail, config, s}) => {
     const item = document.createElement('li');
     item.className = ok ? 'text-success' : 'text-danger';
     item.textContent = (ok ? s.testpassed : s.testfailed).replace('{$a}', i + 1) + formatStats(time, memory, s);
+    if (verdict) {
+        partial(item, {verdict, right: wrote && !slow, label: s.testpartial.replace('{$a->number}', i + 1)
+            .replace('{$a->percent}', verdict.percent) + formatStats(time, memory, s)});
+    }
     if (slow) {
         const detail = document.createElement('div');
         detail.textContent = s.tooslow.replace('{$a->time}', seconds(time))
@@ -1298,6 +1324,7 @@ export const init = async(config) => {
         return;
     }
     const keys = ['findbug_legend', 'lockframe_locked', 'run', 'input', 'args', 'output', 'runtests', 'testpassed', 'testfailed',
+        'testpartial',
         'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
         'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'collapseall', 'expandall',
         'nopastenotice', 'outfilename', 'outfilemissing', 'notes_title', 'notes_line', 'notes_text', 'notes_save',
@@ -1538,6 +1565,10 @@ export const init = async(config) => {
                 (tc) => run(config.lang, testProgram(config.lang, answer, tc.code), tc.stdin, config.contextid,
                     questionFiles, config.compiler || '', config.std || '', argsFromText(tc.args)),
                 PARALLEL_TESTS, (result) => result.status !== 'ok' && !isAssertFail(result));
+            const verdicts = await checkOutputs(config.checker, tests.map((tc, at) => ({
+                test: indexes[at], result: results[at],
+                asserts: assertsOnly(config, tc),
+            })), isAssertFail);
             for (const [at, tc] of tests.entries()) {
                 const result = results[at];
                 const unitFail = isAssertFail(result);
@@ -1546,7 +1577,8 @@ export const init = async(config) => {
                     await showResult(panel, result, hintOptions);
                     return;
                 }
-                const {item, ok} = await renderTestItem({i: indexes[at], tc, result, unitFail, config, s});
+                const {item, ok} = await renderTestItem({i: indexes[at], tc, result, unitFail, config, s,
+                    verdict: verdicts.get(indexes[at])});
                 passed += ok ? 1 : 0;
                 list.append(item);
             }

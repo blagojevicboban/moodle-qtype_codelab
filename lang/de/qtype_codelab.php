@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'In den Fragensammlungen dieses Kurses gibt es keine
 $string['bulkcheck_progress'] = 'Prüfe {$a->done} von {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Ergebnis';
 $string['bulkcheck_start'] = 'Prüfung starten';
+$string['cachedef_orderchecks'] = 'Zeiten der letzten Prüfungen der Reihenfolge und der Ausgaben, für die Grenze pro Minute';
 $string['cachedef_results'] = 'Ergebnisse der Tests eingereichter Programme';
 $string['check_compile'] = 'Kompiliert nicht';
 $string['check_failed'] = 'Besteht {$a->passed} von {$a->total} Tests';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe konnte es nicht ausführen';
 $string['check_nosolution'] = 'Keine Lösung';
 $string['check_notests'] = 'Keine Tests (von der Lehrkraft bewertet)';
 $string['check_ok'] = 'Besteht alle Tests ({$a->total})';
+$string['checker'] = 'Prüfskript';
+$string['checker_empty'] = 'Schreiben Sie das Prüfskript.';
+$string['checker_error'] = 'Das Prüfskript funktioniert nicht: {$a}';
+$string['checker_help'] = 'Eine Funktion <code>check(stdin, actual, expected)</code>, die die Eingabe eines Tests, die Ausgabe des Programms und die erwartete Ausgabe erhält. Sie gibt True oder False zurück, eine Zahl von 0 bis 1 (den Anteil der Punkte des Tests) oder eine Zahl und eine Nachricht für die Lernenden. Das Skript läuft auf dem Server nach dem Programm der Lernenden, höchstens 5 Sekunden für alle Tests zusammen. Lernende sehen es nie, nur seine Nachrichten zu den Tests, die nicht verborgen sind. Wenn das Skript fehlschlägt, bewertet die Lehrkraft die Antwort.';
+$string['checker_language'] = 'SQL- und HTML-Fragen können kein Prüfskript verwenden.';
+$string['checker_limit'] = 'Zu viele Prüfungen der Ausgabe in einer Minute. Warten Sie etwas und versuchen Sie es erneut.';
+$string['checker_noresult'] = 'Das Skript endete ohne Ergebnis.';
+$string['checker_unavailable'] = 'Die Ausgaben konnten gerade nicht geprüft werden. Versuchen Sie es gleich noch einmal; Ihre Bewertung ändert sich dadurch nicht.';
+$string['checkerlang'] = 'Sprache des Prüfskripts';
 $string['checkfailed'] = 'Das Programm konnte auf dem Server (Jobe) nicht geprüft werden, daher zählt dieser Versuch nicht. Drücken Sie gleich noch einmal Prüfen.';
 $string['checkorder'] = 'Reihenfolge prüfen';
 $string['classanalysis'] = 'Analyse';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Wie die Ausgabe des Programms mit der erwarteten Ausg
 * **Leerzeichen am Ende zählen nicht**: Leerzeichen am Zeilenende und leere Zeilen am Ende werden weggelassen.
 * **Zeilen in beliebiger Reihenfolge**: wie das vorige, aber die Zeilen dürfen in beliebiger Reihenfolge kommen, für SQL-Abfragen ohne ORDER BY.
 * **Zahlen mit Toleranz**: die Ausgaben werden Wort für Wort verglichen, und zwei Zahlen sind gleich, wenn sie sich um nicht mehr als die Toleranz unterscheiden (absolut oder relativ zur größeren Zahl). Leerzeichen und Zeilenumbrüche zwischen den Wörtern zählen nicht.
-* **Regulärer Ausdruck**: die erwartete Ausgabe jedes Tests ist ein regulärer Ausdruck (PCRE), der auf die ganze Ausgabe passen muss, zum Beispiel <code>Sum: [0-9]+</code>. Leere erwartete Ausgaben werden aus der Lösung als Muster gefüllt, die nur auf diese Ausgabe passen.';
+* **Regulärer Ausdruck**: die erwartete Ausgabe jedes Tests ist ein regulärer Ausdruck (PCRE), der auf die ganze Ausgabe passen muss, zum Beispiel <code>Sum: [0-9]+</code>. Leere erwartete Ausgaben werden aus der Lösung als Muster gefüllt, die nur auf diese Ausgabe passen.
+* **Prüfskript**: Ihr eigenes Skript bestimmt, wie richtig die Ausgabe ist, für Aufgaben mit mehreren richtigen Ausgaben und für Teilpunkte.';
+$string['comparison_checker'] = 'Prüfskript';
 $string['comparison_exact'] = 'Genau';
 $string['comparison_numbers'] = 'Zahlen mit Toleranz';
 $string['comparison_regex'] = 'Regulärer Ausdruck';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Zeilen';
 $string['parsonsprogram'] = 'Das Programm aus Ihren Zeilen (Ausführen, Schritt und die Tests verwenden es):';
 $string['parsonsremove'] = 'Zurück zu den Zeilen';
 $string['parsonsup'] = 'Nach oben';
+$string['partial'] = 'Teilweise richtig: {$a} %';
 $string['passed'] = 'Bestanden';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Die Lernenden schreiben ein Programm in einem Code-Editor. Mit Tests wird das Programm auf dem Jobe-Server mit der Eingabe jedes Tests ausgeführt und nach dem Anteil der Tests mit richtiger Ausgabe bewertet. Ohne Tests bewertet die Lehrkraft.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: Eingabe';
 $string['testoutexpected'] = 'Erwarteter Inhalt der Ausgabedatei';
 $string['testoutfile'] = 'Ausgabedatei';
 $string['testoutfile_help'] = 'Name einer Datei, die das Programm schreiben muss, zum Beispiel <code>results.csv</code>. Der Test ist bestanden, wenn Ausgabe und Inhalt der Datei wie erwartet sind; beide werden auf dieselbe Weise verglichen. Lassen Sie den Inhalt leer, um ihn aus der Lösung zu übernehmen. Benötigt den CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: {$a->percent} % richtig';
 $string['testpassed'] = 'Test {$a}: bestanden';
 $string['testresult'] = 'Erwartetes Ergebnis';
 $string['tests'] = 'Tests';

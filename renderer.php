@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_codelab\local\checker;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\history;
@@ -169,6 +170,9 @@ class qtype_codelab_renderer extends qtype_renderer {
             'tests' => $tests,
             'comparison' => (string) $question->comparison,
             'tolerance' => (float) $question->tolerance,
+            // A checker script: Run the tests asks the service about the outputs. The script itself stays on the server.
+            'checker' => $tests && checker::of($question)
+                ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null,
             // Seconds a test may take; Run tests applies it to the times the runner reports (none from Jobe).
             'timelimit' => (float) $question->timelimit,
             'contextid' => $context->id,
@@ -276,6 +280,16 @@ class qtype_codelab_renderer extends qtype_renderer {
     }
 
     /**
+     * Whether the question is shown to a teacher: in a quiz whose reports the user may see, or in the preview.
+     *
+     * @param question_attempt $qa
+     * @return bool
+     */
+    protected function is_teacher(question_attempt $qa): bool {
+        return $this->class_work($qa) !== null || $this->page->pagetype === 'question-bank-previewquestion-preview';
+    }
+
+    /**
      * The timeline of how the answer was written, in the review for those who may see the reports of the quiz.
      *
      * @param question_attempt $qa
@@ -363,7 +377,16 @@ class qtype_codelab_renderer extends qtype_renderer {
         }
         $results = $question->test_results($response);
         if (grader::sandbox_failed($results)) {
-            return html_writer::div(get_string('sandboxfailed', 'qtype_codelab'), 'qtype_codelab-sandbox alert alert-warning');
+            $message = get_string('sandboxfailed', 'qtype_codelab');
+            // Why the checker script failed, only for the teacher: the message may quote the script.
+            if ($results[0]['status'] === checker::FAILED && $this->is_teacher($qa)) {
+                $message .= html_writer::tag(
+                    'pre',
+                    s(get_string('checker_error', 'qtype_codelab', $results[0]['stderr'])),
+                    ['class' => 'qtype_codelab-checkererror mb-0 mt-2']
+                );
+            }
+            return html_writer::div($message, 'qtype_codelab-sandbox alert alert-warning');
         }
         $out = '';
         $violations = constraints::check($question->own_code($response), (string) $question->language, (string) $question->rules);
@@ -419,6 +442,10 @@ class qtype_codelab_renderer extends qtype_renderer {
             $mark = $r['passed']
                 ? html_writer::span(get_string('passed', 'qtype_codelab'), 'badge bg-success')
                 : html_writer::span(get_string('failed', 'qtype_codelab'), 'badge bg-danger');
+            $percent = checker::percent((float) ($r['fraction'] ?? 0));
+            if (!$r['passed'] && $percent > 0) {
+                $mark = html_writer::span(get_string('partial', 'qtype_codelab', $percent), 'badge bg-warning text-dark');
+            }
             // The time (and peak memory, runner 0.13.0+) of the test, when the server reported them.
             if ($r['time'] !== null) {
                 $metrics = !empty($r['memory'])
@@ -456,6 +483,8 @@ class qtype_codelab_renderer extends qtype_renderer {
                     'limit' => format_float((float) $question->timelimit, 2, true, true),
                 ]), 'qtype_codelab-slow text-danger');
             }
+            // What the checker script says about the output.
+            $said = html_writer::nonempty_tag('div', s($r['message'] ?? ''), ['class' => 'qtype_codelab-message']);
             // SQL: the rows that are missing and the rows that should not be there.
             $rowdiff = '';
             if ($question->language === 'mysql' && !$r['passed'] && $r['status'] === 'ok') {
@@ -483,7 +512,7 @@ class qtype_codelab_renderer extends qtype_renderer {
                 [
                     html_writer::tag('pre', s($tc['stdin'])),
                     $this->output_lines($tc['expected'], $differs) . $wantfile,
-                    $this->output_lines($got, $differs) . $gotfile . $slow . $rowdiff,
+                    $this->output_lines($got, $differs) . $gotfile . $said . $slow . $rowdiff,
                     $mark,
                 ]
             );

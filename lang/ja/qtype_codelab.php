@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'このコースの問題バンクにCodeLab問題�
 $string['bulkcheck_progress'] = '{$a->total} 問中 {$a->done} 問目を確認中: {$a->name}';
 $string['bulkcheck_result'] = '結果';
 $string['bulkcheck_start'] = '確認を開始';
+$string['cachedef_orderchecks'] = '1 分あたりの制限のための、順序と出力の最近のチェック時刻';
 $string['cachedef_results'] = '提出されたプログラムのテスト結果';
 $string['check_compile'] = 'コンパイルエラー';
 $string['check_failed'] = '{$a->total} 件中 {$a->passed} 件のテストに合格';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobeで実行できませんでした';
 $string['check_nosolution'] = '解答例なし';
 $string['check_notests'] = 'テストなし（教師が採点）';
 $string['check_ok'] = '全テスト合格（{$a->total} 件）';
+$string['checker'] = 'チェックスクリプト';
+$string['checker_empty'] = 'チェックスクリプトを書いてください。';
+$string['checker_error'] = 'チェックスクリプトが動作しません: {$a}';
+$string['checker_help'] = 'テストの入力、プログラムの出力、期待される出力を受け取る関数 <code>check(stdin, actual, expected)</code> です。True または False、0 から 1 までの数値 (テストの得点の割合)、または数値と学生へのメッセージを返します。スクリプトは学生のプログラムの後にサーバーで実行され、すべてのテストを合わせて最大 5 秒です。学生にスクリプトは表示されず、非表示でないテストのメッセージだけが表示されます。スクリプトが失敗した場合は、教師が解答を採点します。';
+$string['checker_language'] = 'SQL と HTML の問題ではチェックスクリプトを使用できません。';
+$string['checker_limit'] = '1 分間の出力チェックが多すぎます。少し待ってからもう一度お試しください。';
+$string['checker_noresult'] = 'スクリプトは結果を返さずに終了しました。';
+$string['checker_unavailable'] = '現在、出力をチェックできませんでした。しばらくしてからもう一度お試しください。評点には影響しません。';
+$string['checkerlang'] = 'チェックスクリプトの言語';
 $string['checkfailed'] = 'サーバー（Jobe）でプログラムを確認できなかったため、この試行はカウントされません。しばらくしてからもう一度「チェック」を押してください。';
 $string['checkorder'] = '順序を確認';
 $string['classanalysis'] = '分析';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'プログラムの出力と各テストの期待さ�
 * **末尾の空白を無視**: 各行末の空白と末尾の空行を無視します。
 * **行の順序を問わない**: 上記と同様ですが、行の順番は問いません（ORDER BYのないSQLクエリ向け）。
 * **許容誤差付きの数値比較**: 出力を単語ごとに比較し、2つの数値の差が許容誤差以下（絶対誤差または大きい方の値に対する相対誤差）であれば等しいとみなします。単語間の空白や改行は無視されます。
-* **正規表現**: 各テストの期待される出力を正規表現（PCRE）として扱い、出力全体と一致する必要があります（例: <code>Sum: [0-9]+</code>）。期待される出力が空欄の場合は、解答例の出力のみに一致するパターンが自動生成されます。';
+* **正規表現**: 各テストの期待される出力を正規表現（PCRE）として扱い、出力全体と一致する必要があります（例: <code>Sum: [0-9]+</code>）。期待される出力が空欄の場合は、解答例の出力のみに一致するパターンが自動生成されます。
+* **チェックスクリプト**: 自作のスクリプトが出力の正しさを判定します。正しい出力が複数ある課題や部分点に使います。';
+$string['comparison_checker'] = 'チェックスクリプト';
 $string['comparison_exact'] = '完全一致';
 $string['comparison_numbers'] = '許容誤差付きの数値比較';
 $string['comparison_regex'] = '正規表現';
@@ -241,6 +253,7 @@ $string['parsonspool'] = '選択肢の行';
 $string['parsonsprogram'] = '並べ替えた行から作られたプログラム（実行、ステップ実行、テストで使用されます）:';
 $string['parsonsremove'] = '選択肢に戻す';
 $string['parsonsup'] = '上に移動';
+$string['partial'] = '一部正解: {$a}%';
 $string['passed'] = '合格';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = '学生がコードエディタでプログラムを作成します。テストが設定されている場合、各テストの入力を使ってJobeサーバー上でプログラムが実行され、正しい出力が得られたテストの割合で採点されます。テストがない場合は教師が採点します。';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'テスト {no}: 入力';
 $string['testoutexpected'] = '出力ファイルの期待される内容';
 $string['testoutfile'] = '出力ファイル';
 $string['testoutfile_help'] = 'プログラムが書き出すべきファイルの名前です（例：<code>results.csv</code>）。出力とこのファイルの内容の両方が期待どおりならテストは合格です。どちらも同じ方法で比較します。内容を空にすると解答例から取得します。CodeLab runner が必要です。';
+$string['testpartial'] = 'テスト {$a->number}: {$a->percent}% 正解';
 $string['testpassed'] = 'テスト {$a}: 合格';
 $string['testresult'] = '期待する結果';
 $string['tests'] = 'テスト';

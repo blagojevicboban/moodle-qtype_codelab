@@ -23,6 +23,7 @@
  */
 import {getString} from 'core/str';
 import {createEditor} from 'tiny_codelab/monaco';
+import {exampleFor} from 'qtype_codelab/checker';
 
 /**
  * The language of the editors: an HTML/CSS/JS question (web) is written as HTML.
@@ -106,19 +107,42 @@ const wirePrefixEr = async(afterEl, select, prefixEditor, textarea) => {
     });
 };
 
+/**
+ * The checker script: its editor has a language of its own, and starts with an example when a script is chosen.
+ *
+ * @param {Object} editor
+ */
+const wireChecker = (editor) => {
+    const lang = document.getElementById('id_checkerlang');
+    const comparison = document.getElementById('id_comparison');
+    const example = () => {
+        const code = comparison.value === 'checker' ? exampleFor(editor.getValue(), lang.value) : null;
+        if (code !== null) {
+            editor.setValue(code);
+        }
+    };
+    comparison.addEventListener('change', example);
+    lang.addEventListener('change', () => {
+        editor.setLanguage(lang.value);
+        example();
+    });
+};
+
 export const init = async() => {
     const select = document.getElementById('id_language');
+    const checkerlang = document.getElementById('id_checkerlang');
     const editors = [];
-    const fields = ['id_template', 'id_solution', 'id_prefix', 'id_suffix'].map((id) => document.getElementById(id));
+    const fields = ['id_template', 'id_solution', 'id_prefix', 'id_suffix', 'id_checker'].map((id) => document.getElementById(id));
     for (const textarea of fields.filter(Boolean)) {
         const host = document.createElement('div');
         host.className = 'qtype_codelab-editor border rounded w-100';
         textarea.after(host);
+        const ischecker = textarea.id === 'id_checker';
         try {
             const label = document.querySelector(`label[for="${textarea.id}"]`);
             const editor = await createEditor(host, {
                 value: textarea.value,
-                lang: select ? editorLanguage(select.value) : 'c',
+                lang: ischecker ? checkerlang.value : editorLanguage(select?.value || 'c'),
                 minLines: 6,
                 maxLines: 25,
                 label: label ? label.textContent.trim() : '',
@@ -127,7 +151,11 @@ export const init = async() => {
             editor.onChange((value) => {
                 textarea.value = value;
             });
-            editors.push(editor);
+            if (ischecker) {
+                wireChecker(editor);
+            } else {
+                editors.push(editor);
+            }
             if (textarea.id === 'id_prefix') {
                 await wirePrefixEr(host, select, editor, textarea);
             }

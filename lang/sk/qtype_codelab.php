@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'V bankách otázok tohto kurzu nie sú žiadne otá
 $string['bulkcheck_progress'] = 'Kontrolujem {$a->done} z {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Výsledok';
 $string['bulkcheck_start'] = 'Spustiť kontrolu';
+$string['cachedef_orderchecks'] = 'Časy posledných kontrol poradia a výstupov, pre limit za minútu';
 $string['cachedef_results'] = 'Výsledky testov odovzdaných programov';
 $string['check_compile'] = 'Nedá sa preložiť';
 $string['check_failed'] = 'Prejde {$a->passed} z {$a->total} testov';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe ho nemohol spustiť';
 $string['check_nosolution'] = 'Bez riešenia';
 $string['check_notests'] = 'Bez testov (hodnotí učiteľ)';
 $string['check_ok'] = 'Prejde všetkými testami ({$a->total})';
+$string['checker'] = 'Kontrolný skript';
+$string['checker_empty'] = 'Napíšte kontrolný skript.';
+$string['checker_error'] = 'Kontrolný skript nefunguje: {$a}';
+$string['checker_help'] = 'Funkcia <code>check(stdin, actual, expected)</code>, ktorá dostane vstup testu, výstup programu a očakávaný výstup. Vracia True alebo False, číslo od 0 do 1 (časť bodov testu), alebo číslo a správu pre študenta. Skript beží na serveri po programe študenta, najviac 5 sekúnd pre všetky testy spolu. Študenti ho nikdy nevidia, iba jeho správy k testom, ktoré nie sú skryté. Keď skript zlyhá, odpoveď hodnotí učiteľ.';
+$string['checker_language'] = 'Otázky SQL a HTML nemôžu používať kontrolný skript.';
+$string['checker_limit'] = 'Príliš veľa kontrol výstupu za minútu. Chvíľu počkajte a skúste to znova.';
+$string['checker_noresult'] = 'Skript skončil bez výsledku.';
+$string['checker_unavailable'] = 'Výstupy sa teraz nepodarilo skontrolovať. Skúste to o chvíľu znova; vašu známku to nemení.';
+$string['checkerlang'] = 'Jazyk kontrolného skriptu';
 $string['checkfailed'] = 'Program sa nepodarilo skontrolovať na serveri (Jobe), preto sa tento pokus nepočíta. O chvíľu znova stlačte Skontrolovať.';
 $string['checkorder'] = 'Skontrolovať poradie';
 $string['classanalysis'] = 'Analýza';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Ako sa výstup programu porovnáva s očakávaným v�
 * **Medzery na konci sa nepočítajú**: medzery na konci riadkov a prázdne riadky na konci sa vynechajú.
 * **Riadky v ľubovoľnom poradí**: ako predchádzajúce, ale riadky môžu prísť v ľubovoľnom poradí, pre dopyty SQL bez ORDER BY.
 * **Čísla s toleranciou**: výstupy sa porovnávajú slovo po slove a dve čísla sú rovnaké, keď sa nelíšia viac ako o toleranciu (absolútnu alebo relatívnu voči väčšiemu číslu). Medzery a zalomenia riadkov medzi slovami sa nepočítajú.
-* **Regulárny výraz**: očakávaný výstup každého testu je regulárny výraz (PCRE), ktorý musí zodpovedať celému výstupu, napríklad <code>Sum: [0-9]+</code>. Prázdne očakávané výstupy sa doplnia z riešenia vzormi, ktoré zodpovedajú len tomuto výstupu.';
+* **Regulárny výraz**: očakávaný výstup každého testu je regulárny výraz (PCRE), ktorý musí zodpovedať celému výstupu, napríklad <code>Sum: [0-9]+</code>. Prázdne očakávané výstupy sa doplnia z riešenia vzormi, ktoré zodpovedajú len tomuto výstupu.
+* **Kontrolný skript**: váš skript určí, nakoľko je výstup správny, pre úlohy s viacerými správnymi výstupmi a pre časť bodov.';
+$string['comparison_checker'] = 'Kontrolný skript';
 $string['comparison_exact'] = 'Presne';
 $string['comparison_numbers'] = 'Čísla s toleranciou';
 $string['comparison_regex'] = 'Regulárny výraz';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Riadky';
 $string['parsonsprogram'] = 'Program zostavený z vašich riadkov (používajú ho Spustiť, Krok a testy):';
 $string['parsonsremove'] = 'Späť medzi riadky';
 $string['parsonsup'] = 'Posunúť nahor';
+$string['partial'] = 'Čiastočne správne: {$a} %';
 $string['passed'] = 'Prešiel';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Žiak píše program v editore kódu. S testami sa program spustí na serveri Jobe so vstupom každého testu a hodnotí sa podľa podielu testov so správnym výstupom. Bez testov ho hodnotí učiteľ.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: vstup';
 $string['testoutexpected'] = 'Očakávaný obsah výstupného súboru';
 $string['testoutfile'] = 'Výstupný súbor';
 $string['testoutfile_help'] = 'Názov súboru, ktorý má program zapísať, napríklad <code>results.csv</code>. Test prejde, keď výstup aj obsah súboru zodpovedajú očakávaniu; porovnávajú sa rovnako. Obsah nechajte prázdny, aby sa prevzal z riešenia. Vyžaduje CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: správne {$a->percent} %';
 $string['testpassed'] = 'Test {$a}: prešiel';
 $string['testresult'] = 'Očakávaný výsledok';
 $string['tests'] = 'Testy';

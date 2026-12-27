@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = '이 강좌의 문제 은행에 CodeLab 문제가 �
 $string['bulkcheck_progress'] = '{$a->total}개 중 {$a->done}개 검사 중: {$a->name}';
 $string['bulkcheck_result'] = '결과';
 $string['bulkcheck_start'] = '검사 시작';
+$string['cachedef_orderchecks'] = '분당 제한을 위한 순서 및 출력의 최근 검사 시각';
 $string['cachedef_results'] = '제출된 프로그램의 테스트 결과';
 $string['check_compile'] = '컴파일되지 않음';
 $string['check_failed'] = '테스트 {$a->total}개 중 {$a->passed}개 통과';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe에서 실행할 수 없음';
 $string['check_nosolution'] = '모범 답안 없음';
 $string['check_notests'] = '테스트 없음 (교수자 채점)';
 $string['check_ok'] = '모든 테스트 통과 ({$a->total}개)';
+$string['checker'] = '검사 스크립트';
+$string['checker_empty'] = '검사 스크립트를 작성하세요.';
+$string['checker_error'] = '검사 스크립트가 작동하지 않습니다: {$a}';
+$string['checker_help'] = '테스트의 입력, 프로그램의 출력, 예상 출력을 받는 함수 <code>check(stdin, actual, expected)</code>입니다. True 또는 False, 0에서 1 사이의 숫자(테스트 점수의 비율), 또는 숫자와 학생에게 보일 메시지를 반환합니다. 스크립트는 학생의 프로그램이 끝난 뒤 서버에서 실행되며, 모든 테스트를 합쳐 최대 5초입니다. 학생에게 스크립트는 보이지 않으며, 숨겨지지 않은 테스트의 메시지만 보입니다. 스크립트가 실패하면 교사가 답을 채점합니다.';
+$string['checker_language'] = 'SQL 및 HTML 문제에는 검사 스크립트를 사용할 수 없습니다.';
+$string['checker_limit'] = '1분 동안 출력 검사가 너무 많습니다. 잠시 기다렸다가 다시 시도하세요.';
+$string['checker_noresult'] = '스크립트가 결과 없이 끝났습니다.';
+$string['checker_unavailable'] = '지금은 출력을 검사할 수 없습니다. 잠시 후 다시 시도하세요. 성적은 바뀌지 않습니다.';
+$string['checkerlang'] = '검사 스크립트의 언어';
 $string['checkfailed'] = '서버(Jobe)에서 프로그램을 검사할 수 없었으므로 이번 시도는 반영되지 않습니다. 잠시 후 \'확인\'을 다시 누르세요.';
 $string['checkorder'] = '순서 확인';
 $string['classanalysis'] = '분석';
@@ -96,7 +106,9 @@ $string['compare_help'] = '프로그램의 출력을 각 테스트의 예상 출
 * **줄 끝 공백 무시**: 각 줄 끝의 공백과 출력 끝의 빈 줄은 무시합니다.
 * **줄 순서 무관**: 위와 동일하지만, ORDER BY가 없는 SQL 쿼리 등을 위해 줄의 순서를 따지지 않습니다.
 * **오차 범위 내 숫자 비교**: 출력을 단어 단위로 비교하며, 두 숫자의 차이가 허용 오차(절대 오차 또는 큰 수에 대한 상대 오차) 이하이면 같은 것으로 봅니다. 단어 사이의 공백과 줄바꿈은 무시합니다.
-* **정규 표현식**: 각 테스트의 예상 출력을 전체 출력과 일치해야 하는 정규 표현식(PCRE)으로 해석합니다(예: <code>Sum: [0-9]+</code>). 비어 있는 예상 출력은 모범 답안의 출력과만 일치하는 패턴으로 자동 채워집니다.';
+* **정규 표현식**: 각 테스트의 예상 출력을 전체 출력과 일치해야 하는 정규 표현식(PCRE)으로 해석합니다(예: <code>Sum: [0-9]+</code>). 비어 있는 예상 출력은 모범 답안의 출력과만 일치하는 패턴으로 자동 채워집니다.
+* **검사 스크립트**: 직접 작성한 스크립트가 출력이 얼마나 맞는지 판정합니다. 정답 출력이 여러 개인 과제와 부분 점수에 사용합니다.';
+$string['comparison_checker'] = '검사 스크립트';
 $string['comparison_exact'] = '정확히 일치';
 $string['comparison_numbers'] = '오차 범위 내 숫자 비교';
 $string['comparison_regex'] = '정규 표현식';
@@ -241,6 +253,7 @@ $string['parsonspool'] = '코드 줄';
 $string['parsonsprogram'] = '배열한 줄로 만든 프로그램 (실행, 단계 실행 및 테스트에 사용됨):';
 $string['parsonsremove'] = '코드 줄 목록으로 되돌리기';
 $string['parsonsup'] = '위로 이동';
+$string['partial'] = '부분 정답: {$a}%';
 $string['passed'] = '통과';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = '학생이 코드 편집기에서 프로그램을 작성합니다. 테스트가 있으면 각 테스트의 입력으로 Jobe 서버에서 프로그램을 실행하고 올바른 출력을 낸 테스트 비율에 따라 채점합니다. 테스트가 없으면 교수자가 직접 채점합니다.';
@@ -345,6 +358,7 @@ $string['testinputn'] = '테스트 {no}: 입력';
 $string['testoutexpected'] = '출력 파일의 예상 내용';
 $string['testoutfile'] = '출력 파일';
 $string['testoutfile_help'] = '프로그램이 써야 하는 파일의 이름입니다(예: <code>results.csv</code>). 출력과 이 파일의 내용이 모두 예상과 같으면 테스트를 통과합니다. 둘은 같은 방식으로 비교합니다. 내용을 비워 두면 모범 답안에서 가져옵니다. CodeLab runner가 필요합니다.';
+$string['testpartial'] = '테스트 {$a->number}: {$a->percent}% 맞음';
 $string['testpassed'] = '테스트 {$a}: 통과';
 $string['testresult'] = '예상 결과';
 $string['tests'] = '테스트';

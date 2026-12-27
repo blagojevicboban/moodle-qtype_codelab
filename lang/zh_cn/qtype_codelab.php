@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = '本课程题库中没有 CodeLab 题目。';
 $string['bulkcheck_progress'] = '正在检查第 {$a->done} / {$a->total} 题：{$a->name}';
 $string['bulkcheck_result'] = '结果';
 $string['bulkcheck_start'] = '开始检查';
+$string['cachedef_orderchecks'] = '顺序和输出的最近检查时间，用于每分钟的限制';
 $string['cachedef_results'] = '已提交程序的测试结果';
 $string['check_compile'] = '无法编译';
 $string['check_failed'] = '通过 {$a->passed} / {$a->total} 个测试';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe 无法运行';
 $string['check_nosolution'] = '无参考解答';
 $string['check_notests'] = '无测试（由教师评分）';
 $string['check_ok'] = '通过全部测试（{$a->total}）';
+$string['checker'] = '检查脚本';
+$string['checker_empty'] = '请编写检查脚本。';
+$string['checker_error'] = '检查脚本无法工作：{$a}';
+$string['checker_help'] = '函数 <code>check(stdin, actual, expected)</code> 接收测试的输入、程序的输出和预期输出。它返回 True 或 False、0 到 1 之间的数字（该测试得分的比例），或者一个数字和给学生的消息。脚本在学生的程序之后在服务器上运行，所有测试合计最多 5 秒。学生永远看不到脚本，只能看到它对未隐藏测试给出的消息。脚本失败时，由教师评分。';
+$string['checker_language'] = 'SQL 和 HTML 题目不能使用检查脚本。';
+$string['checker_limit'] = '一分钟内检查输出的次数过多。请稍等后再试。';
+$string['checker_noresult'] = '脚本结束时没有给出结果。';
+$string['checker_unavailable'] = '现在无法检查输出。请稍后再试；这不会影响您的成绩。';
+$string['checkerlang'] = '检查脚本的语言';
 $string['checkfailed'] = '无法在服务器（Jobe）上检查程序，因此本次尝试不计次。请稍后再点击“检查”。';
 $string['checkorder'] = '检查顺序';
 $string['classanalysis'] = '分析';
@@ -96,7 +106,9 @@ $string['compare_help'] = '程序输出与每个测试期望输出的比对方�
 * **忽略行尾空格**：忽略每行末尾的空格和输出末尾的空行。
 * **忽略行顺序**：与上一项相同，但允许各行以任意顺序出现，适用于不含 ORDER BY 的 SQL 查询。
 * **数值容差**：按词逐个比对输出，当两个数值之差不超过容差（绝对差或相对于较大数的相对差）时视为相等。词之间的空格和换行不计。
-* **正则表达式**：每个测试的期望输出为一个正则表达式（PCRE），须匹配整个输出，例如 <code>Sum: [0-9]+</code>。留空的期望输出将由参考解答生成，作为仅匹配该输出的模式。';
+* **正则表达式**：每个测试的期望输出为一个正则表达式（PCRE），须匹配整个输出，例如 <code>Sum: [0-9]+</code>。留空的期望输出将由参考解答生成，作为仅匹配该输出的模式。
+* **检查脚本**: 由您编写的脚本判断输出的正确程度，适用于有多个正确输出的题目和部分得分。';
+$string['comparison_checker'] = '检查脚本';
 $string['comparison_exact'] = '完全一致';
 $string['comparison_numbers'] = '数值容差';
 $string['comparison_regex'] = '正则表达式';
@@ -241,6 +253,7 @@ $string['parsonspool'] = '备选代码行';
 $string['parsonsprogram'] = '由你的代码行组成的程序（运行、单步和测试均使用此程序）：';
 $string['parsonsremove'] = '移回备选区';
 $string['parsonsup'] = '上移';
+$string['partial'] = '部分正确：{$a}%';
 $string['passed'] = '通过';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = '学生在代码编辑器中编写程序。如果配置了测试，程序将在 Jobe 服务器上按各测试的输入运行，并根据输出正确的测试比例评分；如果没有测试，则由教师手动评分。';
@@ -345,6 +358,7 @@ $string['testinputn'] = '测试 {no}：输入';
 $string['testoutexpected'] = '输出文件的预期内容';
 $string['testoutfile'] = '输出文件';
 $string['testoutfile_help'] = '程序必须写出的文件名，例如 <code>results.csv</code>。当输出和该文件的内容都符合预期时测试通过；两者用相同方式比较。内容留空则从参考解答中获取。需要 CodeLab runner。';
+$string['testpartial'] = '测试 {$a->number}：{$a->percent}% 正确';
 $string['testpassed'] = '测试 {$a}：通过';
 $string['testresult'] = '预期结果';
 $string['tests'] = '测试';

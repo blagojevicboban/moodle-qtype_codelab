@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'Bu dersin soru bankalarında CodeLab sorusu yok.';
 $string['bulkcheck_progress'] = 'Kontrol ediliyor {$a->done} / {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Sonuç';
 $string['bulkcheck_start'] = 'Kontrolü başlat';
+$string['cachedef_orderchecks'] = 'Dakikalık sınır için sıra ve çıktı denetimlerinin son zamanları';
 $string['cachedef_results'] = 'Gönderilen programların test sonuçları';
 $string['check_compile'] = 'Derlenmiyor';
 $string['check_failed'] = '{$a->total} testten {$a->passed} tanesinden geçiyor';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe çalıştıramadı';
 $string['check_nosolution'] = 'Çözüm yok';
 $string['check_notests'] = 'Test yok (öğretmen tarafından değerlendirilir)';
 $string['check_ok'] = 'Tüm testlerden geçiyor ({$a->total})';
+$string['checker'] = 'Denetim betiği';
+$string['checker_empty'] = 'Denetim betiğini yazın.';
+$string['checker_error'] = 'Denetim betiği çalışmıyor: {$a}';
+$string['checker_help'] = 'Bir testin girdisini, programın çıktısını ve beklenen çıktıyı alan <code>check(stdin, actual, expected)</code> işlevi. True veya False, 0 ile 1 arasında bir sayı (testin puanının payı) ya da bir sayı ve öğrenci için bir ileti döndürür. Betik, öğrencinin programından sonra sunucuda çalışır, tüm testler için toplam en çok 5 saniye. Öğrenciler betiği hiçbir zaman görmez, yalnızca gizli olmayan testler için iletilerini görür. Betik başarısız olursa yanıtı öğretmen notlandırır.';
+$string['checker_language'] = 'SQL ve HTML soruları denetim betiği kullanamaz.';
+$string['checker_limit'] = 'Bir dakikada çok fazla çıktı denetimi. Biraz bekleyip yeniden deneyin.';
+$string['checker_noresult'] = 'Betik sonuç vermeden bitti.';
+$string['checker_unavailable'] = 'Çıktılar şu anda denetlenemedi. Birazdan yeniden deneyin; bu, notunuzu değiştirmez.';
+$string['checkerlang'] = 'Denetim betiğinin dili';
 $string['checkfailed'] = 'Program sunucuda (Jobe) kontrol edilemedi, bu yüzden bu deneme sayılmaz. Biraz sonra Kontrol et düğmesine tekrar basın.';
 $string['checkorder'] = 'Sırayı kontrol et';
 $string['classanalysis'] = 'Analiz';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Programın çıktısının her testin beklenen çıkt
 * **Sondaki boşluklar sayılmaz**: satır sonlarındaki boşluklar ve sondaki boş satırlar dikkate alınmaz.
 * **Satırlar herhangi bir sırada**: bir önceki gibidir, ancak satırlar herhangi bir sırada gelebilir; ORDER BY olmayan SQL sorguları için.
 * **Toleranslı sayılar**: çıktılar kelime kelime karşılaştırılır ve iki sayı arasındaki fark toleransı (mutlak veya büyük sayıya göre görece) aşmıyorsa eşit sayılır. Kelimeler arasındaki boşluklar ve satır sonları sayılmaz.
-* **Düzenli ifade**: her testin beklenen çıktısı, tüm çıktıyla eşleşmesi gereken bir düzenli ifadedir (PCRE), örneğin <code>Sum: [0-9]+</code>. Boş beklenen çıktılar çözümden yalnızca o çıktıyla eşleşen kalıplar olarak doldurulur.';
+* **Düzenli ifade**: her testin beklenen çıktısı, tüm çıktıyla eşleşmesi gereken bir düzenli ifadedir (PCRE), örneğin <code>Sum: [0-9]+</code>. Boş beklenen çıktılar çözümden yalnızca o çıktıyla eşleşen kalıplar olarak doldurulur.
+* **Denetim betiği**: yazdığınız betik çıktının ne kadar doğru olduğunu söyler; birden çok doğru çıktısı olan görevler ve kısmi puan içindir.';
+$string['comparison_checker'] = 'Denetim betiği';
 $string['comparison_exact'] = 'Tam olarak';
 $string['comparison_numbers'] = 'Toleranslı sayılar';
 $string['comparison_regex'] = 'Düzenli ifade';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Satırlar';
 $string['parsonsprogram'] = 'Satırlarınızdan oluşan program (Çalıştır, Adım adım ve testler bunu kullanır):';
 $string['parsonsremove'] = 'Satırlara geri gönder';
 $string['parsonsup'] = 'Yukarı taşı';
+$string['partial'] = 'Kısmen doğru: %{$a}';
 $string['passed'] = 'Geçti';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Öğrenci bir kod düzenleyicide program yazar. Testler varsa program her testin girdisiyle Jobe sunucusunda çalıştırılır ve çıktısı doğru olan testlerin oranına göre notlandırılır. Test yoksa öğretmen değerlendirir.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: girdi';
 $string['testoutexpected'] = 'Çıktı dosyasının beklenen içeriği';
 $string['testoutfile'] = 'Çıktı dosyası';
 $string['testoutfile_help'] = 'Programın yazması gereken dosyanın adı, örneğin <code>results.csv</code>. Hem çıktı hem de dosyanın içeriği beklendiği gibiyse test geçer; ikisi aynı biçimde karşılaştırılır. Çözümden alınması için içeriği boş bırakın. CodeLab runner gerektirir.';
+$string['testpartial'] = 'Test {$a->number}: %{$a->percent} doğru';
 $string['testpassed'] = 'Test {$a}: geçti';
 $string['testresult'] = 'Beklenen sonuç';
 $string['tests'] = 'Testler';

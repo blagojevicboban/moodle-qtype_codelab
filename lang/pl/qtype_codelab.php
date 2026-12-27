@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'W bankach pytań tego kursu nie ma pytań CodeLab.'
 $string['bulkcheck_progress'] = 'Sprawdzanie {$a->done} z {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Wynik';
 $string['bulkcheck_start'] = 'Rozpocznij sprawdzanie';
+$string['cachedef_orderchecks'] = 'Czasy ostatnich sprawdzeń kolejności i wyników, dla limitu na minutę';
 $string['cachedef_results'] = 'Wyniki testów przesłanych programów';
 $string['check_compile'] = 'Nie kompiluje się';
 $string['check_failed'] = 'Przechodzi {$a->passed} z {$a->total} testów';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe nie mógł go uruchomić';
 $string['check_nosolution'] = 'Brak rozwiązania';
 $string['check_notests'] = 'Brak testów (ocenia nauczyciel)';
 $string['check_ok'] = 'Przechodzi wszystkie testy ({$a->total})';
+$string['checker'] = 'Skrypt sprawdzający';
+$string['checker_empty'] = 'Napisz skrypt sprawdzający.';
+$string['checker_error'] = 'Skrypt sprawdzający nie działa: {$a}';
+$string['checker_help'] = 'Funkcja <code>check(stdin, actual, expected)</code>, która otrzymuje dane wejściowe testu, wynik programu i oczekiwany wynik. Zwraca True lub False, liczbę od 0 do 1 (część punktów testu) albo liczbę i komunikat dla ucznia. Skrypt działa na serwerze po programie ucznia, najwyżej 5 sekund dla wszystkich testów razem. Uczniowie nigdy go nie widzą, widzą tylko jego komunikaty dla testów, które nie są ukryte. Gdy skrypt zawiedzie, odpowiedź ocenia nauczyciel.';
+$string['checker_language'] = 'Pytania SQL i HTML nie mogą używać skryptu sprawdzającego.';
+$string['checker_limit'] = 'Zbyt wiele sprawdzeń wyniku w ciągu minuty. Poczekaj chwilę i spróbuj ponownie.';
+$string['checker_noresult'] = 'Skrypt zakończył się bez wyniku.';
+$string['checker_unavailable'] = 'Nie udało się teraz sprawdzić wyników. Spróbuj ponownie za chwilę; nie zmienia to Twojej oceny.';
+$string['checkerlang'] = 'Język skryptu sprawdzającego';
 $string['checkfailed'] = 'Nie udało się sprawdzić programu na serwerze (Jobe), więc ta próba się nie liczy. Za chwilę naciśnij ponownie Sprawdź.';
 $string['checkorder'] = 'Sprawdź kolejność';
 $string['classanalysis'] = 'Analiza';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Jak wynik programu jest porównywany z oczekiwanym wy
 * **Spacje na końcu się nie liczą**: spacje na końcu wierszy i puste wiersze na końcu są pomijane.
 * **Wiersze w dowolnej kolejności**: jak poprzednio, ale wiersze mogą być w dowolnej kolejności, dla zapytań SQL bez ORDER BY.
 * **Liczby z tolerancją**: wyniki są porównywane słowo po słowie, a dwie liczby są równe, gdy różnią się nie więcej niż o tolerancję (bezwzględną lub względną wobec większej liczby). Spacje i znaki nowego wiersza między słowami się nie liczą.
-* **Wyrażenie regularne**: oczekiwany wynik każdego testu to wyrażenie regularne (PCRE), które musi pasować do całego wyniku, na przykład <code>Sum: [0-9]+</code>. Puste oczekiwane wyniki są wypełniane na podstawie rozwiązania wzorcami, które pasują tylko do tego wyniku.';
+* **Wyrażenie regularne**: oczekiwany wynik każdego testu to wyrażenie regularne (PCRE), które musi pasować do całego wyniku, na przykład <code>Sum: [0-9]+</code>. Puste oczekiwane wyniki są wypełniane na podstawie rozwiązania wzorcami, które pasują tylko do tego wyniku.
+* **Skrypt sprawdzający**: Twój skrypt określa, na ile wynik jest poprawny, w zadaniach z więcej niż jednym poprawnym wynikiem i przy części punktów.';
+$string['comparison_checker'] = 'Skrypt sprawdzający';
 $string['comparison_exact'] = 'Dokładnie';
 $string['comparison_numbers'] = 'Liczby z tolerancją';
 $string['comparison_regex'] = 'Wyrażenie regularne';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Wiersze';
 $string['parsonsprogram'] = 'Program złożony z twoich wierszy (używają go Uruchom, Krok i testy):';
 $string['parsonsremove'] = 'Z powrotem do wierszy';
 $string['parsonsup'] = 'Przesuń w górę';
+$string['partial'] = 'Częściowo poprawnie: {$a}%';
 $string['passed'] = 'Zaliczony';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Uczeń pisze program w edytorze kodu. Z testami program jest uruchamiany na serwerze Jobe z danymi każdego testu i oceniany według udziału testów z poprawnym wynikiem. Bez testów ocenia go nauczyciel.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Test {no}: dane wejściowe';
 $string['testoutexpected'] = 'Oczekiwana zawartość pliku wyjściowego';
 $string['testoutfile'] = 'Plik wyjściowy';
 $string['testoutfile_help'] = 'Nazwa pliku, który program ma zapisać, na przykład <code>results.csv</code>. Test jest zaliczony, gdy wyjście i zawartość pliku są zgodne z oczekiwanymi; są porównywane w ten sam sposób. Pozostaw zawartość pustą, aby pobrać ją z rozwiązania. Wymaga CodeLab runner.';
+$string['testpartial'] = 'Test {$a->number}: poprawne {$a->percent}%';
 $string['testpassed'] = 'Test {$a}: zaliczony';
 $string['testresult'] = 'Oczekiwany wynik';
 $string['tests'] = 'Testy';

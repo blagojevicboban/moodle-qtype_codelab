@@ -31,7 +31,7 @@ $definitions = [
         'simplekeys' => true,
         'simpledata' => true,
     ],
-    // Times of each user's checks of the order in the last minute, for the limit per minute.
+    // Times of each user's checks of the order and of outputs in the last minute, for the limit per minute.
     'orderchecks' => [
         'mode' => cache_store::MODE_APPLICATION,
         'simplekeys' => true,

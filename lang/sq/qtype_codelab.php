@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'Nuk ka pyetje CodeLab në bankat e pyetjeve të kë
 $string['bulkcheck_progress'] = 'Duke kontrolluar {$a->done} nga {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Rezultati';
 $string['bulkcheck_start'] = 'Fillo kontrollin';
+$string['cachedef_orderchecks'] = 'Kohët e kontrolleve të fundit të renditjes dhe të daljeve, për kufirin në minutë';
 $string['cachedef_results'] = 'Rezultatet e testeve të programeve të dorëzuara';
 $string['check_compile'] = 'Nuk kompilohet';
 $string['check_failed'] = 'Kalon {$a->passed} nga {$a->total} teste';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'Jobe nuk mundi ta ekzekutonte';
 $string['check_nosolution'] = 'Pa zgjidhje';
 $string['check_notests'] = 'Pa teste (vlerësohet nga mësuesi)';
 $string['check_ok'] = 'Kalon të gjitha testet ({$a->total})';
+$string['checker'] = 'Skripti i kontrollit';
+$string['checker_empty'] = 'Shkruani skriptin e kontrollit.';
+$string['checker_error'] = 'Skripti i kontrollit nuk punon: {$a}';
+$string['checker_help'] = 'Një funksion <code>check(stdin, actual, expected)</code> që merr hyrjen e një testi, daljen e programit dhe daljen e pritur. Kthen True ose False, një numër nga 0 në 1 (pjesën e pikëve të testit), ose një numër dhe një mesazh për nxënësin. Skripti ekzekutohet në server pas programit të nxënësit, më së shumti 5 sekonda për të gjitha testet bashkë. Nxënësit nuk e shohin kurrë, vetëm mesazhet e tij për testet që nuk janë të fshehura. Kur skripti dështon, përgjigjen e vlerëson mësuesi.';
+$string['checker_language'] = 'Pyetjet SQL dhe HTML nuk mund të përdorin skript kontrolli.';
+$string['checker_limit'] = 'Shumë kontrolle të daljes brenda një minute. Prisni pak dhe provoni përsëri.';
+$string['checker_noresult'] = 'Skripti përfundoi pa rezultat.';
+$string['checker_unavailable'] = 'Daljet nuk mund të kontrolloheshin tani. Provoni përsëri pas pak; kjo nuk e ndryshon notën tuaj.';
+$string['checkerlang'] = 'Gjuha e skriptit të kontrollit';
 $string['checkfailed'] = 'Programi nuk mund të kontrollohej në server (Jobe), prandaj kjo provë nuk llogaritet. Shtypni Kontrollo përsëri pas një çasti.';
 $string['checkorder'] = 'Kontrollo renditjen';
 $string['classanalysis'] = 'Analiza';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Si krahasohet dalja e programit me daljen e pritur t�
 * **Hapësirat në fund nuk llogariten**: hapësirat në fund të rreshtave dhe rreshtat bosh në fund lihen jashtë.
 * **Rreshtat në çdo renditje**: si më sipër, por rreshtat mund të vijnë në çdo renditje, për pyetësorët SQL pa ORDER BY.
 * **Numra me tolerancë**: daljet krahasohen fjalë për fjalë, dhe dy numra janë të barabartë kur ndryshojnë jo më shumë se toleranca (absolute, ose relative ndaj numrit më të madh). Hapësirat dhe kalimet në rresht të ri midis fjalëve nuk llogariten.
-* **Shprehje e rregullt**: dalja e pritur e çdo testi është një shprehje e rregullt (PCRE) që duhet të përputhet me të gjithë daljen, për shembull <code>Sum: [0-9]+</code>. Daljet e pritura bosh plotësohen nga zgjidhja si modele që përputhen vetëm me atë dalje.';
+* **Shprehje e rregullt**: dalja e pritur e çdo testi është një shprehje e rregullt (PCRE) që duhet të përputhet me të gjithë daljen, për shembull <code>Sum: [0-9]+</code>. Daljet e pritura bosh plotësohen nga zgjidhja si modele që përputhen vetëm me atë dalje.
+* **Skripti i kontrollit**: një skript i juaji tregon sa i saktë është dalja, për detyra me më shumë se një dalje të saktë dhe për një pjesë të pikëve.';
+$string['comparison_checker'] = 'Skripti i kontrollit';
 $string['comparison_exact'] = 'Saktësisht';
 $string['comparison_numbers'] = 'Numra me tolerancë';
 $string['comparison_regex'] = 'Shprehje e rregullt';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Rreshtat';
 $string['parsonsprogram'] = 'Programi i krijuar nga rreshtat tuaj (Ekzekuto, Hapi dhe testet e përdorin atë):';
 $string['parsonsremove'] = 'Kthe te rreshtat';
 $string['parsonsup'] = 'Lëviz lart';
+$string['partial'] = 'Pjesërisht e saktë: {$a}%';
 $string['passed'] = 'Kaloi';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'Nxënësi shkruan një program në një redaktor kodi. Me teste, programi ekzekutohet në serverin Jobe me hyrjen e çdo testi dhe vlerësohet sipas përqindjes së testeve dalja e të cilave është e saktë. Pa teste, e vlerëson mësuesi.';
@@ -345,6 +358,7 @@ $string['testinputn'] = 'Testi {no}: hyrja';
 $string['testoutexpected'] = 'Përmbajtja e pritur e skedarit të daljes';
 $string['testoutfile'] = 'Skedari i daljes';
 $string['testoutfile_help'] = 'Emri i një skedari që programi duhet ta shkruajë, për shembull <code>results.csv</code>. Testi kalon kur dalja dhe përmbajtja e skedarit janë ato që priten; krahasohen në të njëjtën mënyrë. Lëreni përmbajtjen bosh që të merret nga zgjidhja. Kërkon CodeLab runner.';
+$string['testpartial'] = 'Testi {$a->number}: {$a->percent}% i saktë';
 $string['testpassed'] = 'Testi {$a}: kaloi';
 $string['testresult'] = 'Rezultati i pritur';
 $string['tests'] = 'Testet';

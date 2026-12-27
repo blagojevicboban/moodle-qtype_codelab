@@ -56,6 +56,7 @@ $string['bulkcheck_none'] = 'Nincsenek CodeLab-kérdések a kurzus kérdésbankj
 $string['bulkcheck_progress'] = 'Ellenőrzés: {$a->done} / {$a->total}: {$a->name}';
 $string['bulkcheck_result'] = 'Eredmény';
 $string['bulkcheck_start'] = 'Ellenőrzés indítása';
+$string['cachedef_orderchecks'] = 'A sorrend és a kimenetek utolsó ellenőrzéseinek ideje, a percenkénti korláthoz';
 $string['cachedef_results'] = 'Beküldött programok teszteredményei';
 $string['check_compile'] = 'Nem fordul le';
 $string['check_failed'] = '{$a->passed} / {$a->total} teszten ment át';
@@ -63,6 +64,15 @@ $string['check_jobe'] = 'A Jobe nem tudta futtatni';
 $string['check_nosolution'] = 'Nincs megoldás';
 $string['check_notests'] = 'Nincsenek tesztek (a tanár értékeli)';
 $string['check_ok'] = 'Minden teszten átment ({$a->total})';
+$string['checker'] = 'Ellenőrző szkript';
+$string['checker_empty'] = 'Írja meg az ellenőrző szkriptet.';
+$string['checker_error'] = 'Az ellenőrző szkript nem működik: {$a}';
+$string['checker_help'] = 'Egy <code>check(stdin, actual, expected)</code> függvény, amely megkapja a teszt bemenetét, a program kimenetét és a várt kimenetet. True vagy False értéket, 0 és 1 közötti számot (a teszt pontszámának részét), vagy egy számot és egy üzenetet ad vissza a tanulónak. A szkript a szerveren fut a tanuló programja után, legfeljebb 5 másodpercig az összes tesztre együtt. A tanulók soha nem látják, csak az üzeneteit a nem rejtett teszteknél. Ha a szkript hibázik, a választ a tanár értékeli.';
+$string['checker_language'] = 'Az SQL- és HTML-kérdések nem használhatnak ellenőrző szkriptet.';
+$string['checker_limit'] = 'Túl sok kimenet-ellenőrzés egy percen belül. Várjon egy kicsit, és próbálja újra.';
+$string['checker_noresult'] = 'A szkript eredmény nélkül ért véget.';
+$string['checker_unavailable'] = 'A kimeneteket most nem lehetett ellenőrizni. Próbálja újra egy pillanat múlva; ez nem változtatja meg az értékelését.';
+$string['checkerlang'] = 'Az ellenőrző szkript nyelve';
 $string['checkfailed'] = 'A programot nem sikerült ellenőrizni a szerveren (Jobe), ezért ez a próbálkozás nem számít bele. Nyomd meg újra az Ellenőrzés gombot egy pillanat múlva.';
 $string['checkorder'] = 'Sorrend ellenőrzése';
 $string['classanalysis'] = 'Elemzés';
@@ -96,7 +106,9 @@ $string['compare_help'] = 'Hogyan hasonlítja össze a program kimenetét az egy
 * **A sorvégi szóközök nem számítanak**: a sorok végi szóközök és a végső üres sorok figyelmen kívül maradnak.
 * **Sorok tetszőleges sorrendben**: mint az előző, de a sorok tetszőleges sorrendben szerepelhetnek, ORDER BY nélküli SQL-lekérdezésekhez.
 * **Számok tűréshatárral**: a kimenetek szavanként hasonlítódnak össze, és két szám egyenlőnek számít, ha legfeljebb a tűréshatárral térnek el (abszolút értelemben, vagy a nagyobb számhoz viszonyítva). A szavak közötti szóközök és sortörések nem számítanak.
-* **Reguláris kifejezés**: minden teszt elvárt kimenete egy reguláris kifejezés (PCRE), amelynek a teljes kimenetre illeszkednie kell, például <code>Sum: [0-9]+</code>. Az üres elvárt kimenetek a megoldásból töltődnek fel csak arra a kimenetre illeszkedő mintaként.';
+* **Reguláris kifejezés**: minden teszt elvárt kimenete egy reguláris kifejezés (PCRE), amelynek a teljes kimenetre illeszkednie kell, például <code>Sum: [0-9]+</code>. Az üres elvárt kimenetek a megoldásból töltődnek fel csak arra a kimenetre illeszkedő mintaként.
+* **Ellenőrző szkript**: az Ön szkriptje mondja meg, mennyire helyes a kimenet, több helyes kimenetű feladatokhoz és részpontszámhoz.';
+$string['comparison_checker'] = 'Ellenőrző szkript';
 $string['comparison_exact'] = 'Pontosan';
 $string['comparison_numbers'] = 'Számok tűréshatárral';
 $string['comparison_regex'] = 'Reguláris kifejezés';
@@ -241,6 +253,7 @@ $string['parsonspool'] = 'Sorok';
 $string['parsonsprogram'] = 'A soraidból összeállított program (a Futtatás, a Léptetés és a tesztek ezt használják):';
 $string['parsonsremove'] = 'Vissza a sorok közé';
 $string['parsonsup'] = 'Mozgatás felfelé';
+$string['partial'] = 'Részben helyes: {$a}%';
 $string['passed'] = 'Sikeres';
 $string['pluginname'] = 'CodeLab';
 $string['pluginname_help'] = 'A tanuló kódszerkesztőben ír meg egy programot. Tesztekkel a program minden teszt bemenetével lefut a Jobe szerveren, és a helyes kimenetű tesztek aránya alapján kap pontot. Tesztek nélkül a tanár értékeli.';
@@ -345,6 +358,7 @@ $string['testinputn'] = '{no}. teszt: bemenet';
 $string['testoutexpected'] = 'A kimeneti fájl várt tartalma';
 $string['testoutfile'] = 'Kimeneti fájl';
 $string['testoutfile_help'] = 'Egy fájl neve, amelyet a programnak ki kell írnia, például <code>results.csv</code>. A teszt akkor sikeres, ha a kimenet és a fájl tartalma is a várt; mindkettőt ugyanúgy hasonlítja össze. Hagyja üresen a tartalmat, hogy a megoldásból vegye. CodeLab runner szükséges.';
+$string['testpartial'] = '{$a->number}. teszt: {$a->percent}%-ban helyes';
 $string['testpassed'] = '{$a}. teszt: sikeres';
 $string['testresult'] = 'Várt eredmény';
 $string['tests'] = 'Tesztek';

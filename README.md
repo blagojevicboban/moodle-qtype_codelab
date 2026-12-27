@@ -59,6 +59,7 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
   - **numbers with a tolerance**: word by word, numbers may differ by the tolerance (absolute, or relative to the larger
     number; 0.001 by default), so `3.14159` matches `3.1416`;
   - **regular expression**: the expected output of each test is a PCRE pattern that must match the whole output;
+  - **checker script**: a function of yours says how right the output is, see [Checker script](#checker-script);
 - an **output file** of a test: its name and expected content; the test passes when the output and the file the program
   wrote are both right (compared in the same way). An empty content is filled in from the solution. Only for programs
   graded on the CodeLab runner (not SQL or HTML), since Jobe returns no files;
@@ -70,6 +71,30 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
 - whether typing help is turned off, for tests.
 
 A question without tests is graded by the teacher.
+
+## Checker script
+
+For tasks with more than one right output (any topological order, any shortest path) and for a part of the mark, choose
+*Checker script* in *Comparing the output* and write a function in Python or JavaScript:
+
+```python
+def check(stdin, actual, expected):
+    want = sorted(expected.split())
+    got = sorted(actual.split())
+    if len(got) != len(want):
+        return 0, f"Print {len(want)} numbers."
+    right = sum(a == b for a, b in zip(got, want))
+    return right / len(want), f"{right} of {len(want)} numbers are right"
+```
+
+- It returns `True` or `False`, a number from 0 to 1 (the part of the weight of the test), or a number and a message for
+  the student (plain text, up to 500 characters). In JavaScript the number and the message are an array.
+- It runs once for all tests, after the student's program and apart from it, for at most 5 seconds of CPU time. The
+  output of the student is only data: do not pass it to `eval`.
+- Only programs that end normally are checked. Tests with assertions work as before, and an output file is compared as text.
+- Students never see the script. They see its messages for the visible tests, also at *Run the tests*.
+- When the script fails (an exception, no number, too much time), the teacher grades the answer and sees why in the review.
+- Not for SQL and HTML/CSS/JS. Each new answer uses one more run on the server.
 
 ## The student
 

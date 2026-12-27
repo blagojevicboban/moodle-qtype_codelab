@@ -23,6 +23,7 @@
  */
 
 use qtype_codelab\local\blanks;
+use qtype_codelab\local\checker;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\gaps;
@@ -59,7 +60,7 @@ class qtype_codelab extends question_type {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
-            'lockframe', 'bugsafe', 'predict'];
+            'lockframe', 'bugsafe', 'predict', 'checker', 'checkerlang'];
     }
 
     /**
@@ -195,8 +196,13 @@ class qtype_codelab extends question_type {
             $question = self::prepare_predict($question);
             $tests = self::predict_tests($tests);
         }
+        if (checker::of($question)) {
+            // The script may check a program without input and without an expected output.
+            $tests = $tests ?: grader::decode_tests('[{}]');
+        }
         $question->tests = json_encode(self::fill_expected($question, $tests, null, $files));
-        foreach (['prefix', 'suffix', 'template', 'solution', 'distractors'] as $field) {
+        $question->checkerlang = checker::language($question->checkerlang ?? '');
+        foreach (['prefix', 'suffix', 'template', 'solution', 'distractors', 'checker'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
         }
         foreach (['showtests', 'noassist', 'nopaste', 'parsons', 'aihints', 'lockframe'] as $field) {
@@ -356,11 +362,13 @@ class qtype_codelab extends question_type {
      *
      * @param array $data data of the editing form
      * @param grader|null $grader
+     * @param checker|null $checker the checker script of the form, when the outputs are checked with one
      * @return array ['compile' => compiler message or null, 'failed' => [form index of the test => output]]; nothing
-     *     failed when there is no solution or Jobe could not run it
+     *     failed when there is no solution or Jobe could not run it; also 'checker' => why the checker script does not work
      */
-    public static function check_solution(array $data, ?grader $grader = null): array {
+    public static function check_solution(array $data, ?grader $grader = null, ?checker $checker = null): array {
         $none = ['compile' => null, 'failed' => []];
+        $checker = $checker ?? checker::of((object) $data);
         if (trim((string) ($data['solution'] ?? '')) === '') {
             return $none;
         }
@@ -372,13 +380,17 @@ class qtype_codelab extends question_type {
             // An output file without its expected text is filled from the solution when saving: nothing to check.
             $outexpected = grader::unix((string) ($data['testoutexpected'][$i] ?? ''));
             $outfile = $outexpected === '' ? '' : trim((string) ($data['testoutfile'][$i] ?? ''));
-            if ($expected !== '' || $outfile !== '' || \qtype_codelab\local\unittest::is_unit_test($lang, $tcode)) {
+            $byscript = $checker && trim($stdin . $tcode . ($data['testargs'][$i] ?? '')) !== '';
+            if ($expected !== '' || $outfile !== '' || $byscript || \qtype_codelab\local\unittest::is_unit_test($lang, $tcode)) {
                 $tests[$i] = ['outfile' => $outfile, 'outexpected' => $outexpected,
                     'stdin' => grader::unix((string) $stdin), 'expected' => $expected,
                     'code' => $tcode, 'hidden' => false, 'weight' => 1.0,
                     'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i]),
                     'args' => rtrim(grader::unix((string) ($data['testargs'][$i] ?? '')), "\n")];
             }
+        }
+        if (!$tests && $checker) {
+            $tests = grader::decode_tests('[{}]');
         }
         if (!$tests) {
             return $none;
@@ -400,6 +412,18 @@ class qtype_codelab extends question_type {
             (string) ($data['compiler'] ?? ''),
             (string) ($data['std'] ?? '')
         );
+        if ($checker) {
+            // An empty expected output is taken from the solution when saving.
+            $cases = array_values($tests);
+            foreach ($cases as $n => $tc) {
+                $cases[$n]['expected'] = $tc['expected'] === '' && checker::judges($lang, $tc)
+                    ? ($results[$n]['got'] ?? '') : $tc['expected'];
+            }
+            $results = $checker->apply($lang, $cases, $results);
+            if ($results[0]['status'] === checker::FAILED) {
+                return ['checker' => (string) $results[0]['stderr']] + $none;
+            }
+        }
         // A server that is down must not keep the teacher from saving.
         if (grader::sandbox_failed($results)) {
             return $none;
@@ -426,10 +450,23 @@ class qtype_codelab extends question_type {
                     ? get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])
                     : get_string('outfilename', 'qtype_codelab', $tc['outfile']) . "\n" . $r['file'];
             } else {
-                $failed[$i] = $r['got'];
+                $failed[$i] = isset($r['fraction']) ? rtrim($r['got']) . "\n" . self::verdict_text($r) : $r['got'];
             }
         }
         return ['compile' => null, 'failed' => $failed];
+    }
+
+    /**
+     * What a checker script said about a test that is not fully right.
+     *
+     * @param array $result
+     * @return string empty without a checker script
+     */
+    public static function verdict_text(array $result): string {
+        if (!isset($result['fraction'])) {
+            return '';
+        }
+        return trim(checker::percent((float) $result['fraction']) . '% ' . ($result['message'] ?? ''));
     }
 
     /**
@@ -440,6 +477,10 @@ class qtype_codelab extends question_type {
      */
     public static function comparison($data): string {
         if (isset($data->comparison) && in_array($data->comparison, grader::COMPARISONS, true)) {
+            // SQL and HTML have no checker script.
+            if ($data->comparison === 'checker' && in_array($data->language ?? '', checker::NOT_FOR, true)) {
+                return 'spaces';
+            }
             return $data->comparison;
         }
         return isset($data->ignorespaces) && empty($data->ignorespaces) ? 'exact' : 'spaces';
@@ -527,6 +568,8 @@ class qtype_codelab extends question_type {
         $question->showtests = !empty($questiondata->options->showtests);
         $question->comparison = self::comparison($questiondata->options);
         $question->tolerance = self::tolerance($questiondata->options->tolerance ?? null);
+        $question->checker = (string) ($questiondata->options->checker ?? '');
+        $question->checkerlang = checker::language($questiondata->options->checkerlang ?? '');
         $question->cputime = self::limit($questiondata->options->cputime ?? 0);
         $question->memorylimit = self::limit($questiondata->options->memorylimit ?? 0);
         $question->noassist = !empty($questiondata->options->noassist);
