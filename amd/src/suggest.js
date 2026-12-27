@@ -114,7 +114,7 @@ const ask = async(region, state, mode) => {
         const result = await Ajax.call([{methodname: 'qtype_codelab_suggest_tests', args: {
             contextid: Number(region.dataset.contextid), mode, language: field('language'), questiontext: questionText(),
             solution: field('solution'), prefix: field('prefix'), suffix: field('suffix'), files: files(),
-            generator: field('generator'),
+            generator: field('generator'), params: field('params'), seed: Number(field('paramseed')) || 1,
         }}])[0];
         state.items = result.items;
         state.message = result.message;
@@ -153,7 +153,9 @@ const add = async(region, state) => {
         status.textContent = await getString('suggestnoroom', 'qtype_codelab', chosen.length - free.length);
         return;
     }
-    chosen.forEach((item, n) => fill(free[n], item));
+    // With parameters the output differs from variant to variant: it stays empty and is computed for each at the save.
+    const variants = field('params').trim() !== '';
+    chosen.forEach((item, n) => fill(free[n], variants ? {...item, expected: ''} : item));
     status.textContent = await getString('suggestadded', 'qtype_codelab', chosen.length);
 };
 

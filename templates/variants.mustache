@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_codelab/variants
+
+    The variants of a question with parameters, in its form.
+
+    Context variables required for this template:
+    * error - what is wrong with the parameters, empty otherwise
+    * names - names of the parameters
+    * rows - variants, each with number and values in the order of the names
+    * hasrows - there are variants
+    * undeclared - marks in the question that are not parameters, empty without them
+
+    Example context (json):
+    {
+        "error": "",
+        "names": ["k", "op"],
+        "hasrows": true,
+        "rows": [{"number": 1, "values": ["7", "+"]}, {"number": 2, "values": ["3", "-"]}],
+        "undeclared": ""
+    }
+}}
+{{#error}}<div class="text-danger" role="alert">{{error}}</div>{{/error}}
+{{#hasrows}}
+<div class="table-responsive">
+    <table class="table table-sm w-auto mb-2">
+        <thead><tr><th scope="col">#</th>{{#names}}<th scope="col">{{.}}</th>{{/names}}</tr></thead>
+        <tbody>
+            {{#rows}}<tr><th scope="row">{{number}}</th>{{#values}}<td><code>{{.}}</code></td>{{/values}}</tr>{{/rows}}
+        </tbody>
+    </table>
+</div>
+<button type="button" class="btn btn-secondary btn-sm" data-action="params-new">{{#str}}params_newvalues, qtype_codelab{{/str}}</button>
+{{/hasrows}}
+{{#undeclared}}<div class="small text-muted mt-2">{{#str}}params_undeclared, qtype_codelab{{/str}} <code>{{undeclared}}</code></div>{{/undeclared}}

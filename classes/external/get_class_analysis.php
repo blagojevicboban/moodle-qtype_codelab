@@ -22,6 +22,7 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use qtype_codelab\local\grader;
+use qtype_codelab\local\params;
 use qtype_codelab\local\similarity;
 
 /**
@@ -113,14 +114,16 @@ class get_class_analysis extends external_api {
             if ((int) $a['questionid'] !== $questionid) {
                 continue;
             }
-            if ($cache->get($question->results_key($a['answer'])) === false) {
+            // With parameters every answer is run on the tests of its own variant.
+            $own = $question->for_values($a['values'] ?? []);
+            if ($cache->get($own->results_key($a['answer'])) === false) {
                 if ($budget <= 0) {
                     $out['pending']++;
                     continue;
                 }
                 $budget--;
             }
-            $results = $question->test_results(['answer' => $a['answer']]);
+            $results = $own->test_results(['answer' => $a['answer']]);
             if (!$results || grader::sandbox_failed($results)) {
                 $out['unchecked']++;
                 continue;
@@ -147,6 +150,7 @@ class get_class_analysis extends external_api {
                     $passed[$i]++;
                 } else if ($r['status'] === 'ok') {
                     $got = \core_text::substr(rtrim((string) $r['got']), 0, self::MAX_TEXT);
+                    $got = empty($a['values']) ? $got : '[' . params::label($a['values']) . '] ' . $got;
                     $wrong[$i][$got] = ($wrong[$i][$got] ?? 0) + 1;
                 }
             }
@@ -158,12 +162,16 @@ class get_class_analysis extends external_api {
         }
         $out['messages'] = self::top($messages);
         $submissions = [];
+        $templates = [];
         foreach ($answers as $uid => $a) {
             if ((int) $a['questionid'] === $questionid) {
                 $submissions[] = ['name' => $names[(int) $uid] ?? ('#' . $uid), 'code' => (string) $a['answer']];
+                $templates[params::apply($question->template, $a['values'] ?? [])] = true;
             }
         }
-        $out['similar'] = similarity::find_pairs($submissions, (string) $question->language, (string) $question->template);
+        // The starting code does not count as similar, with the values each student got.
+        $given = implode("\n", array_keys($templates));
+        $out['similar'] = similarity::find_pairs($submissions, (string) $question->language, $given);
         return $out;
     }
 

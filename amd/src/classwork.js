@@ -131,6 +131,8 @@ export const drawAnswers = (host, answers, s, names) => {
             badge.classList.add('qtype_codelab-class-zero');
         }
         head.append(badge);
+        // The values this student got in a question with parameters.
+        const variant = a.variant ? [el('div', 'qtype_codelab-class-variant small text-muted', a.variant)] : [];
         const lines = a.code.split('\n');
         const code = el('pre', 'qtype_codelab-class-code', lines.slice(0, CARD_LINES).join('\n') +
             (lines.length > CARD_LINES ? '\n...' : ''));
@@ -148,7 +150,7 @@ export const drawAnswers = (host, answers, s, names) => {
                 }
             });
         }
-        card.append(head, code);
+        card.append(head, ...variant, code);
         grid.append(card);
     });
     host.append(grid);

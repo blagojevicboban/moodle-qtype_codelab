@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="question/type/codelab/db" VERSION="2026122701" COMMENT="XMLDB file for Moodle question/type/codelab"
+<XMLDB PATH="question/type/codelab/db" VERSION="2026122704" COMMENT="XMLDB file for Moodle question/type/codelab"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
 >
@@ -39,6 +39,8 @@
         <FIELD NAME="predict" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a Predict the output question: the student reads the template and writes what it prints."/>
         <FIELD NAME="checker" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Checker script of the teacher for the comparison checker: a function check(stdin, actual, expected)."/>
         <FIELD NAME="checkerlang" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="python" SEQUENCE="false" COMMENT="Language of the checker script: python or javascript."/>
+        <FIELD NAME="params" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Parameters as the teacher wrote them: names with ranges or lists of values, one per line."/>
+        <FIELD NAME="variants" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON of the variants of a question with parameters: seed, count, rows with the values and the outputs of the solution."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

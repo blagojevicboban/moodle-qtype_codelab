@@ -21,6 +21,7 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use qtype_codelab\local\params;
 
 /**
  * Class work of a CodeLab question in a quiz: the last answer of every student (newest first, with the grade), for a
@@ -69,7 +70,8 @@ class get_class_answers extends external_api {
                 continue;
             }
             $out[] = ['userid' => (int) $userid, 'fullname' => fullname($user), 'code' => $a['answer'],
-                'timemodified' => $a['time'], 'fraction' => $a['fraction'] ?? -1.0];
+                'timemodified' => $a['time'], 'fraction' => $a['fraction'] ?? -1.0,
+                'variant' => params::label($a['values'])];
         }
         return ['answers' => $out];
     }
@@ -79,7 +81,8 @@ class get_class_answers extends external_api {
      *
      * @param int $cmid
      * @param int $slot
-     * @return array userid => ['questionid', 'answer', 'time', 'fraction' (null when not graded)]
+     * @return array userid => ['questionid', 'answer', 'time', 'fraction' (null when not graded), 'values' (of the
+     *     parameters of the question, empty without them)]
      */
     public static function answers(int $cmid, int $slot): array {
         global $DB;
@@ -148,7 +151,7 @@ class get_class_answers extends external_api {
      * The last saved answer, its time and the last grade of question attempts.
      *
      * @param int[] $qaids
-     * @return array qaid => ['answer' => ?string, 'time' => int, 'fraction' => ?float]
+     * @return array qaid => ['answer' => ?string, 'time' => int, 'fraction' => ?float, 'values' => array]
      */
     protected static function last_answers(array $qaids): array {
         global $DB;
@@ -156,16 +159,19 @@ class get_class_answers extends external_api {
         foreach (array_chunk($qaids, 500) as $chunk) {
             [$insql, $inparams] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED);
             $steps = $DB->get_recordset_sql(
-                "SELECT qas.id, qas.questionattemptid, qas.fraction, qas.timecreated, qasd.value
+                "SELECT qas.id, qas.questionattemptid, qas.fraction, qas.timecreated, qasd.name, qasd.value
                    FROM {question_attempt_steps} qas
-              LEFT JOIN {question_attempt_step_data} qasd ON qasd.attemptstepid = qas.id AND qasd.name = :name
+              LEFT JOIN {question_attempt_step_data} qasd ON qasd.attemptstepid = qas.id AND qasd.name IN (:name, :params)
                   WHERE qas.questionattemptid {$insql}
                ORDER BY qas.questionattemptid, qas.sequencenumber",
-                ['name' => 'answer'] + $inparams
+                ['name' => 'answer', 'params' => '_params'] + $inparams
             );
             foreach ($steps as $step) {
-                $f = $found[$step->questionattemptid] ?? ['answer' => null, 'time' => 0, 'fraction' => null];
-                if ($step->value !== null) {
+                $f = $found[$step->questionattemptid] ?? ['answer' => null, 'time' => 0, 'fraction' => null,
+                    'values' => []];
+                if ($step->name === '_params') {
+                    $f['values'] = (array) json_decode((string) $step->value, true);
+                } else if ($step->value !== null) {
                     $f['answer'] = (string) $step->value;
                     $f['time'] = (int) $step->timecreated;
                 }
@@ -192,6 +198,7 @@ class get_class_answers extends external_api {
                 'code' => new external_value(PARAM_RAW, 'The program'),
                 'timemodified' => new external_value(PARAM_INT, 'When the answer was saved'),
                 'fraction' => new external_value(PARAM_FLOAT, 'Grade from 0 to 1, -1 when not graded yet'),
+                'variant' => new external_value(PARAM_RAW, 'Values of the parameters, for example k = 7', VALUE_DEFAULT, ''),
             ])),
         ]);
     }

@@ -29,6 +29,7 @@ use qtype_codelab\local\findbug;
 use qtype_codelab\local\gaps;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
+use qtype_codelab\local\params;
 use qtype_codelab\local\predict_question;
 use qtype_codelab\local\question_jobe;
 
@@ -46,6 +47,12 @@ require_once($CFG->dirroot . '/question/type/codelab/question.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_codelab extends question_type {
+    /** @var grader|null set by tests: runs the solution for the variants */
+    public static $variantgrader = null;
+
+    /** @var array outputs of the solution for variants in this request, so that a save does not run them again */
+    protected static $variantcache = [];
+
     /** Languages in the order they are offered. */
     const LANGUAGES = ['c', 'cpp', 'python', 'java', 'csharp', 'javascript', 'pascal', 'php', 'mysql',
         'typescript', 'bash', 'go', 'rust', 'r', 'ruby', 'lua', 'kotlin', 'perl', 'octave',
@@ -60,7 +67,8 @@ class qtype_codelab extends question_type {
         return ['qtype_codelab_options', 'language', 'template', 'solution', 'prefix', 'suffix', 'tests', 'showtests',
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
-            'lockframe', 'bugsafe', 'predict', 'checker', 'checkerlang'];
+            'lockframe', 'bugsafe', 'predict', 'checker', 'checkerlang',
+            'params', 'variants'];
     }
 
     /**
@@ -194,13 +202,21 @@ class qtype_codelab extends question_type {
         $question->predict = self::is_predict($question) ? 1 : 0;
         if ($question->predict) {
             $question = self::prepare_predict($question);
-            $tests = self::predict_tests($tests);
         }
-        if (checker::of($question)) {
-            // The script may check a program without input and without an expected output.
-            $tests = $tests ?: grader::decode_tests('[{}]');
+        $tests = self::needed_tests($question, $tests);
+        $question->params = trim(grader::unix((string) ($question->params ?? '')));
+        if ($question->params === '') {
+            $question->variants = '';
+            $question->tests = json_encode(self::fill_expected($question, $tests, null, $files));
+        } else {
+            // The outputs differ from variant to variant, so they are kept with the variants and not in the tests.
+            $made = self::make_variants($question, $tests, $files);
+            if ($made['error'] !== '') {
+                return (object) ['error' => $made['error']];
+            }
+            $question->variants = json_encode($made['variants']);
+            $question->tests = json_encode($tests);
         }
-        $question->tests = json_encode(self::fill_expected($question, $tests, null, $files));
         $question->checkerlang = checker::language($question->checkerlang ?? '');
         foreach (['prefix', 'suffix', 'template', 'solution', 'distractors', 'checker'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
@@ -240,6 +256,94 @@ class qtype_codelab extends question_type {
     }
 
     /**
+     * The variants of a question with parameters, with the outputs of the solution.
+     *
+     * @param stdClass $question form data, or imported data with variants
+     * @param array $tests decoded tests
+     * @param array $files decoded input files
+     * @return array ['variants' => array to save, 'error' => why there are none, empty otherwise]
+     */
+    public static function make_variants($question, array $tests, array $files): array {
+        $parsed = params::parse($question->params);
+        if ($parsed['badline'] || !$parsed['groups']) {
+            return ['variants' => [], 'error' => get_string('params_badline', 'qtype_codelab', $parsed['badline'] ?: 1)];
+        }
+        $imported = !isset($question->variantcount) && !empty($question->variants);
+        $saved = params::decode($imported ? $question->variants : '');
+        $seed = $imported ? $saved['seed'] : max(1, (int) ($question->paramseed ?? 1));
+        $count = $imported ? $saved['count'] : params::count($question->variantcount ?? 0);
+        $names = params::names($parsed['groups']);
+        $known = fn($row) => !array_diff($names, array_keys($row['values']));
+        if ($saved['rows'] && count(array_filter($saved['rows'], $known)) === count($saved['rows'])) {
+            // An import brings its outputs: nothing is run.
+            return ['variants' => $saved, 'error' => ''];
+        }
+        $rows = [];
+        foreach (params::pick($parsed['groups'], $seed, $count) as $n => $values) {
+            $row = self::variant_outputs($question, $tests, $files, $values);
+            if ($row['error'] !== '') {
+                return ['variants' => [], 'error' => self::variant_label($n, $values) . ': '
+                    . get_string('params_nooutput', 'qtype_codelab', $row['error'])];
+            }
+            unset($row['error']);
+            $rows[] = $row;
+        }
+        return ['variants' => ['seed' => $seed, 'count' => $count, 'rows' => $rows], 'error' => ''];
+    }
+
+    /**
+     * The outputs of the solution for one variant, for the tests without an expected output.
+     *
+     * @param stdClass $question form data
+     * @param array $tests decoded tests, with the marks
+     * @param array $files decoded input files, with the marks
+     * @param array $values
+     * @return array ['values', 'expected' => index of the test => output, 'files' => index => output file, 'error' => why
+     *     an output is not known, empty otherwise]
+     */
+    public static function variant_outputs($question, array $tests, array $files, array $values): array {
+        $data = (object) params::apply_form((array) $question, $values);
+        $tests = params::apply_tests($tests, $values);
+        $files = params::apply_files($files, $values);
+        $limits = [$data->cputime ?? 0, $data->memorylimit ?? 0, $data->compiler ?? '', $data->std ?? ''];
+        $key = sha1(json_encode([$data->language ?? '', $data->prefix ?? '', $data->solution ?? '', $data->suffix ?? '',
+            self::comparison($data), $tests, $files, $limits]));
+        if (isset(self::$variantcache[$key])) {
+            return ['values' => $values] + self::$variantcache[$key];
+        }
+        $error = '';
+        $filled = self::fill_expected($data, $tests, self::$variantgrader, $files, $error);
+        if ($error === '' && $tests === self::predict_tests([]) && $filled[0]['expected'] === '' && !checker::of($data)) {
+            // The only test would pass for a program that does nothing.
+            $error = get_string('nooutput', 'tiny_codelab');
+        }
+        $row = ['expected' => [], 'files' => [], 'error' => $error];
+        foreach ($filled as $i => $tc) {
+            if ($tests[$i]['expected'] === '' && $tc['expected'] !== '') {
+                $row['expected'][$i] = $tc['expected'];
+            }
+            if (($tests[$i]['outexpected'] ?? '') === '' && ($tc['outexpected'] ?? '') !== '') {
+                $row['files'][$i] = $tc['outexpected'];
+            }
+        }
+        if ($error === '' && self::$variantgrader === null) {
+            self::$variantcache[$key] = $row;
+        }
+        return ['values' => $values] + $row;
+    }
+
+    /**
+     * The name of a variant for the teacher.
+     *
+     * @param int $n index of the variant, from 0
+     * @param array $values
+     * @return string
+     */
+    public static function variant_label(int $n, array $values): string {
+        return get_string('params_variant', 'qtype_codelab', ['number' => $n + 1, 'values' => params::label($values)]);
+    }
+
+    /**
      * Whether form data or saved options are a Predict the output question: it needs a program, and it is not a Parsons
      * problem, Find the bug or a question in a language without a printed output.
      *
@@ -275,6 +379,21 @@ class qtype_codelab extends question_type {
         return $tests ?: grader::decode_tests('[{}]');
     }
 
+    /**
+     * The tests of the form, or one empty test when a question without tests is still run: Predict the output, a checker
+     * script (it may check a program without input and without an expected output), and parameters with a solution (its
+     * output differs from variant to variant, so the teacher cannot write it).
+     *
+     * @param stdClass $question form data
+     * @param array $tests decoded tests
+     * @return array
+     */
+    public static function needed_tests($question, array $tests): array {
+        $computed = trim((string) ($question->params ?? '')) !== '' && trim((string) ($question->solution ?? '')) !== '';
+        $run = self::is_predict($question) || checker::of($question) || $computed;
+        return $run ? self::predict_tests($tests) : $tests;
+    }
+
     #[\Override]
     public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
         // This type exports no answers, which the parent expects.
@@ -299,6 +418,7 @@ class qtype_codelab extends question_type {
     public function get_question_options($question) {
         $result = parent::get_question_options($question);
         $question->options->testlist = grader::decode_tests($question->options->tests ?? '');
+        $question->options->variantlist = params::decode($question->options->variants ?? '');
         $question->options->filelist = grader::decode_files($question->options->files ?? '');
         return $result;
     }
@@ -310,9 +430,17 @@ class qtype_codelab extends question_type {
      * @param array $tests decoded tests
      * @param grader|null $grader
      * @param array|null $files decoded input files (null to read from $question)
+     * @param string|null $error set to the first reason why an output is not known, empty when all are
      * @return array tests
      */
-    public static function fill_expected($question, array $tests, ?grader $grader = null, ?array $files = null): array {
+    public static function fill_expected(
+        $question,
+        array $tests,
+        ?grader $grader = null,
+        ?array $files = null,
+        ?string &$error = null
+    ): array {
+        $error = '';
         $lang = (string) ($question->language ?? 'c');
         $nooutput = fn($tc) => $tc['expected'] === ''
             && !\qtype_codelab\local\unittest::is_unit_test($lang, $tc['code'] ?? '');
@@ -342,6 +470,13 @@ class qtype_codelab extends question_type {
         );
         $regex = self::comparison($question) === 'regex';
         foreach ($missing as $n => $i) {
+            if ($error === '' && ($results[$n]['status'] ?? '') !== 'ok') {
+                $status = (string) ($results[$n]['status'] ?? 'error');
+                $error = trim(get_string('status_' . $status, 'tiny_codelab') . "\n" . ($results[$n]['cmpinfo'] ?? '') . "\n"
+                    . ($results[$n]['stderr'] ?? ''));
+            } else if ($error === '' && $nofile($tests[$i]) && !isset($results[$n]['file'])) {
+                $error = get_string('outfilemissing', 'qtype_codelab', $tests[$i]['outfile']);
+            }
             if (($results[$n]['status'] ?? '') === 'ok') {
                 // For the comparison regex the output becomes a pattern that matches only itself.
                 $pattern = fn(string $got) => $regex ? preg_quote(grader::normalise($got, true)) : $got;
@@ -597,5 +732,6 @@ class qtype_codelab extends question_type {
         }
         $question->compiler = (string) ($questiondata->options->compiler ?? '');
         $question->std = (string) ($questiondata->options->std ?? '');
+        $question->variants = params::decode($questiondata->options->variants ?? '')['rows'];
     }
 }

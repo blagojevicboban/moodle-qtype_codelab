@@ -238,6 +238,18 @@ $string['orderresult'] = '正しい位置にある行: {$a->total} 行中 {$a->p
 $string['outfilemissing'] = 'プログラムはファイル {$a} を書き出しませんでした。';
 $string['outfilename'] = 'ファイル {$a}';
 $string['outfileneedsrunner'] = '出力ファイルを確認できるのは、この言語のプログラムが CodeLab runner で採点される場合だけです（SQL と HTML は対象外）。';
+$string['params'] = 'パラメータ';
+$string['params_badline'] = '{$a} 行目が正しくありません。例: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80';
+$string['params_clear'] = 'バリアントごとに計算するには、期待される出力を空のままにしてください。';
+$string['params_count'] = 'バリアントの数';
+$string['params_help'] = '学生ごとに異なる値を与えます。1行に1つのパラメータを書き、問題文、コード、テストに {{k}} を入れてください。範囲、値の一覧、または組になる値: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80。期待される出力は空のままにしてください。解答がバリアントごとに計算します。';
+$string['params_newvalues'] = '新しい値';
+$string['params_nooutput'] = '期待される出力を計算できなかったため、問題は保存されていません。{$a}';
+$string['params_regrade'] = '問題の新しいバージョンには、この受験の値を持つバリアントがありません。';
+$string['params_toomany'] = '{$a->variants} 個のバリアントと {$a->tests} 個のテストで、解答の実行は {$a->runs} 回になります。上限は {$a->max} 回です。バリアントまたはテストを減らしてください。';
+$string['params_undeclared'] = '次の印はパラメータではないため、そのまま残ります:';
+$string['params_unused'] = '問題で使われていません: {$a}';
+$string['params_variant'] = 'バリアント {$a->number} ({$a->values})';
 $string['parsons'] = 'パーソンズ問題';
 $string['parsons_help'] = '学生はプログラムを自分で書く代わりに、シャッフルされた解答例の行（およびダミー行）を正しい順序に並べ替えます（Pythonでは適切なインデントも設定します）。組み立てたプログラムは通常通りテストで採点されます。';
 $string['parsons_label'] = '解答例の行を正しい順序に並べ替えて解答する';

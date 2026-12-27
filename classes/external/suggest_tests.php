@@ -22,6 +22,7 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use qtype_codelab\local\grader;
+use qtype_codelab\local\params;
 use qtype_codelab\local\suggest;
 
 /**
@@ -50,6 +51,8 @@ class suggest_tests extends external_api {
             'files' => new external_value(PARAM_RAW, 'Input files as JSON [{name, text}]', VALUE_DEFAULT, '[]'),
             'generator' => new external_value(PARAM_RAW, 'Generator of inputs in Python (mode random)', VALUE_DEFAULT, ''),
             'count' => new external_value(PARAM_INT, 'Random inputs', VALUE_DEFAULT, suggest::RANDOM),
+            'params' => new external_value(PARAM_RAW, 'Parameters of the question', VALUE_DEFAULT, ''),
+            'seed' => new external_value(PARAM_INT, 'Seed of the variants', VALUE_DEFAULT, 1),
         ]);
     }
 
@@ -66,6 +69,8 @@ class suggest_tests extends external_api {
      * @param string $files
      * @param string $generator
      * @param int $count
+     * @param string $params parameters of the question: the solution runs with the values of the first variant
+     * @param int $seed
      * @return array
      */
     public static function execute(
@@ -78,11 +83,13 @@ class suggest_tests extends external_api {
         string $suffix = '',
         string $files = '[]',
         string $generator = '',
-        int $count = suggest::RANDOM
+        int $count = suggest::RANDOM,
+        string $params = '',
+        int $seed = 1
     ): array {
         global $USER, $CFG;
         require_once($CFG->dirroot . '/question/type/codelab/questiontype.php');
-        $params = self::validate_parameters(self::execute_parameters(), compact(
+        $given = compact(
             'contextid',
             'mode',
             'language',
@@ -92,8 +99,11 @@ class suggest_tests extends external_api {
             'suffix',
             'files',
             'generator',
-            'count'
-        ));
+            'count',
+            'params',
+            'seed'
+        );
+        $params = self::validate_parameters(self::execute_parameters(), $given);
         $context = \context::instance_by_id($params['contextid']);
         self::validate_context($context);
         if (!has_any_capability(['moodle/question:add', 'moodle/question:editmine', 'moodle/question:editall'], $context)) {
@@ -103,7 +113,8 @@ class suggest_tests extends external_api {
             return ['items' => [], 'message' => get_string('suggestnosolution', 'qtype_codelab')];
         }
         $q = (object) ['language' => $params['language'], 'solution' => $params['solution'], 'prefix' => $params['prefix'],
-            'suffix' => $params['suffix'], 'files' => grader::decode_files($params['files'])];
+            'suffix' => $params['suffix'], 'files' => grader::decode_files($params['files']),
+            'values' => params::pick(params::parse($params['params'])['groups'], $params['seed'], 1)[0] ?? []];
         if ($params['mode'] === 'random') {
             return self::random($q, $params['generator'], $params['count']);
         }

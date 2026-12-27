@@ -69,6 +69,17 @@ class bulk_checker {
      * @return array ['status' => one of STATUSES, 'passed' => int, 'total' => int, 'detail' => compiler message or '']
      */
     public static function check(\qtype_codelab_question $question): array {
+        if ($question->variants && !$question->values) {
+            // With parameters every variant is checked, up to the first that is not right.
+            foreach ($question->variants as $n => $row) {
+                $result = self::check($question->for_values($row['values']));
+                if ($result['status'] !== 'ok') {
+                    $label = \qtype_codelab::variant_label($n, $row['values']);
+                    return ['detail' => trim($label . "\n" . $result['detail'])] + $result;
+                }
+            }
+            return $result;
+        }
         $total = count($question->tests);
         $result = ['status' => 'ok', 'passed' => 0, 'total' => $total, 'detail' => ''];
         if (!$question->has_tests()) {

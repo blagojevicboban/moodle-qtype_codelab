@@ -26,6 +26,7 @@ use qtype_codelab\local\blanks;
 use qtype_codelab\local\checker;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
+use qtype_codelab\local\params;
 use qtype_codelab\local\question_jobe;
 
 /**
@@ -68,6 +69,8 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         $mform->addElement('select', 'std', get_string('standard', 'tiny_codelab'), $stdoptions);
         $mform->setAdvanced('std');
+
+        $this->add_params($mform);
 
         // The module qtype_codelab/edit turns these fields into code editors (found by their ids).
         $code = ['rows' => 10, 'cols' => 80, 'spellcheck' => 'false'];
@@ -422,6 +425,33 @@ class qtype_codelab_edit_form extends question_edit_form {
     }
 
     /**
+     * Parameters: every student gets a variant with other values. The module qtype_codelab/params shows the variants.
+     *
+     * @param MoodleQuickForm $mform
+     */
+    protected function add_params($mform): void {
+        global $PAGE;
+        $mform->addElement(
+            'textarea',
+            'params',
+            get_string('params', 'qtype_codelab'),
+            ['rows' => 3, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
+        );
+        $mform->setType('params', PARAM_RAW);
+        $mform->addHelpButton('params', 'params', 'qtype_codelab');
+        $counts = range(2, params::MAX_VARIANTS);
+        $mform->addElement('select', 'variantcount', get_string('params_count', 'qtype_codelab'), array_combine($counts, $counts));
+        $mform->setDefault('variantcount', params::VARIANTS);
+        $mform->hideIf('variantcount', 'params', 'eq', '');
+        $mform->addElement('hidden', 'paramseed', 1);
+        $mform->setType('paramseed', PARAM_INT);
+        $mform->addElement('static', 'paramsvariants', '', \html_writer::div('', 'qtype_codelab-variants', [
+            'data-region' => 'params-variants', 'data-contextid' => $this->context->id,
+        ]));
+        $PAGE->requires->js_call_amd('qtype_codelab/params', 'init');
+    }
+
+    /**
      * Put the saved tests into the repeated fields.
      *
      * @param stdClass $question
@@ -434,6 +464,10 @@ class qtype_codelab_edit_form extends question_edit_form {
         $question->rulesforbid = implode(', ', $rules['forbid']);
         $question->rulesrequire = implode(', ', $rules['require']);
         $question->rulespenalty = $rules['penalty'];
+        if (!empty($question->options->variantlist['rows'])) {
+            $question->variantcount = $question->options->variantlist['count'];
+            $question->paramseed = $question->options->variantlist['seed'];
+        }
         foreach ($question->options->filelist ?? [] as $i => $file) {
             $question->filename[$i] = $file['name'];
             $question->filetext[$i] = $file['text'];
@@ -620,21 +654,11 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
 
         // The solution must pass the tests; it runs on Jobe only when the rest of the form is right.
+        if (trim((string) ($data['params'] ?? '')) !== '') {
+            return $errors + $this->params_errors($data, $predict, $hassolution, (bool) $errors);
+        }
         if (!$errors && empty($data['savefailing'])) {
-            $check = qtype_codelab::check_solution($data) + $this->check_script($data, $hassolution);
-            if (isset($check['checker'])) {
-                $errors['checker'] = get_string('checker_error', 'qtype_codelab', s($check['checker']));
-            }
-            if ($check['compile'] !== null) {
-                $errors[$predict ? 'template' : 'solution'] = get_string(
-                    'solutionnocompile',
-                    'qtype_codelab',
-                    s(core_text::substr($check['compile'], 0, 1000))
-                );
-            }
-            foreach ($check['failed'] as $i => $got) {
-                $errors["testexpected[$i]"] = get_string('solutionfails', 'qtype_codelab', s(core_text::substr($got, 0, 300)));
-            }
+            $errors = $this->solution_errors($data, $predict, $hassolution);
         }
         // Every output must be known: written by the teacher or printed by the program.
         if (!$errors && $predict) {
@@ -645,6 +669,90 @@ class qtype_codelab_edit_form extends question_edit_form {
             }
         }
         return $errors;
+    }
+
+    /**
+     * What is wrong with the solution: it does not compile, does not pass a test, or the checker script does not work.
+     *
+     * @param array $data
+     * @param bool $predict the starting code is the solution
+     * @param bool $hassolution
+     * @return array errors
+     */
+    protected function solution_errors(array $data, bool $predict, bool $hassolution): array {
+        $errors = [];
+        $check = qtype_codelab::check_solution($data) + $this->check_script($data, $hassolution);
+        if (isset($check['checker'])) {
+            $errors['checker'] = get_string('checker_error', 'qtype_codelab', s($check['checker']));
+        }
+        if ($check['compile'] !== null) {
+            $errors[$predict ? 'template' : 'solution'] = get_string(
+                'solutionnocompile',
+                'qtype_codelab',
+                s(core_text::substr($check['compile'], 0, 1000))
+            );
+        }
+        foreach ($check['failed'] as $i => $got) {
+            $errors["testexpected[$i]"] = get_string('solutionfails', 'qtype_codelab', s(core_text::substr($got, 0, 300)));
+        }
+        return $errors;
+    }
+
+    /**
+     * Errors of the parameters. When the rest of the form is right, the solution is checked in every variant, up to the
+     * first one that is not right, and its outputs are kept for the save that follows.
+     *
+     * @param array $data
+     * @param bool $predict
+     * @param bool $hassolution
+     * @param bool $othererrors the form has other errors: nothing is run
+     * @return array errors
+     */
+    protected function params_errors(array $data, bool $predict, bool $hassolution, bool $othererrors): array {
+        $parsed = params::parse($data['params']);
+        if ($parsed['badline'] || !$parsed['groups']) {
+            return ['params' => get_string('params_badline', 'qtype_codelab', $parsed['badline'] ?: 1)];
+        }
+        $unused = params::unused(params::names($parsed['groups']), $data);
+        if ($unused) {
+            $marks = implode(', ', array_map(fn($name) => '{{' . $name . '}}', $unused));
+            return ['params' => get_string('params_unused', 'qtype_codelab', $marks)];
+        }
+        $variants = params::pick($parsed['groups'], max(1, (int) ($data['paramseed'] ?? 1)), (int) ($data['variantcount'] ?? 0));
+        $tests = qtype_codelab::needed_tests((object) $data, qtype_codelab::tests_from_form((object) $data));
+        $runs = count($variants) * count($tests);
+        if ($runs > params::MAX_RUNS) {
+            return ['variantcount' => get_string('params_toomany', 'qtype_codelab', ['variants' => count($variants),
+                'tests' => count($tests), 'runs' => $runs, 'max' => params::MAX_RUNS])];
+        }
+        if ($othererrors) {
+            return [];
+        }
+        core_php_time_limit::raise(600);
+        $files = qtype_codelab::files_from_form((object) $data);
+        foreach ($variants as $n => $values) {
+            $label = s(qtype_codelab::variant_label($n, $values)) . ': ';
+            $own = params::apply_form($data, $values);
+            $errors = empty($data['savefailing']) ? $this->solution_errors($own, $predict, $hassolution) : [];
+            foreach ($errors as $field => $error) {
+                // An output written for one variant is usually wrong in the others.
+                $errors[$field] = $label . $error . (str_starts_with($field, 'testexpected') && $hassolution
+                    ? ' ' . get_string('params_clear', 'qtype_codelab') : '');
+            }
+            if ($errors) {
+                return $errors;
+            }
+            $row = qtype_codelab::variant_outputs((object) $data, $tests, $files, $values);
+            if ($row['error'] !== '') {
+                $reason = s(core_text::substr($row['error'], 0, 1000));
+                return ['params' => $label . get_string('params_nooutput', 'qtype_codelab', $reason)];
+            }
+            $silent = fn($i) => trim($tests[$i]['expected'] . ($row['expected'][$i] ?? '')) === '';
+            if ($predict && array_filter(array_keys($tests), $silent)) {
+                return ['template' => $label . get_string('predict_nooutput', 'qtype_codelab')];
+            }
+        }
+        return [];
     }
 
     /**

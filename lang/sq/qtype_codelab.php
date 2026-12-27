@@ -238,6 +238,18 @@ $string['orderresult'] = 'Rreshta në vendin e duhur: {$a->placed} nga {$a->tota
 $string['outfilemissing'] = 'Programi nuk e shkroi skedarin {$a}.';
 $string['outfilename'] = 'Skedari {$a}';
 $string['outfileneedsrunner'] = 'Një skedar daljeje mund të kontrollohet vetëm kur programet e kësaj gjuhe vlerësohen në CodeLab runner (jo për SQL dhe HTML).';
+$string['params'] = 'Parametrat';
+$string['params_badline'] = 'Rreshti {$a} nuk është i saktë. Shembuj: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80';
+$string['params_clear'] = 'Lëreni bosh daljen e pritur që të llogaritet për çdo variant.';
+$string['params_count'] = 'Numri i varianteve';
+$string['params_help'] = 'Çdo nxënës merr vlera të tjera. Shkruani një parametër për rresht dhe vendosni {{k}} në tekstin e pyetjes, në kod dhe në teste. Një interval, një listë vlerash ose vlera që shkojnë bashkë: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80. Lërini bosh daljet e pritura: zgjidhja i llogarit për çdo variant.';
+$string['params_newvalues'] = 'Vlera të reja';
+$string['params_nooutput'] = 'një dalje e pritur nuk mund të llogaritej, prandaj pyetja nuk u ruajt. {$a}';
+$string['params_regrade'] = 'Versioni i ri i pyetjes nuk ka variant me vlerat e kësaj përpjekjeje.';
+$string['params_toomany'] = '{$a->variants} variante me {$a->tests} teste janë {$a->runs} ekzekutime të zgjidhjes dhe lejohen {$a->max}. Zgjidhni më pak variante ose teste.';
+$string['params_undeclared'] = 'Këto shenja nuk janë parametra dhe mbeten siç janë:';
+$string['params_unused'] = 'Nuk përdoret në pyetje: {$a}';
+$string['params_variant'] = 'Varianti {$a->number} ({$a->values})';
 $string['parsons'] = 'Problemi Parsons';
 $string['parsons_help'] = 'Nxënësit nuk e shkruajnë programin: ata marrin rreshtat e zgjidhjes, të përzier, së bashku me rreshtat shpërqendrues, dhe i vendosin në renditjen e duhur (në Python edhe me zhvendosjen e saktë djathtas). Programi që ndërtojnë vlerësohet me teste si zakonisht.';
 $string['parsons_label'] = 'Përgjigjuni duke vendosur rreshtat e zgjidhjes në renditjen e duhur';

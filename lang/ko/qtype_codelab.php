@@ -238,6 +238,18 @@ $string['orderresult'] = '제자리에 있는 줄: {$a->total}개 중 {$a->place
 $string['outfilemissing'] = '프로그램이 {$a} 파일을 쓰지 않았습니다.';
 $string['outfilename'] = '{$a} 파일';
 $string['outfileneedsrunner'] = '출력 파일은 이 언어의 프로그램을 CodeLab runner에서 채점할 때만 확인할 수 있습니다(SQL과 HTML 제외).';
+$string['params'] = '매개변수';
+$string['params_badline'] = '{$a}번째 줄이 올바르지 않습니다. 예: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80';
+$string['params_clear'] = '변형마다 계산하려면 예상 출력을 비워 두세요.';
+$string['params_count'] = '변형 수';
+$string['params_help'] = '학생마다 다른 값을 줍니다. 한 줄에 매개변수 하나를 쓰고 문제 본문, 코드, 테스트에 {{k}} 을 넣으세요. 범위, 값 목록 또는 함께 쓰는 값: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80. 예상 출력은 비워 두세요. 풀이가 변형마다 계산합니다.';
+$string['params_newvalues'] = '새 값';
+$string['params_nooutput'] = '예상 출력을 계산할 수 없어 문제가 저장되지 않았습니다. {$a}';
+$string['params_regrade'] = '문제의 새 버전에는 이 시도의 값을 가진 변형이 없습니다.';
+$string['params_toomany'] = '변형 {$a->variants}개와 테스트 {$a->tests}개는 풀이를 {$a->runs}번 실행하며, 최대 {$a->max}번까지 허용됩니다. 변형이나 테스트를 줄이세요.';
+$string['params_undeclared'] = '다음 표시는 매개변수가 아니며 그대로 남습니다:';
+$string['params_unused'] = '문제에서 사용되지 않음: {$a}';
+$string['params_variant'] = '변형 {$a->number} ({$a->values})';
 $string['parsons'] = 'Parsons 문제';
 $string['parsons_help'] = '학생이 코드를 직접 작성하는 대신, 섞여 있는 모범 답안 줄과 방해 줄을 올바른 순서대로 배열합니다(Python에서는 올바른 들여쓰기 포함). 완성된 프로그램은 일반 문제와 마찬가지로 테스트로 채점됩니다.';
 $string['parsons_label'] = '모범 답안의 줄을 순서대로 배열하여 답안 작성';

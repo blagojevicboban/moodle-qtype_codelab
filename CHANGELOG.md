@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.38.0 (2026-12-27)
+
+- Parameters: every student gets the question with other values, so an answer copied from a neighbour does not pass as it
+  is. The teacher writes a range (k = 3..9), a list (op = + | -) or values that go together (lo, hi = 10, 50 | 20, 80)
+  and puts {{k}} in the question text, the code, the tests, the input files or the hints.
+- Up to 20 variants are made when the question is saved, and the form shows them. The solution is checked in each, and
+  empty expected outputs are computed for each. A program without input needs no test: its output is compared with the
+  output of the solution. An attempt starts without running anything on the server. The quiz
+  chooses the variant, another one in a new attempt.
+- Class work shows the values of each student, the analysis runs every answer on the tests of its own variant, and the
+  check of the solutions of a course goes through all variants. A new version of a question regrades an attempt only
+  when it still has a variant with the same values.
+- Works for all languages and kinds of questions, with Jobe and the CodeLab runner. Questions without parameters do not
+  change. New fields params and variants in the table of options, new web service qtype_codelab_preview_variants.
+
 ## 1.37.0 (2026-12-27)
 
 - Checker script: a new way to compare the output, for tasks with more than one right output and for a part of the mark.

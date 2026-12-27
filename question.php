@@ -28,6 +28,7 @@ use qtype_codelab\local\constraints;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\order;
+use qtype_codelab\local\params;
 use qtype_codelab\local\question_jobe;
 
 /**
@@ -108,6 +109,18 @@ class qtype_codelab_question extends question_graded_automatically {
     /** @var int Find the bug: the line of the template that has the bug, counted from 1 */
     public $bugline = 0;
 
+    /** @var string the parameters as the teacher wrote them (see params), empty for a question without them */
+    public $params = '';
+
+    /** @var array variants of a question with parameters (see params::decode()), empty for others */
+    public $variants = [];
+
+    /** @var array values of the variant of this attempt: name => value */
+    public $values = [];
+
+    /** @var bool the variant of this attempt is not among the variants of the question: the teacher grades it */
+    protected $lostvariant = false;
+
     /** @var bool|null set by tests: whether Check was pressed (null: look at the submitted fields) */
     public static $checkrequested = null;
 
@@ -121,6 +134,97 @@ class qtype_codelab_question extends question_graded_automatically {
      */
     public function has_tests(): bool {
         return !empty($this->tests);
+    }
+
+    /**
+     * Each variant has its own values of the parameters. The quiz chooses one for each student.
+     *
+     * @return int
+     */
+    public function get_num_variants() {
+        return max(1, count($this->variants));
+    }
+
+    #[\Override]
+    public function start_attempt(question_attempt_step $step, $variant) {
+        parent::start_attempt($step, $variant);
+        if ($this->variants) {
+            $row = $this->variants[((int) $variant - 1) % count($this->variants)] ?? $this->variants[0];
+            // The attempt keeps the values, so they do not depend on the order of the variants.
+            $step->set_qt_var('_params', json_encode($row['values']));
+            $this->use_values($row['values']);
+        }
+    }
+
+    #[\Override]
+    public function apply_attempt_state(question_attempt_step $step) {
+        parent::apply_attempt_state($step);
+        $values = json_decode((string) $step->get_qt_var('_params'), true);
+        if (is_array($values)) {
+            $this->use_values($values);
+        }
+    }
+
+    /**
+     * Put the values of a variant in the texts, the code and the tests, with the outputs of the solution for them.
+     *
+     * @param array $values name => value
+     */
+    public function use_values(array $values): void {
+        $this->values = array_map('strval', $values);
+        $html = fn($format) => (int) $format !== (int) FORMAT_PLAIN;
+        $this->questiontext = params::apply($this->questiontext, $this->values, $html($this->questiontextformat));
+        $this->generalfeedback = params::apply($this->generalfeedback, $this->values, $html($this->generalfeedbackformat));
+        foreach ($this->hints as $i => $hint) {
+            $this->hints[$i] = clone $hint;
+            $this->hints[$i]->hint = params::apply($hint->hint, $this->values, $html($hint->hintformat));
+        }
+        foreach (array_merge(params::CODE_FIELDS, ['blanks']) as $field) {
+            $this->$field = params::apply($this->$field, $this->values);
+        }
+        $this->files = params::apply_files($this->files, $this->values);
+        $this->tests = params::apply_tests($this->tests, $this->values);
+        $row = params::find($this->variants, $this->values);
+        $this->lostvariant = $row === null;
+        foreach ($row ? $this->tests : [] as $i => $tc) {
+            foreach (['expected' => 'expected', 'outexpected' => 'files'] as $field => $outputs) {
+                if (($tc[$field] ?? '') === '' && isset($row[$outputs][$i])) {
+                    $this->tests[$i][$field] = $row[$outputs][$i];
+                }
+            }
+        }
+    }
+
+    /**
+     * A copy of this question for one variant (reports, check of the solution).
+     *
+     * @param array $values
+     * @return static
+     */
+    public function for_values(array $values): static {
+        $copy = clone $this;
+        if ($values) {
+            $copy->use_values($values);
+        }
+        return $copy;
+    }
+
+    #[\Override]
+    public function validate_can_regrade_with_other_version(question_definition $otherversion): ?string {
+        $message = parent::validate_can_regrade_with_other_version($otherversion);
+        if ($message !== null) {
+            return $message;
+        }
+        // An attempt needs a variant with its values. Without the values (attempt not loaded) all variants must be there.
+        $rows = $this->variants;
+        $target = $otherversion->variants;
+        if ($this->values) {
+            $rows = [['values' => $this->values]];
+        } else if ($otherversion->values) {
+            [$rows, $target] = [[['values' => $otherversion->values]], $this->variants];
+        }
+        $lost = !$rows !== !$target || array_filter($rows, fn($row) => params::find($target, $row['values']) === null);
+        return $lost ? get_string('params_regrade', 'qtype_codelab') : null;
     }
 
     /**
@@ -264,6 +368,9 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return array [fraction, state]
      */
     public function grade_response(array $response) {
+        if ($this->lostvariant) {
+            return [0, question_state::$needsgrading];
+        }
         // The given code is not as it was: changed past the editor, or by the teacher after this answer. The teacher decides.
         if ($this->blanks !== '' && $this->blank_zones($response) === null) {
             return [0, question_state::$needsgrading];

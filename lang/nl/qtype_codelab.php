@@ -238,6 +238,18 @@ $string['orderresult'] = 'Regels op de juiste plaats: {$a->placed} van {$a->tota
 $string['outfilemissing'] = 'Het programma heeft het bestand {$a} niet geschreven.';
 $string['outfilename'] = 'Bestand {$a}';
 $string['outfileneedsrunner'] = 'Een uitvoerbestand kan alleen worden gecontroleerd als programma\'s in deze taal op de CodeLab runner worden beoordeeld (niet voor SQL en HTML).';
+$string['params'] = 'Parameters';
+$string['params_badline'] = 'Regel {$a} klopt niet. Voorbeelden: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80';
+$string['params_clear'] = 'Laat de verwachte uitvoer leeg om die voor elke variant te berekenen.';
+$string['params_count'] = 'Aantal varianten';
+$string['params_help'] = 'Geef elke student andere waarden. Schrijf één parameter per regel en zet {{k}} in de vraagtekst, de code en de tests. Een bereik, een lijst met waarden of waarden die bij elkaar horen: k = 3..9; op = + | -; lo, hi = 10, 50 | 20, 80. Laat de verwachte uitvoer leeg: de oplossing berekent die voor elke variant.';
+$string['params_newvalues'] = 'Nieuwe waarden';
+$string['params_nooutput'] = 'een verwachte uitvoer kon niet worden berekend, dus de vraag is niet opgeslagen. {$a}';
+$string['params_regrade'] = 'De nieuwe versie van de vraag heeft geen variant met de waarden van deze poging.';
+$string['params_toomany'] = '{$a->variants} varianten met {$a->tests} tests zijn {$a->runs} uitvoeringen van de oplossing; {$a->max} zijn toegestaan. Kies minder varianten of tests.';
+$string['params_undeclared'] = 'Deze markeringen zijn geen parameters en blijven zoals ze zijn:';
+$string['params_unused'] = 'Niet gebruikt in de vraag: {$a}';
+$string['params_variant'] = 'Variant {$a->number} ({$a->values})';
 $string['parsons'] = 'Parsons-probleem';
 $string['parsons_help'] = 'Studenten schrijven het programma niet zelf: ze krijgen de regels van de oplossing door elkaar, samen met de afleidingsregels, en zetten ze in de juiste volgorde (in Python ook met de juiste inspringing). Het programma dat ze samenstellen wordt zoals gebruikelijk door de tests beoordeeld.';
 $string['parsons_label'] = 'Beantwoorden door de regels van de oplossing in de juiste volgorde te zetten';

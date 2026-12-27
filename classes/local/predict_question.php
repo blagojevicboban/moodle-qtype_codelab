@@ -116,6 +116,9 @@ class predict_question extends \qtype_codelab_question {
 
     #[\Override]
     public function grade_response(array $response) {
+        if ($this->lostvariant) {
+            return [0, question_state::$needsgrading];
+        }
         $fraction = grader::fraction($this->tests, $this->prediction_results($response));
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
     }

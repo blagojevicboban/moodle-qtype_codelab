@@ -96,6 +96,36 @@ def check(stdin, actual, expected):
 - When the script fails (an exception, no number, too much time), the teacher grades the answer and sees why in the review.
 - Not for SQL and HTML/CSS/JS. Each new answer uses one more run on the server.
 
+## Parameters
+
+With **Parameters** every student gets the question with other values. Write one parameter per line and put its mark, the
+name in double braces, wherever the value belongs:
+
+```text
+k = 3..9
+lo, hi = 10, 50 | 20, 80 | 100, 200
+op, word = +, sum | *, product
+```
+
+Question text: *Print the {{word}} of the numbers divisible by {{k}}, from {{lo}} to {{hi}}.*
+
+- `3..9` is a range of whole numbers, `0..100 step 10` a range with a step. `|` separates the values of a list, and commas
+  separate values that go together. Write a value with a comma, a bar or spaces around it in double quotes: `"," | ";"`.
+  At most 10 names; a line that starts with `#` is a comment.
+- The marks work in the question text, the general feedback, the hints, all code fields, the distractors, the tests, the
+  text of the input files and the checker script. Other text in double braces stays as it is; the form lists it, so that
+  you see a typing error.
+- 2 to 20 **variants** are made when you save, and the form shows them; *New values* chooses others. Leave the expected
+  outputs empty: the solution computes them for each variant. An expected output that you write is the same for all, with
+  the marks replaced. The solution must pass every variant. The variants times the tests may be at most 200.
+- A program without input needs no test: with a solution and no tests, one test compares the output with the output of the
+  solution. To grade the answers yourself, leave the solution empty too.
+- When the server cannot compute an expected output, the question is not saved.
+- The quiz gives each student a variant at random, and another one in a new attempt. With 10 variants two students have the
+  same one in about 1 of 10 cases, with 20 in 1 of 20.
+- If you change the values and regrade with the new version, attempts whose values are no longer there are not regraded.
+- Import and restore bring the outputs with them and run nothing. A version before 1.38.0 shows the marks as they are.
+
 ## The student
 
 - writes the program in the code editor, with typing help;

@@ -154,7 +154,8 @@ class suggest {
     /**
      * Run the model solution on inputs: the output of each, or why it failed.
      *
-     * @param \stdClass $q language, solution, prefix, suffix, files (list), compiler, std
+     * @param \stdClass $q language, solution, prefix, suffix, files (list), compiler, std, values (of the parameters of
+     *     the question, put in place of their marks)
      * @param string[] $inputs
      * @param grader|null $grader
      * @return array list of ['stdin', 'expected', 'status', 'error']
@@ -164,14 +165,17 @@ class suggest {
         $grader = $grader ?? new grader(question_jobe::client_for($lang, 0, 0));
         $tests = array_map(fn($stdin) => ['stdin' => $stdin, 'expected' => '', 'code' => '', 'hidden' => true,
             'weight' => 1.0, 'setup' => '', 'statecheck' => false], $inputs);
+        $values = $q->values ?? [];
         $program = grader::program((string) $q->prefix, (string) $q->solution, (string) $q->suffix, $lang);
+        $program = params::apply($program, $values);
+        $tests = params::apply_tests($tests, $values);
         $results = $grader->run_tests(
             $lang,
             $program,
             $tests,
             'spaces',
             grader::TOLERANCE,
-            $q->files ?? [],
+            params::apply_files($q->files ?? [], $values),
             (string) ($q->compiler ?? ''),
             (string) ($q->std ?? '')
         );
