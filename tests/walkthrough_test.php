@@ -324,4 +324,81 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->finish();
         $this->check_current_state(\question_state::$gradedwrong);
     }
+
+    /**
+     * A question with two places to write; the right program is RIGHT between given lines.
+     *
+     * @return \qtype_codelab_question
+     */
+    protected function make_blanks_question(): \qtype_codelab_question {
+        $q = $this->make_question();
+        $q->blanks = "# start\n{{BLANK}}\nprint(n)\n{{BLANK}}";
+        $q->template = \qtype_codelab\local\blanks::start($q->blanks);
+        return $q;
+    }
+
+    public function test_blanks_show_the_program_and_its_places(): void {
+        $this->start_attempt_at_question($this->make_blanks_question(), 'deferredfeedback', 1);
+        $this->render();
+        $this->assertStringContainsString("# start\n\nprint(n)\n</textarea>", $this->currentoutput);
+        $this->assertStringContainsString(get_string('blanks_instruction', 'qtype_codelab'), $this->currentoutput);
+        $this->assertMatchesRegularExpression('/type="hidden" name="[^"]*_blanks"/', $this->currentoutput);
+    }
+
+    public function test_blanks_need_code_in_every_place(): void {
+        $this->start_attempt_at_question($this->make_blanks_question(), 'deferredfeedback', 1);
+        $this->process_submission(['answer' => "# start\nn = 1\nprint(n)\n", 'blanks' => '1,1']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->render();
+        $this->assertStringContainsString(get_string('blanks_unfilled', 'qtype_codelab'), $this->currentoutput);
+        // The attempt ends: the answer is graded by the tests, which it does not pass.
+        $this->finish();
+        $this->check_current_state(\question_state::$gradedwrong);
+    }
+
+    public function test_blanks_given_code_alone_is_no_answer(): void {
+        $this->start_attempt_at_question($this->make_blanks_question(), 'deferredfeedback', 1);
+        $this->process_submission(['answer' => "# start\n\nprint(n)\n", 'blanks' => '1,1']);
+        $this->finish();
+        $this->check_current_state(\question_state::$gaveup);
+    }
+
+    public function test_blanks_changed_given_code_is_graded_by_the_teacher(): void {
+        $q = $this->make_blanks_question();
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        $this->process_submission(['answer' => self::RIGHT]);
+        $this->check_current_state(\question_state::$invalid);
+        $this->finish();
+        $this->check_current_state(\question_state::$needsgrading);
+        $this->render();
+        $this->assertStringContainsString(get_string('blanks_changed', 'qtype_codelab'), $this->currentoutput);
+        // The program with the changed given code was not run.
+        $this->assertSame(0, $q->runs);
+    }
+
+    public function test_blanks_right_answer(): void {
+        $q = $this->make_blanks_question();
+        $q->blanks = "{{BLANK}}\n";
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        $this->process_submission(['answer' => self::RIGHT, 'blanks' => '2']);
+        $this->check_current_state(\question_state::$complete);
+        $this->finish();
+        $this->check_current_state(\question_state::$gradedright);
+    }
+
+    public function test_blanks_rules_look_only_at_the_places(): void {
+        $q = $this->make_blanks_question();
+        $q->rules = '{"forbid":["print"],"require":[],"penalty":100}';
+        $this->assertSame("n = 1\nn", $q->own_code(['answer' => "# start\nn = 1\nprint(n)\nn"]));
+        $q->blanks = '';
+        $this->assertStringContainsString('print', $q->own_code(['answer' => "# start\nn = 1\nprint(n)\nn"]));
+    }
+
+    public function test_answer_that_starts_with_an_empty_line_keeps_it(): void {
+        $q = $this->make_question();
+        $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+        $this->process_submission(['answer' => "\nx = 1"]);
+        $this->render();
+        $this->assertStringContainsString(">\n\nx = 1</textarea>", $this->currentoutput);
+    }
 }

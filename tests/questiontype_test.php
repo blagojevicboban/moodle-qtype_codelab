@@ -153,14 +153,14 @@ final class questiontype_test extends \advanced_testcase {
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $category = $generator->create_question_category();
         $make = function (array $extra) use ($category) {
-            $form = (object) ([
+            $form = (object) ($extra + [
                 'category' => $category->id . ',' . $category->contextid, 'name' => 'Frame',
                 'questiontext' => ['text' => '<p>Frame</p>', 'format' => FORMAT_HTML, 'itemid' => 0],
                 'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0],
                 'defaultmark' => 1, 'penalty' => 0.1, 'language' => 'c', 'template' => '', 'solution' => 'x',
                 'prefix' => 'int main() {', 'suffix' => '}', 'comparison' => 'exact',
                 'teststdin' => [''], 'testexpected' => ['1'], 'testhidden' => [0], 'testweight' => [1],
-            ] + $extra);
+            ]);
             $question = (object) ['category' => $category->id, 'qtype' => 'codelab'];
             $saved = \question_bank::get_qtype('codelab')->save_question($question, $form);
             return \question_bank::load_question($saved->id);
@@ -168,6 +168,13 @@ final class questiontype_test extends \advanced_testcase {
         $this->assertTrue($make(['lockframe' => 1])->lockframe);
         $this->assertFalse($make([])->lockframe);
         $this->assertFalse($make(['lockframe' => 1, 'parsons' => 1])->lockframe);
+
+        // Fill in the blanks: the marks stay in the saved starting code and leave the program of the student.
+        $blanks = $make(['template' => "a\n  {{BLANK}}\nb"]);
+        $this->assertSame("a\n  {{BLANK}}\nb", $blanks->blanks);
+        $this->assertSame("a\n  \nb", $blanks->template);
+        $this->assertSame('', $make(['template' => 'a'])->blanks);
+        $this->assertSame('', $make(['template' => "a\n{{BLANK}}\nb", 'parsons' => 1])->blanks);
     }
 
     public function test_grading_from_cached_results(): void {

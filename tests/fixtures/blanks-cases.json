@@ -1,0 +1,258 @@
+[
+    {
+        "name": "each place has its lines",
+        "template": "def f(n):\n    {{BLANK}}\n\nprint(f(3))\n{{BLANK}}\nprint('end')\n",
+        "answer": "def f(n):\n    n += 1\n    return n\n\nprint(f(3))\nprint(1)\nprint('end')\n",
+        "counts": "",
+        "zones": [
+            "    n += 1\n    return n",
+            "print(1)"
+        ],
+        "parts": [
+            [
+                "def f(n):"
+            ],
+            [
+                "",
+                "print(f(3))"
+            ],
+            [
+                "print('end')"
+            ]
+        ]
+    },
+    {
+        "name": "line ends of Windows and spaces at the end do not count",
+        "template": "def f(n):\n    {{BLANK}}\n\nprint(f(3))\n{{BLANK}}\nprint('end')\n",
+        "answer": "def f(n):  \r\n    return n\r\n\r\nprint(f(3))\r\n\r\nprint('end')\r\n\r\n",
+        "counts": "",
+        "zones": [
+            "    return n",
+            ""
+        ],
+        "parts": [
+            [
+                "def f(n):"
+            ],
+            [
+                "",
+                "print(f(3))"
+            ],
+            [
+                "print('end')"
+            ]
+        ]
+    },
+    {
+        "name": "a given line was changed",
+        "template": "def f(n):\n    {{BLANK}}\n\nprint(f(3))\n{{BLANK}}\nprint('end')\n",
+        "answer": "def f(m):\n    return m\n\nprint(f(3))\n\nprint('end')",
+        "counts": "",
+        "zones": null,
+        "parts": [
+            [
+                "def f(n):"
+            ],
+            [
+                "",
+                "print(f(3))"
+            ],
+            [
+                "print('end')"
+            ]
+        ]
+    },
+    {
+        "name": "code after the last given line",
+        "template": "def f(n):\n    {{BLANK}}\n\nprint(f(3))\n{{BLANK}}\nprint('end')\n",
+        "answer": "def f(n):\n    return n\n\nprint(f(3))\n\nprint('end')\nprint(2)",
+        "counts": "",
+        "zones": null,
+        "parts": [
+            [
+                "def f(n):"
+            ],
+            [
+                "",
+                "print(f(3))"
+            ],
+            [
+                "print('end')"
+            ]
+        ]
+    },
+    {
+        "name": "a given part is missing",
+        "template": "def f(n):\n    {{BLANK}}\n\nprint(f(3))\n{{BLANK}}\nprint('end')\n",
+        "answer": "def f(n):\n    return n\nprint('end')",
+        "counts": "",
+        "zones": null,
+        "parts": [
+            [
+                "def f(n):"
+            ],
+            [
+                "",
+                "print(f(3))"
+            ],
+            [
+                "print('end')"
+            ]
+        ]
+    },
+    {
+        "name": "without counts a brace of the student is taken for the given one",
+        "template": "x\n{{BLANK}}\n}\n{{BLANK}}\nz",
+        "answer": "x\nif {\n}\n}\nq\nz",
+        "counts": "",
+        "zones": [
+            "if {",
+            "}\nq"
+        ],
+        "parts": [
+            [
+                "x"
+            ],
+            [
+                "}"
+            ],
+            [
+                "z"
+            ]
+        ]
+    },
+    {
+        "name": "counts tell them apart",
+        "template": "x\n{{BLANK}}\n}\n{{BLANK}}\nz",
+        "answer": "x\nif {\n}\n}\nq\nz",
+        "counts": "2,1",
+        "zones": [
+            "if {\n}",
+            "q"
+        ],
+        "parts": [
+            [
+                "x"
+            ],
+            [
+                "}"
+            ],
+            [
+                "z"
+            ]
+        ]
+    },
+    {
+        "name": "counts that do not fit are not used",
+        "template": "a {\n{{BLANK}}\n}\nb {\n{{BLANK}}\n}",
+        "answer": "a {\n1\n}\nb {\n2\n}",
+        "counts": "5,1",
+        "zones": [
+            "1",
+            "2"
+        ],
+        "parts": [
+            [
+                "a {"
+            ],
+            [
+                "}",
+                "b {"
+            ],
+            [
+                "}"
+            ]
+        ]
+    },
+    {
+        "name": "wrong number of counts",
+        "template": "a {\n{{BLANK}}\n}\nb {\n{{BLANK}}\n}",
+        "answer": "a {\n1\n}\nb {\n2\n}",
+        "counts": "1",
+        "zones": [
+            "1",
+            "2"
+        ],
+        "parts": [
+            [
+                "a {"
+            ],
+            [
+                "}",
+                "b {"
+            ],
+            [
+                "}"
+            ]
+        ]
+    },
+    {
+        "name": "a place without a line",
+        "template": "a {\n{{BLANK}}\n}\nb {\n{{BLANK}}\n}",
+        "answer": "a {\n}\nb {\n2\n}",
+        "counts": "",
+        "zones": [
+            "",
+            "2"
+        ],
+        "parts": [
+            [
+                "a {"
+            ],
+            [
+                "}",
+                "b {"
+            ],
+            [
+                "}"
+            ]
+        ]
+    },
+    {
+        "name": "marks one under another are one place",
+        "template": "a\n{{BLANK}}\n  {{BLANK}}\nb",
+        "answer": "a\n1\n2\nb",
+        "counts": "",
+        "zones": [
+            "1\n2"
+        ],
+        "parts": [
+            [
+                "a"
+            ],
+            [
+                "b"
+            ]
+        ]
+    },
+    {
+        "name": "places at the start and at the end",
+        "template": "{{BLANK}}\nmid\n{{BLANK}}\n",
+        "answer": "\nmid\nx\n",
+        "counts": "",
+        "zones": [
+            "",
+            "x\n"
+        ],
+        "parts": [
+            [],
+            [
+                "mid"
+            ],
+            []
+        ]
+    },
+    {
+        "name": "only a place",
+        "template": "{{BLANK}}",
+        "answer": "x\ny",
+        "counts": "",
+        "zones": [
+            "x\ny"
+        ],
+        "parts": [
+            [],
+            []
+        ]
+    }
+]

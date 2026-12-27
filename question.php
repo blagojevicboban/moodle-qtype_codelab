@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_codelab\local\blanks;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
@@ -91,6 +92,9 @@ class qtype_codelab_question extends question_graded_automatically {
     /** @var bool the prefix and the suffix are shown as locked lines around the code of the student */
     public $lockframe = false;
 
+    /** @var string Fill in the blanks: the starting code with the marks ($template is then without them), '' for others */
+    public $blanks = '';
+
     /** @var string Find the bug: lines of the template locked for students because they are not the bug ("1-3, 7"). */
     public $bugsafe = '';
     /** @var int Find the bug: the line of the template that has the bug, counted from 1 */
@@ -136,10 +140,52 @@ class qtype_codelab_question extends question_graded_automatically {
         if ($this->findbug) {
             $data['bugline'] = PARAM_INT;
         }
+        if ($this->blanks !== '') {
+            // The number of lines in each place, not part of the answer (see local\blanks).
+            $data['blanks'] = PARAM_SEQUENCE;
+        }
         if (\qtype_codelab\local\history::enabled((bool) $this->history)) {
             $data['history'] = PARAM_RAW;
         }
         return $data;
+    }
+
+    /**
+     * Fill in the blanks: what the student wrote in each place.
+     *
+     * @param array $response
+     * @return string[]|null null when the given code was changed
+     */
+    public function blank_zones(array $response): ?array {
+        return blanks::zones($this->blanks, (string) ($response['answer'] ?? ''), (string) ($response['blanks'] ?? ''));
+    }
+
+    /**
+     * What is wrong with an answer to a question with blanks.
+     *
+     * @param array $response
+     * @return string message, '' when nothing or for another kind of question
+     */
+    public function blanks_error(array $response): string {
+        if ($this->blanks === '') {
+            return '';
+        }
+        $zones = $this->blank_zones($response);
+        if ($zones === null) {
+            return get_string('blanks_changed', 'qtype_codelab');
+        }
+        return in_array('', array_map('trim', $zones), true) ? get_string('blanks_unfilled', 'qtype_codelab') : '';
+    }
+
+    /**
+     * The code of the student for the rules (forbidden and required words): with blanks only what is in the places.
+     *
+     * @param array $response
+     * @return string
+     */
+    public function own_code(array $response): string {
+        $zones = $this->blanks === '' ? null : $this->blank_zones($response);
+        return $zones === null ? (string) ($response['answer'] ?? '') : implode("\n", $zones);
     }
 
     /**
@@ -203,6 +249,10 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return array [fraction, state]
      */
     public function grade_response(array $response) {
+        // The given code is not as it was: changed past the editor, or by the teacher after this answer. The teacher decides.
+        if ($this->blanks !== '' && $this->blank_zones($response) === null) {
+            return [0, question_state::$needsgrading];
+        }
         $results = $this->test_results($response);
         if (grader::sandbox_failed($results)) {
             return [0, question_state::$needsgrading];
@@ -224,7 +274,7 @@ class qtype_codelab_question extends question_graded_automatically {
                 (string) $this->language
             ));
         }
-        $violations = constraints::check((string) ($response['answer'] ?? ''), (string) $this->language, (string) $this->rules);
+        $violations = constraints::check($this->own_code($response), (string) $this->language, (string) $this->rules);
         $fraction = constraints::apply_penalty($fraction, $violations);
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
     }
@@ -302,6 +352,10 @@ class qtype_codelab_question extends question_graded_automatically {
         if ($this->findbug && (int) ($response['bugline'] ?? 0) <= 0) {
             return false;
         }
+        // Every place needs code (an answer with an empty one is still graded when the attempt ends).
+        if ($this->blanks_error($response) !== '') {
+            return false;
+        }
         return !$this->check_requested() || !grader::sandbox_failed($this->test_results($response));
     }
 
@@ -312,7 +366,8 @@ class qtype_codelab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_gradable_response(array $response) {
-        return trim((string) ($response['answer'] ?? '')) !== '';
+        // With blanks the given code alone is no answer.
+        return trim($this->own_code($response)) !== '';
     }
 
     /**
@@ -327,6 +382,10 @@ class qtype_codelab_question extends question_graded_automatically {
         }
         if ($this->findbug && (int) ($response['bugline'] ?? 0) <= 0) {
             return get_string('findbug_noline', 'qtype_codelab');
+        }
+        $error = $this->blanks_error($response);
+        if ($error !== '') {
+            return $error;
         }
         return $this->is_complete_response($response) ? '' : get_string('checkfailed', 'qtype_codelab');
     }

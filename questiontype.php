@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_codelab\local\blanks;
 use qtype_codelab\local\constraints;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\gaps;
@@ -487,6 +488,12 @@ class qtype_codelab extends question_type {
         $question->bugline = $question->findbug ? $bugline : 0;
         $question->lockframe = !empty($questiondata->options->lockframe) && !$question->parsons;
         $question->bugsafe = $question->findbug ? (string) ($questiondata->options->bugsafe ?? '') : '';
+        // Fill in the blanks: the student starts from the program with empty places instead of the marks.
+        $question->blanks = '';
+        if (!$question->parsons && !$question->findbug && blanks::has((string) $question->template)) {
+            $question->blanks = (string) $question->template;
+            $question->template = blanks::start($question->blanks);
+        }
         $question->compiler = (string) ($questiondata->options->compiler ?? '');
         $question->std = (string) ($questiondata->options->std ?? '');
     }

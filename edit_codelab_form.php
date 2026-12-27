@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_codelab\local\blanks;
 use qtype_codelab\local\findbug;
 use qtype_codelab\local\grader;
 use qtype_codelab\local\question_jobe;
@@ -491,6 +492,14 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         if (!empty($data['findbug']) && empty($data['parsons'])) {
             $errors = array_merge($errors, $this->findbug_errors($data));
+        }
+        $template = (string) ($data['template'] ?? '');
+        // Fill in the blanks (a Parsons problem does not use the starting code).
+        $hasblanks = empty($data['parsons']) && blanks::has($template);
+        if (empty($data['parsons']) && blanks::misplaced($template) || $hasblanks && !empty($data['findbug'])) {
+            $errors['template'] = get_string('blanks_misplaced', 'qtype_codelab');
+        } else if ($hasblanks && $hassolution && blanks::zones($template, (string) $data['solution']) === null) {
+            $errors['solution'] = get_string('blanks_solution', 'qtype_codelab');
         }
         $regex = ($data['comparison'] ?? '') === 'regex';
         $lang = (string) ($data['language'] ?? 'c');

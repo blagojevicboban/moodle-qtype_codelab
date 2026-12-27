@@ -53,6 +53,13 @@ class qtype_codelab_renderer extends qtype_renderer {
 
         $result = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
         $result .= $this->findbug_lines($qa, $options);
+        $blanksfield = '';
+        if ($question->blanks !== '' && !$options->readonly) {
+            $result .= html_writer::div(get_string('blanks_instruction', 'qtype_codelab'), 'qtype_codelab-blanksnote mb-2');
+            $blanksname = $qa->get_qt_field_name('blanks');
+            $blanksfield = html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $blanksname, 'id' => $blanksname,
+                'value' => (string) $qa->get_last_qt_var('blanks')]);
+        }
         $attrs = [
             'name' => $inputname,
             'id' => $inputname,
@@ -73,7 +80,9 @@ class qtype_codelab_renderer extends qtype_renderer {
                 . html_writer::div(get_string('historynotice', 'qtype_codelab'), 'qtype_codelab-historynotice text-muted small');
         }
         $result .= html_writer::div(
-            $label . html_writer::tag('textarea', s($answer), $attrs) . $historyfield,
+            // A browser drops a line end right after the tag: an answer that starts with an empty line needs one more.
+            $label . html_writer::tag('textarea', (str_starts_with($answer, "\n") ? "\n" : '') . s($answer), $attrs)
+                . $blanksfield . $historyfield,
             'ablock qtype_codelab-answer',
             ['id' => $inputname . '_codelab']
         );
@@ -82,8 +91,10 @@ class qtype_codelab_renderer extends qtype_renderer {
         if ($qa->get_state() == question_state::$invalid) {
             // An answer with code is invalid only when Jobe failed during Check (see is_complete_response); the
             // failure is not kept, so it is not asked again here.
-            $response = ['answer' => $answer, 'bugline' => (int) $qa->get_last_qt_var('bugline')];
+            $response = ['answer' => $answer, 'bugline' => (int) $qa->get_last_qt_var('bugline'),
+                'blanks' => (string) $qa->get_last_qt_var('blanks')];
             $error = $question->is_gradable_response($response) && (!$question->findbug || $response['bugline'] > 0)
+                && $question->blanks_error($response) === ''
                 ? get_string('checkfailed', 'qtype_codelab')
                 : $question->get_validation_error($response);
             $result .= html_writer::nonempty_tag('div', $error, ['class' => 'validationerror']);
@@ -142,6 +153,12 @@ class qtype_codelab_renderer extends qtype_renderer {
                     'text' => get_string('findbug_linewrong', 'qtype_codelab', (int) $question->bugline),
                 ] : null,
             ] : null,
+            // Fill in the blanks: the given code, locked in the editor, and the lines in each place (qtype_codelab/blanks).
+            'blanks' => $question->blanks === '' ? null : [
+                'parts' => \qtype_codelab\local\blanks::parts($question->blanks),
+                'counts' => (string) $qa->get_last_qt_var('blanks'),
+                'field' => $options->readonly ? '' : $qa->get_qt_field_name('blanks'),
+            ],
             // The prefix and the suffix shown as locked lines around the code (qtype_codelab/lockframe).
             'lockframe' => (bool) $question->lockframe,
             'prefix' => (string) $question->prefix,
@@ -340,12 +357,16 @@ class qtype_codelab_renderer extends qtype_renderer {
         if (!$question->has_tests() || $answer === null || trim($answer) === '') {
             return '';
         }
-        $results = $question->test_results(['answer' => $answer]);
+        $response = ['answer' => $answer, 'blanks' => (string) $qa->get_last_qt_var('blanks')];
+        if ($question->blanks !== '' && $question->blank_zones($response) === null) {
+            return html_writer::div(get_string('blanks_changed', 'qtype_codelab'), 'alert alert-warning');
+        }
+        $results = $question->test_results($response);
         if (grader::sandbox_failed($results)) {
             return html_writer::div(get_string('sandboxfailed', 'qtype_codelab'), 'qtype_codelab-sandbox alert alert-warning');
         }
         $out = '';
-        $violations = constraints::check((string) $answer, (string) $question->language, (string) $question->rules);
+        $violations = constraints::check($question->own_code($response), (string) $question->language, (string) $question->rules);
         if (!empty($violations['forbid']) || !empty($violations['require'])) {
             $items = [];
             if (!empty($violations['forbid'])) {

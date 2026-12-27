@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.34.0 (2026-12-27)
+
+- Fill in the blanks: write a whole program as the starting code and put {{BLANK}} alone on a line wherever students
+  should write, as many times as you need. Students see the program with those places empty and the rest locked in the
+  editor. The answer is the whole program, so Run, Step, the tests, the review and the analysis work as before.
+- The form checks the marks and that the solution is the same program with other lines only in the places. Forbidden and
+  required words look only at what the student wrote.
+- The server checks that the given code was not changed. If it was, the answer is not run and the teacher grades it. This
+  is also so when the teacher changes the given code and regrades old answers.
+- No database change; import, export and backup keep the marks. Needs tiny_codelab 1.53.0.
+- Fixed: the label Program arguments was shown without its field in questions without arguments.
+- Fixed: an answer that starts with an empty line lost it when the attempt was opened again.
+
 ## 1.33.1 (2026-12-25)
 
 - Fixed: in the question preview a teacher who is not an administrator could not run the program or the tests

@@ -111,6 +111,27 @@ The **prefix** and the **suffix** are hidden by default and added when the progr
 after** (Advanced) students see them as locked lines around the place where they write: they can read them but not
 change them, and the answer is only their own lines. Not for SQL, Parsons problems, Find the bug and questions with files.
 
+## Fill in the blanks
+
+Write a whole program in **Starting code** and put `{{BLANK}}` alone on a line wherever students should write:
+
+```python
+def factorial(n):
+    result = 1
+    {{BLANK}}
+    return result
+
+{{BLANK}}
+print(factorial(n))
+```
+
+Students see the program with those places empty (the indentation of the mark is kept) and can write any number of lines
+in each; the other lines are locked. The **solution** is the same program with the places filled in. The answer is the
+whole program and is graded by the tests; every place needs code before the answer counts as complete. The forbidden and
+required words are looked for only in the places. The given code is checked on the server: an answer in which it was
+changed is not run and waits for the teacher. The same happens when you change the given code of a question and regrade
+old answers. Not with Find the bug; a Parsons problem does not use the starting code.
+
 ## Find the bug
 
 With **Find the bug** the *template* is the program with one bug and the *solution* is the correct program. The student

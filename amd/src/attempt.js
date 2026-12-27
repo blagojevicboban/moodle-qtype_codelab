@@ -39,6 +39,7 @@ import {addClassWork} from './classwork';
 import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
 import {watchErrors} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
+import {blanksFrame, wrapBlanks} from 'qtype_codelab/blanks';
 import {framed, wrapFrame} from 'qtype_codelab/lockframe';
 import {record} from 'qtype_codelab/history';
 import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
@@ -1189,7 +1190,7 @@ const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outf
 
 /**
  * The code before and after shown as locked lines around the answer: not for SQL, Parsons, Find the bug, questions with
- * files and the review.
+ * files and the review. The given code of a question with blanks is locked in every case.
  *
  * @param {Object} config of init()
  * @param {string} answer code of the student
@@ -1199,7 +1200,13 @@ const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outf
 const frameOf = (config, answer, parsons) => {
     const usable = config.lockframe && !config.readonly && !parsons && !config.findbug && !config.files?.length
         && config.lang !== 'mysql' && (config.prefix || config.suffix);
-    return usable ? framed(config.prefix || '', answer, config.suffix || '') : null;
+    const [prefix, suffix] = usable ? [config.prefix || '', config.suffix || ''] : ['', ''];
+    if (config.blanks) {
+        // Fill in the blanks: the given code is locked too. Null when it was changed: the program is shown as it is.
+        const frame = blanksFrame(config.blanks.parts, answer, config.blanks.counts, prefix, suffix);
+        return frame && {...frame, blanks: {...config.blanks, prefix, suffix}};
+    }
+    return usable ? framed(prefix, answer, suffix) : null;
 };
 
 /**
@@ -1211,7 +1218,8 @@ const frameOf = (config, answer, parsons) => {
  * @returns {Object}
  */
 const frameOptions = (frame, answer, label) => (frame
-    ? {value: frame.value, lockedRanges: frame.ranges, lockedLabel: label} : {value: answer});
+    ? {value: frame.value, lockedRanges: frame.ranges, lockedLabel: label, lockedGaps: Boolean(frame.blanks)}
+    : {value: answer});
 
 /**
  * The editor as the page sees it: with the frame hidden, so that only the code of the student is read and written.
@@ -1221,8 +1229,12 @@ const frameOptions = (frame, answer, label) => (frame
  * @param {Object} config of init()
  * @returns {Object}
  */
-const withFrame = (editor, frame, config) => (frame
-    ? wrapFrame(editor, config.prefix || '', config.suffix || '') : editor);
+const withFrame = (editor, frame, config) => {
+    if (frame?.blanks) {
+        return wrapBlanks(editor, {...frame.blanks, field: document.getElementById(frame.blanks.field)});
+    }
+    return frame ? wrapFrame(editor, config.prefix || '', config.suffix || '') : editor;
+};
 
 /**
  * Find the bug with lines the teacher locked because they are not the bug: the options of the editor for them.
@@ -1266,7 +1278,8 @@ const argsControls = (config, label) => {
     const argsLabel = document.createElement('label');
     argsLabel.textContent = label;
     argsLabel.htmlFor = `${config.textareaid}_args`;
-    argsLabel.className = 'form-label mb-1 d-block';
+    // The class d-block would show the hidden label.
+    argsLabel.className = `form-label mb-1${config.hasargs ? ' d-block' : ''}`;
     const argsField = document.createElement('textarea');
     argsField.id = `${config.textareaid}_args`;
     argsField.className = 'form-control font-monospace mb-2';
