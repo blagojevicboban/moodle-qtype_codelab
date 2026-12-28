@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.39.1 (2026-12-28)
+
+- An expected output that is left empty is taken from the solution. When the solution could not be run (for example the
+  server was down), the question was saved with an empty expected output and without a word: a right answer failed the
+  test and an answer that prints nothing passed. Now the form does not save such a question and says why.
+- An import or a script still saves the question, with a warning, and the teacher grades the answers until the output is
+  known. Questions saved before this version do not change: open them and save them again to fill in the outputs.
+
 ## 1.39.0 (2026-12-27)
 
 - Code quality of C and C++: the teacher chooses how much of the mark is taken for memory errors and undefined behaviour

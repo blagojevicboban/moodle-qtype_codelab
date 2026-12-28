@@ -116,7 +116,7 @@ class predict_question extends \qtype_codelab_question {
 
     #[\Override]
     public function grade_response(array $response) {
-        if ($this->lostvariant) {
+        if ($this->lostvariant || array_filter($this->tests, fn($tc) => !empty($tc['unknown']))) {
             return [0, question_state::$needsgrading];
         }
         $fraction = grader::fraction($this->tests, $this->prediction_results($response));

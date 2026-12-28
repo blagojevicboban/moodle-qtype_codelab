@@ -678,6 +678,9 @@ class qtype_codelab_edit_form extends question_edit_form {
         if (!$errors && empty($data['savefailing'])) {
             $errors = $this->solution_errors($data, $predict, $hassolution) ?: $this->quality_errors($data, $hassolution);
         }
+        if (!$errors && !$predict) {
+            $errors = $this->output_errors($data);
+        }
         // Every output must be known: written by the teacher or printed by the program.
         if (!$errors && $predict) {
             $tests = qtype_codelab::predict_tests(qtype_codelab::tests_from_form((object) $data));
@@ -714,6 +717,22 @@ class qtype_codelab_edit_form extends question_edit_form {
             $errors["testexpected[$i]"] = get_string('solutionfails', 'qtype_codelab', s(core_text::substr($got, 0, 300)));
         }
         return $errors;
+    }
+
+    /**
+     * An empty expected output is taken from the solution, so the solution must run. This holds also when the teacher saves
+     * a solution that fails: without the output, a right answer would fail and an answer that does nothing would pass.
+     *
+     * @param array $data
+     * @return array errors
+     */
+    protected function output_errors(array $data): array {
+        $error = '';
+        $tests = qtype_codelab::fill_expected((object) $data, qtype_codelab::tests_from_form((object) $data), null, null, $error);
+        if (!array_filter($tests, fn($tc) => !empty($tc['unknown']))) {
+            return [];
+        }
+        return ['solution' => get_string('expectedunknown', 'qtype_codelab', s(core_text::substr($error, 0, 500)))];
     }
 
     /**

@@ -336,6 +336,11 @@ class qtype_codelab_question extends question_graded_automatically {
         if (!$this->has_tests() || trim($answer) === '') {
             return [];
         }
+        if (array_filter($this->tests, fn($tc) => !empty($tc['unknown']))) {
+            // Nothing to compare the output with: the teacher grades the answer.
+            return array_map(fn() => ['status' => 'notconfigured', 'passed' => false, 'got' => '', 'cmpinfo' => '',
+                'stderr' => get_string('expectedunknown', 'qtype_codelab', ''), 'time' => null, 'memory' => null], $this->tests);
+        }
         $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix, (string) $this->language);
         $key = $this->results_key($answer);
         if (isset($this->resultcache[$key])) {

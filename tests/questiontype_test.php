@@ -69,6 +69,81 @@ final class questiontype_test extends \advanced_testcase {
         $this->assertSame(1, $jobe->runs);
     }
 
+    public function test_output_that_is_not_known(): void {
+        $question = (object) ['language' => 'python', 'solution' => 'x', 'prefix' => '', 'suffix' => ''];
+        $tests = grader::decode_tests('[{"stdin":"a"},{"stdin":"b","expected":"B","unknown":true}]');
+        $error = '';
+        $down = new grader(grader_test::fake_jobe(fn() => ['status' => 'error', 'stdout' => '']));
+        $filled = \qtype_codelab::fill_expected($question, $tests, $down, null, $error);
+        $this->assertNotSame('', $error);
+        $this->assertTrue($filled[0]['unknown']);
+        $this->assertArrayNotHasKey('unknown', $filled[1]);
+        // The mark is kept in the saved tests.
+        $filled = grader::decode_tests(json_encode($filled));
+        $this->assertTrue($filled[0]['unknown']);
+
+        // The solution runs and prints nothing: the output is known.
+        $silent = new grader(grader_test::fake_jobe(fn() => ['stdout' => '']));
+        $known = \qtype_codelab::fill_expected($question, $filled, $silent, null, $error);
+        $this->assertSame('', $error);
+        $this->assertSame('', $known[0]['expected']);
+        $this->assertArrayNotHasKey('unknown', $known[0]);
+
+        // A checker script may not need an expected output.
+        $question->comparison = 'checker';
+        $question->checkerlang = 'python';
+        $question->checker = 'def check(stdin, actual, expected): return True';
+        $this->assertArrayNotHasKey('unknown', \qtype_codelab::fill_expected($question, $tests, $down)[0]);
+    }
+
+    public function test_answer_is_not_graded_by_an_unknown_output(): void {
+        $question = new \qtype_codelab_question();
+        $question->language = 'python';
+        $question->tests = grader::decode_tests('[{"stdin":"1","unknown":true},{"stdin":"2","expected":"2"}]');
+        $results = $question->test_results(['answer' => 'pass']);
+        $this->assertCount(2, $results);
+        $this->assertTrue(grader::sandbox_failed($results));
+        [$fraction, $state] = $question->grade_response(['answer' => 'pass']);
+        $this->assertEquals(0, $fraction);
+        $this->assertSame(\question_state::$needsgrading, $state);
+    }
+
+    public function test_save_without_a_server_warns(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('runnerurl', '', 'tiny_codelab');
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $form = (object) [
+            'category' => $category->id . ',' . $category->contextid, 'name' => 'Down',
+            'questiontext' => ['text' => '<p>Down</p>', 'format' => FORMAT_HTML, 'itemid' => 0],
+            'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0],
+            'defaultmark' => 1, 'penalty' => 0.1, 'language' => 'c', 'template' => '', 'solution' => 'int main(){}',
+            'prefix' => '', 'suffix' => '', 'comparison' => 'exact', 'showtests' => 1, 'tests' => '[{"stdin":"1"}]',
+        ];
+        \core\notification::fetch();
+        $saved = \question_bank::get_qtype('codelab')->save_question((object) ['category' => $category->id,
+            'qtype' => 'codelab'], $form);
+        $this->assertTrue(\question_bank::load_question($saved->id)->tests[0]['unknown']);
+        $this->assertCount(1, \core\notification::fetch());
+    }
+
+    public function test_form_refuses_an_unknown_output(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/question/type/edit_question_form.php');
+        require_once($CFG->dirroot . '/question/type/codelab/edit_codelab_form.php');
+        $this->resetAfterTest();
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('runnerurl', '', 'tiny_codelab');
+        $form = (new \ReflectionClass(\qtype_codelab_edit_form::class))->newInstanceWithoutConstructor();
+        $check = new \ReflectionMethod($form, 'output_errors');
+        $data = ['language' => 'c', 'solution' => 'int main(){}', 'tests' => '[{"stdin":"1"}]'];
+        $this->assertArrayHasKey('solution', $check->invoke($form, $data));
+        $data['tests'] = '[{"stdin":"1","expected":"2"}]';
+        $this->assertSame([], $check->invoke($form, $data));
+    }
+
     public function test_fill_expected_for_regex(): void {
         $jobe = grader_test::fake_jobe(fn() => ['stdout' => "Sum: 1+2 (3)\n"]);
         $question = (object) ['language' => 'c', 'solution' => 'x', 'prefix' => '', 'suffix' => '', 'comparison' => 'regex'];

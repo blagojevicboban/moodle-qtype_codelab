@@ -108,7 +108,8 @@ class grader {
      * @return array list of ['stdin' => string, 'expected' => string, 'code' => string, 'hidden' => bool,
      *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
      *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string,
-     *     'args' => string (command line arguments of the program, one per line)]
+     *     'args' => string (command line arguments of the program, one per line)]; a test whose output could not be computed
+     *     from the solution also has 'unknown' => true (see qtype_codelab::fill_expected)
      */
     public static function decode_tests(?string $json): array {
         $tests = json_decode((string) $json, true);
@@ -129,7 +130,7 @@ class grader {
                 'outfile' => trim((string) ($tc['outfile'] ?? '')),
                 'outexpected' => self::unix((string) ($tc['outexpected'] ?? '')),
                 'args' => rtrim(self::unix((string) ($tc['args'] ?? '')), "\n"),
-            ];
+            ] + (empty($tc['unknown']) ? [] : ['unknown' => true]);
         }
         return $out;
     }

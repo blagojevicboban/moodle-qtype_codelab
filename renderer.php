@@ -107,7 +107,7 @@ class qtype_codelab_renderer extends qtype_renderer {
         $tests = [];
         if ($question->showtests && !$options->readonly) {
             foreach ($question->tests as $tc) {
-                if (!$tc['hidden']) {
+                if (!$tc['hidden'] && empty($tc['unknown'])) {
                     $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? '',
                         'args' => $tc['args'] ?? '', 'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? ''];
                 }

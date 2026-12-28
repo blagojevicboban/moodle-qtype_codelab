@@ -78,7 +78,7 @@ class check_outputs extends external_api {
         if (!$checker || !$question->showtests) {
             throw new \moodle_exception('nopermissions', 'error', '', 'check outputs');
         }
-        $visible = array_values(array_filter($question->tests, fn($tc) => !$tc['hidden']));
+        $visible = array_values(array_filter($question->tests, fn($tc) => !$tc['hidden'] && empty($tc['unknown'])));
         $cases = [];
         foreach ($params['outputs'] as $given) {
             $tc = $visible[$given['test']] ?? null;

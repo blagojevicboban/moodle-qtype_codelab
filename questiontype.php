@@ -54,6 +54,9 @@ class qtype_codelab extends question_type {
     /** @var array outputs of the solution for variants in this request, so that a save does not run them again */
     protected static $variantcache = [];
 
+    /** @var array results of the solution in this request: the check of the form runs it, the save uses the same results */
+    protected static $fillcache = [];
+
     /** Languages in the order they are offered. */
     const LANGUAGES = ['c', 'cpp', 'python', 'java', 'csharp', 'javascript', 'pascal', 'php', 'mysql',
         'typescript', 'bash', 'go', 'rust', 'r', 'ruby', 'lua', 'kotlin', 'perl', 'octave',
@@ -208,9 +211,15 @@ class qtype_codelab extends question_type {
         $question->params = trim(grader::unix((string) ($question->params ?? '')));
         if ($question->params === '') {
             $question->variants = '';
-            $question->tests = json_encode(self::fill_expected($question, $tests, null, $files));
+            $tests = self::fill_expected($question, $tests, null, $files);
+            $question->tests = json_encode($tests);
+            if (array_filter($tests, fn($tc) => !empty($tc['unknown']))) {
+                // The form does not let this through; an import or a script gets here.
+                \core\notification::warning(get_string('expectedunknown_saved', 'qtype_codelab', s($question->name ?? '')));
+            }
         } else {
             // The outputs differ from variant to variant, so they are kept with the variants and not in the tests.
+            $tests = array_map(fn($tc) => array_diff_key($tc, ['unknown' => true]), $tests);
             $made = self::make_variants($question, $tests, $files);
             if ($made['error'] !== '') {
                 return (object) ['error' => $made['error']];
@@ -429,7 +438,8 @@ class qtype_codelab extends question_type {
     }
 
     /**
-     * Fill in the expected outputs and output files that are empty by running the solution (only when there is one).
+     * Fill in the expected outputs and output files that are empty by running the solution (only when there is one). A test
+     * whose output is still not known is marked 'unknown': an empty expected output would pass an answer that does nothing.
      *
      * @param stdClass $question form data
      * @param array $tests decoded tests
@@ -451,6 +461,9 @@ class qtype_codelab extends question_type {
             && !\qtype_codelab\local\unittest::is_unit_test($lang, $tc['code'] ?? '');
         $nofile = fn($tc) => ($tc['outfile'] ?? '') !== '' && ($tc['outexpected'] ?? '') === '';
         $missing = array_keys(array_filter($tests, fn($tc) => $nooutput($tc) || $nofile($tc)));
+        foreach (array_diff(array_keys($tests), $missing) as $i) {
+            unset($tests[$i]['unknown']);
+        }
         if (!$missing || trim((string) ($question->solution ?? '')) === '') {
             return $tests;
         }
@@ -460,10 +473,13 @@ class qtype_codelab extends question_type {
             (string) ($question->suffix ?? ''),
             $lang
         );
-        $grader = $grader ?? new grader(self::jobe_for($question));
-        $subset = array_map(fn($i) => $tests[$i], $missing);
+        $subset = array_map(fn($i) => array_diff_key($tests[$i], ['unknown' => true]), $missing);
         $files = $files ?? self::files_from_form($question);
-        $results = $grader->run_tests(
+        // A checker script may judge the output without an expected one.
+        $byscript = checker::of($question) !== null;
+        $key = $grader ? '' : sha1(json_encode([$lang, $program, $subset, $files, $question->compiler ?? '', $question->std ?? '',
+            self::limit($question->cputime ?? 0), self::limit($question->memorylimit ?? 0)]));
+        $results = self::$fillcache[$key] ?? ($grader ?? new grader(self::jobe_for($question)))->run_tests(
             (string) $question->language,
             $program,
             $subset,
@@ -473,6 +489,9 @@ class qtype_codelab extends question_type {
             (string) ($question->compiler ?? ''),
             (string) ($question->std ?? '')
         );
+        if ($key !== '' && !grader::sandbox_failed($results)) {
+            self::$fillcache[$key] = $results;
+        }
         $regex = self::comparison($question) === 'regex';
         foreach ($missing as $n => $i) {
             if ($error === '' && ($results[$n]['status'] ?? '') !== 'ok') {
@@ -491,6 +510,11 @@ class qtype_codelab extends question_type {
                 if ($nofile($tests[$i]) && isset($results[$n]['file'])) {
                     $tests[$i]['outexpected'] = $pattern($results[$n]['file']);
                 }
+            }
+            unset($tests[$i]['unknown']);
+            $known = ($results[$n]['status'] ?? '') === 'ok' && (!$nofile($tests[$i]) || isset($results[$n]['file']));
+            if (!$known && !$byscript) {
+                $tests[$i]['unknown'] = true;
             }
         }
         return $tests;
