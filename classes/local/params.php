@@ -273,14 +273,15 @@ class params {
     }
 
     /**
-     * Input files with the values in their texts.
+     * Input files with the values in their texts; a binary file stays as it is.
      *
      * @param array $files decoded files
      * @param array $values
      * @return array
      */
     public static function apply_files(array $files, array $values): array {
-        return array_map(fn($file) => ['text' => self::apply($file['text'], $values)] + $file, $files);
+        return array_map(fn($file) => isset($file['encoding']) ? $file
+            : ['text' => self::apply($file['text'], $values)] + $file, $files);
     }
 
     /**
@@ -338,7 +339,8 @@ class params {
      *
      * @param string|null $json
      * @return array ['seed' => int, 'count' => int, 'rows' => list of ['values' => name => value, 'expected' => outputs of
-     *     the solution by the index of the test, 'files' => output files by the index of the test]]
+     *     the solution by the index of the test, 'files' => output files by the index of the test,
+     *     'binary' => indexes of the tests whose output file is binary, when there are any]]
      */
     public static function decode(?string $json): array {
         $saved = json_decode((string) $json, true);
@@ -349,7 +351,7 @@ class params {
                     'values' => array_map('strval', $row['values']),
                     'expected' => array_map('strval', (array) ($row['expected'] ?? [])),
                     'files' => array_map('strval', (array) ($row['files'] ?? [])),
-                ];
+                ] + (empty($row['binary']) ? [] : ['binary' => array_map('intval', (array) $row['binary'])]);
             }
         }
         return ['seed' => (int) ($saved['seed'] ?? 1), 'count' => self::count($saved['count'] ?? 0), 'rows' => $rows];

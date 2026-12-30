@@ -25,6 +25,7 @@
     * stdin - the input of the test, empty when it has none
     * expected - {lines} of the expected output, see qtype_codelab/output
     * got - {lines} of the output of the program
+    * note - a sentence under the comparison (the first different byte of a binary file), empty without one
 
     Example context (json):
     {
@@ -50,3 +51,4 @@
         {{#got}}{{> qtype_codelab/output }}{{/got}}
     </div>
 </div>
+{{#note}}<div class="small">{{note}}</div>{{/note}}

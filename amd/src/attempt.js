@@ -32,6 +32,7 @@ import {PythonSession} from 'tiny_codelab/session';
 import {fullscreenButton} from 'tiny_codelab/fullscreen';
 import {RemoteSession, runsInteractively, stepsInteractively} from 'tiny_codelab/remote';
 import {argsFromText} from 'tiny_codelab/embed';
+import {BINARY_TYPE, fromBase64} from 'tiny_codelab/hexview-lazy';
 import {getStrings} from 'core/str';
 import Ajax from 'core/ajax';
 import Templates from 'core/templates';
@@ -47,6 +48,7 @@ import {bindFindBug, safeRanges, showNote} from 'qtype_codelab/findbug';
 import {mountNotes} from 'qtype_codelab/notes';
 import {checkOutputs, partial} from 'qtype_codelab/checker';
 import {showQuality} from 'qtype_codelab/quality';
+import {bytesAfter, compareBytes} from 'qtype_codelab/filebytes';
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -741,7 +743,8 @@ const button = (text, style) => {
  * @param {boolean} [config.nopaste] pasting and dropping text into the editor is blocked
  * @param {string} config.prefix
  * @param {string} config.suffix
- * @param {Array<{stdin: string, expected: string, code: string, args: string, outfile: string, outexpected: string}>} config.tests
+ * @param {Array<{stdin: string, expected: string, code: string, args: string, outfile: string, outexpected: string,
+ *     outbinary: boolean}>} config.tests
  *     tests that are not hidden
  * @param {string} config.comparison exact, spaces, numbers, regex or checker
  * @param {number} config.tolerance for the comparison numbers
@@ -962,8 +965,14 @@ const formatStats = (time, memory, s) => {
  * @param {string} name
  * @returns {?string} null when there is no such file
  */
-export const fileAfter = (result, given, name) =>
-    [...(result.files || []), ...(given || [])].find((file) => file.name === name)?.text ?? null;
+export const fileAfter = (result, given, name) => {
+    const file = [...(result.files || []), ...(given || [])].find((f) => f.name === name);
+    if (file && (file.encoding || (file.type === BINARY_TYPE && file.text === ''))) {
+        // Bytes compared as a text.
+        return new TextDecoder().decode(fromBase64(file.encoding ? file.text : file.data));
+    }
+    return file?.text ?? null;
+};
 
 /**
  * Whether the assertions of a test alone say if it passed (test code without an expected output).
@@ -1000,6 +1009,57 @@ const addComparison = async(item, config, {expected, got, stdin = '', title = ''
 };
 
 /**
+ * Add the comparison of a binary output file to a test item: the lines around the first different byte.
+ *
+ * @param {HTMLElement} item
+ * @param {Object} tc test case
+ * @param {{bytes: ?Uint8Array, large: boolean}} file see bytesAfter()
+ * @param {?Object} compared see compareBytes(), null when there is no file to compare
+ * @param {Object<string, string>} s strings
+ */
+const addByteComparison = async(item, tc, file, compared, s) => {
+    const missing = (file.large ? s.filetoolarge : s.outfilemissing).replace('{$a}', tc.outfile);
+    const {expected} = compared || compareBytes(tc.outexpected, new Uint8Array(0));
+    const {html, js} = await Templates.renderForPromise('qtype_codelab/testcompare', {
+        title: s.outfilename.replace('{$a}', tc.outfile),
+        expected: {lines: expected},
+        got: {lines: compared ? compared.got : [{text: missing, differs: true}]},
+        note: compared ? s.bytediffers.replace('{$a->at}', compared.at).replace('{$a->got}', compared.sizes.got)
+            .replace('{$a->expected}', compared.sizes.expected) : '',
+    });
+    const detail = document.createElement('div');
+    item.append(detail);
+    Templates.replaceNodeContents(detail, html, js);
+};
+
+/**
+ * The output file of a test, as text by the comparison of the question or byte by byte.
+ *
+ * @param {Object} result run result
+ * @param {Object} config question config
+ * @param {Object} tc test case
+ * @param {Object<string, string>} s strings
+ * @returns {{wrote: boolean, showFile: function(HTMLElement): Promise}} whether it is right (also when the test has no
+ *     file); showFile adds what differs to a test item
+ */
+const checkFile = (result, config, tc, s) => {
+    if (!tc.outfile) {
+        return {wrote: true, showFile: () => Promise.resolve()};
+    }
+    if (tc.outbinary) {
+        const file = bytesAfter(result, config.files, tc.outfile);
+        const compared = file.bytes ? compareBytes(tc.outexpected, file.bytes) : null;
+        return {wrote: compared?.at === null, showFile: (item) => addByteComparison(item, tc, file, compared, s)};
+    }
+    const got = fileAfter(result, config.files, tc.outfile);
+    return {
+        wrote: got !== null && matches(tc.outexpected, got, config.comparison, config.tolerance),
+        showFile: (item) => addComparison(item, config, {expected: tc.outexpected, got,
+            title: s.outfilename.replace('{$a}', tc.outfile), missing: s.outfilemissing.replace('{$a}', tc.outfile)}),
+    };
+};
+
+/**
  * Whether the output of a test is right by the comparison of the question; the assertions of a test passed when it ended.
  *
  * @param {Object} config question config
@@ -1025,8 +1085,7 @@ const outputRight = (config, tc, result) => assertsOnly(config, tc)
  */
 const renderTestItem = async({i, tc, result, unitFail, config, s, verdict}) => {
     const printed = !unitFail && (verdict ? verdict.percent === 100 : outputRight(config, tc, result));
-    const file = tc.outfile ? fileAfter(result, config.files, tc.outfile) : null;
-    const wrote = !tc.outfile || (file !== null && matches(tc.outexpected, file, config.comparison, config.tolerance));
+    const {wrote, showFile} = checkFile(result, config, tc, s);
     const same = printed && wrote;
     const time = typeof result.time === 'number' ? result.time : null;
     const memory = typeof result.memory === 'number' && result.memory > 0 ? result.memory : null;
@@ -1055,9 +1114,7 @@ const renderTestItem = async({i, tc, result, unitFail, config, s, verdict}) => {
             await addComparison(item, config, {stdin: tc.stdin, expected: tc.expected, got: result.stdout});
         }
         if (!wrote) {
-            await addComparison(item, config, {expected: tc.outexpected, got: file,
-                title: s.outfilename.replace('{$a}', tc.outfile),
-                missing: s.outfilemissing.replace('{$a}', tc.outfile)});
+            await showFile(item);
         }
     }
     return {item, ok};
@@ -1212,7 +1269,7 @@ export const blockPasting = (host, message, enabled = true) => {
  * @returns {string}
  */
 const stringComponent = (key) => (key.startsWith('test') || key.startsWith('outfile') || key.startsWith('notes_')
-    || ['runtests', 'tooslow', 'nopastenotice', 'findbug_legend', 'lockframe_locked', 'collapseall', 'expandall']
+    || ['runtests', 'tooslow', 'bytediffers', 'nopastenotice', 'findbug_legend', 'lockframe_locked', 'collapseall', 'expandall']
         .includes(key)
     ? 'qtype_codelab' : 'tiny_codelab');
 
@@ -1328,7 +1385,8 @@ export const init = async(config) => {
         'testpartial',
         'testsof', 'testtime', 'testtimemem', 'tooslow', 'editorlabel', 'step', 'stop', 'fullscreen', 'exitfullscreen',
         'filescount', 'sqlschema', 'comparesolution', 'hidediff', 'collapseall', 'expandall',
-        'nopastenotice', 'outfilename', 'outfilemissing', 'notes_title', 'notes_line', 'notes_text', 'notes_save',
+        'nopastenotice', 'outfilename', 'outfilemissing', 'bytediffers', 'filetoolarge',
+        'notes_title', 'notes_line', 'notes_text', 'notes_save',
         'notes_remove'];
     const values = await getStrings(keys.map((key) => ({key, component: stringComponent(key)})));
     const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));

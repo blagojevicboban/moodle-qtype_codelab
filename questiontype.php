@@ -33,6 +33,7 @@ use qtype_codelab\local\params;
 use qtype_codelab\local\quality;
 use qtype_codelab\local\predict_question;
 use qtype_codelab\local\question_jobe;
+use tiny_codelab\local\binary;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -166,7 +167,7 @@ class qtype_codelab extends question_type {
                 'outfile' => $outfile,
                 'outexpected' => $outexpected,
                 'args' => $args,
-            ];
+            ] + ($outfile !== '' && !empty($form->testoutbinary[$i]) ? ['outbinary' => true] : []);
         }
         return $tests;
     }
@@ -185,7 +186,12 @@ class qtype_codelab extends question_type {
         foreach ($form->filename as $i => $name) {
             $name = trim((string) $name);
             $text = grader::unix((string) ($form->filetext[$i] ?? ''));
-            if ($name === '' && $text === '') {
+            if ($name === '' && trim($text) === '') {
+                continue;
+            }
+            if (!empty($form->filebinary[$i])) {
+                // The form shows the bytes in hexadecimal digits; it refuses anything else.
+                $raw[] = ['name' => $name, 'text' => base64_encode((string) binary::from_hex($text)), 'encoding' => 'base64'];
                 continue;
             }
             $raw[] = ['name' => $name, 'text' => $text];
@@ -338,6 +344,9 @@ class qtype_codelab extends question_type {
             }
             if (($tests[$i]['outexpected'] ?? '') === '' && ($tc['outexpected'] ?? '') !== '') {
                 $row['files'][$i] = $tc['outexpected'];
+                if (!empty($tc['outbinary'])) {
+                    $row['binary'][] = $i;
+                }
             }
         }
         if ($error === '' && self::$variantgrader === null) {
@@ -499,7 +508,7 @@ class qtype_codelab extends question_type {
                 $error = trim(get_string('status_' . $status, 'tiny_codelab') . "\n" . ($results[$n]['cmpinfo'] ?? '') . "\n"
                     . ($results[$n]['stderr'] ?? ''));
             } else if ($error === '' && $nofile($tests[$i]) && !isset($results[$n]['file'])) {
-                $error = get_string('outfilemissing', 'qtype_codelab', $tests[$i]['outfile']);
+                $error = grader::no_file($tests[$i], $results[$n]);
             }
             if (($results[$n]['status'] ?? '') === 'ok') {
                 // For the comparison regex the output becomes a pattern that matches only itself.
@@ -508,7 +517,9 @@ class qtype_codelab extends question_type {
                     $tests[$i]['expected'] = $pattern($results[$n]['got']);
                 }
                 if ($nofile($tests[$i]) && isset($results[$n]['file'])) {
-                    $tests[$i]['outexpected'] = $pattern($results[$n]['file']);
+                    $isbinary = !empty($results[$n]['filebinary']);
+                    $tests[$i]['outexpected'] = $isbinary ? $results[$n]['file'] : $pattern($results[$n]['file']);
+                    $tests[$i] += $isbinary ? ['outbinary' => true] : [];
                 }
             }
             unset($tests[$i]['unknown']);
@@ -550,7 +561,8 @@ class qtype_codelab extends question_type {
                     'stdin' => grader::unix((string) $stdin), 'expected' => $expected,
                     'code' => $tcode, 'hidden' => false, 'weight' => 1.0,
                     'setup' => (string) ($data['testsetup'][$i] ?? ''), 'statecheck' => !empty($data['teststatecheck'][$i]),
-                    'args' => rtrim(grader::unix((string) ($data['testargs'][$i] ?? '')), "\n")];
+                    'args' => rtrim(grader::unix((string) ($data['testargs'][$i] ?? '')), "\n")]
+                    + (empty($data['testoutbinary'][$i]) ? [] : ['outbinary' => true]);
             }
         }
         if (!$tests && $checker) {
@@ -611,8 +623,9 @@ class qtype_codelab extends question_type {
                 $failed[$i] = trim($r['got'] . "\n" . $detail);
             } else if ($tc['outfile'] !== '' && empty($r['filepassed'])) {
                 $failed[$i] = $r['file'] === null
-                    ? get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])
-                    : get_string('outfilename', 'qtype_codelab', $tc['outfile']) . "\n" . $r['file'];
+                    ? grader::no_file($tc, $r)
+                    : get_string('outfilename', 'qtype_codelab', $tc['outfile']) . "\n"
+                        . (empty($r['filebinary']) ? $r['file'] : grader::bytes_text($tc['outexpected'], $r['file']));
             } else {
                 $failed[$i] = isset($r['fraction']) ? rtrim($r['got']) . "\n" . self::verdict_text($r) : $r['got'];
             }

@@ -29,6 +29,7 @@ use qtype_codelab\local\grader;
 use qtype_codelab\local\predict_question;
 use question_attempt;
 use question_display_options;
+use tiny_codelab\local\binary;
 
 /**
  * Renders a Predict the output question: the program, which the student reads, and a field for the output of each test.
@@ -68,7 +69,8 @@ class predict_renderer extends \qtype_renderer {
         $out .= $this->render_from_template('qtype_codelab/predict', [
             'id' => $id,
             'program' => $question->whole_program(),
-            'files' => $question->files,
+            'files' => array_map(fn($file) => ['name' => $file['name'], 'text' => isset($file['encoding'])
+                ? implode("\n", binary::lines(binary::bytes($file))) : $file['text']], $question->files),
             'rows' => $rows,
         ]);
         if ($qa->get_state() == \question_state::$invalid) {

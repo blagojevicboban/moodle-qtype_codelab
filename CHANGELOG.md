@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.40.0 (2026-12-30)
+
+- Binary files: an input file of a question and the expected output file of a test can be binary, written as hexadecimal
+  digits. The output file is then compared byte by byte, whatever the comparison of the outputs is.
+- The first different byte is named, with the sizes of both files, and its line is marked in both files: at Run the tests
+  for visible tests, and in the review.
+- An expected file that is left empty is taken from the solution, also when it is binary.
+- Needs tiny_codelab 1.62.0, and the CodeLab runner 0.48.0 for output files.
+
 ## 1.39.1 (2026-12-28)
 
 - An expected output that is left empty is taken from the solution. When the solution could not be run (for example the
