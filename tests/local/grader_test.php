@@ -424,6 +424,108 @@ final class grader_test extends \advanced_testcase {
     }
 
     /**
+     * A runner whose program writes a binary file.
+     *
+     * @param string $bytes
+     * @param array $more other fields of the file
+     * @return \tiny_codelab\local\jobe
+     */
+    protected static function binary_jobe(string $bytes, array $more = []) {
+        return self::fake_jobe(fn() => ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '', 'stdout' => "done\n",
+            'stderr' => '', 'files' => [$more + ['name' => 'out.bin', 'text' => '', 'size' => strlen($bytes),
+                'type' => 'application/octet-stream', 'data' => base64_encode($bytes)]]]);
+    }
+
+    /**
+     * A binary output file is right only when every byte is, whatever the comparison of the question is.
+     */
+    public function test_binary_output_file(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'runner', 'tiny_codelab');
+        $test = ['expected' => 'done', 'outfile' => 'out.bin', 'outbinary' => true];
+        $tests = grader::decode_tests(json_encode([
+            ['outexpected' => "05 00\r\n00 0a"] + $test,
+            ['outexpected' => '05 00 00 0B'] + $test,
+            ['outexpected' => '05 00 00'] + $test,
+            ['outexpected' => 'ff', 'outfile' => 'in.bin'] + $test,
+            ['outexpected' => '05', 'outfile' => 'none.bin'] + $test,
+        ]));
+        $files = grader::decode_files('[{"name":"in.bin","text":"/w==","encoding":"base64"}]');
+        $this->assertSame('base64', $files[0]['encoding']);
+        $grader = new grader(self::binary_jobe("\5\0\0\n"));
+        foreach (['spaces', 'regex', 'numbers'] as $comparison) {
+            $results = $grader->run_tests('c', 'x', $tests, $comparison, grader::TOLERANCE, $files);
+            $this->assertSame([true, false, false, true, false], array_column($results, 'filepassed'));
+        }
+        $this->assertSame('05 00 00 0A', $results[1]['file']);
+        $this->assertNull($results[4]['file']);
+        $this->assertFalse($results[4]['filelarge']);
+        // Results are kept as JSON.
+        $this->assertSame($results, json_decode(json_encode($results), true));
+
+        // Only the first 64 KB came: the file cannot be right.
+        $large = (new grader(self::binary_jobe("\5\0\0\n", ['size' => 70000])))->run_tests('c', 'x', [$tests[0]]);
+        $this->assertFalse($large[0]['passed']);
+        $this->assertStringContainsString('64', grader::no_file($tests[0], $large[0]));
+
+        // The file of a test compared as text is still a text.
+        $text = grader::decode_tests(json_encode([['expected' => 'done', 'outfile' => 'out.bin', 'outexpected' => 'x']]));
+        $result = (new grader(self::binary_jobe("\xE8a")))->run_tests('c', 'x', $text)[0];
+        $this->assertSame('?a', $result['file']);
+        $this->assertFalse($result['passed']);
+    }
+
+    /**
+     * The bytes of the solution become the expected content of a file left empty, also when nobody said it is binary.
+     */
+    public function test_binary_file_of_the_solution(): void {
+        $this->resetAfterTest();
+        set_config('backend', 'runner', 'tiny_codelab');
+        $grader = new grader(self::binary_jobe("\5\0"));
+        $question = (object) ['language' => 'c', 'solution' => 'x', 'comparison' => 'regex'];
+        $filled = \qtype_codelab::fill_expected($question, grader::decode_tests('[{"outfile":"out.bin"}]'), $grader, []);
+        $this->assertSame('05 00', $filled[0]['outexpected']);
+        $this->assertTrue($filled[0]['outbinary']);
+        $this->assertTrue($grader->run_tests('c', 'x', $filled, 'regex')[0]['filepassed']);
+
+        $data = ['language' => 'c', 'solution' => 'x', 'teststdin' => [''], 'testexpected' => ['done'],
+            'testoutfile' => ['out.bin'], 'testoutexpected' => ['05 01'], 'testoutbinary' => [1]];
+        $check = \qtype_codelab::check_solution($data, $grader);
+        $this->assertStringContainsString('00000000  05 00', $check['failed'][0]);
+        $this->assertTrue(\qtype_codelab::tests_from_form((object) $data)[0]['outbinary']);
+    }
+
+    /**
+     * The form shows the bytes of an input file in hexadecimal digits.
+     */
+    public function test_binary_input_file_of_the_form(): void {
+        $form = (object) ['filename' => ['a.bin', 'b.txt'], 'filetext' => ["00 0D\r\n0A", "x\r\n"], 'filebinary' => [1, 0]];
+        $this->assertSame([
+            ['name' => 'a.bin', 'text' => base64_encode("\0\r\n"), 'encoding' => 'base64'],
+            ['name' => 'b.txt', 'text' => "x\n"],
+        ], \qtype_codelab::files_from_form($form));
+        $this->assertSame([], grader::decode_files('[{"name":"a.bin","text":"%","encoding":"base64"}]'));
+        // The values of a parametrised question do not change bytes.
+        $files = \qtype_codelab::files_from_form($form);
+        $this->assertEquals($files, \qtype_codelab\local\params::apply_files($files, ['k' => '1']));
+    }
+
+    public function test_byte_lines(): void {
+        $bytes = str_repeat('00 ', 160);
+        $view = grader::byte_lines($bytes . '01', $bytes . '02 03');
+        $this->assertSame(160, $view['at']);
+        $this->assertSame(['expected' => 161, 'got' => 162], $view['sizes']);
+        $this->assertSame([false, false, false, true], array_column($view['got'], 'differs'));
+        $this->assertStringStartsWith('00000088', $view['got'][0]['text']);
+        // The other file ends before: its line is empty and marked.
+        $short = grader::byte_lines($bytes . '01', $bytes);
+        $this->assertSame(['text' => '', 'differs' => true], end($short['got']));
+        $this->assertStringContainsString('160', grader::byte_note($short));
+        $this->assertSame('', grader::byte_note(grader::byte_lines('01', '01')));
+        $this->assertSame(0, grader::byte_lines('01', '')['at']);
+    }
+
+    /**
      * The command line arguments of a test: one per line, empty lines dropped, limits checked.
      */
     public function test_arguments_of_a_test(): void {

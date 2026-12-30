@@ -62,7 +62,8 @@ Languages (**26 server-graded languages**): **C**, **C++**, **Python**, **Java**
   - **checker script**: a function of yours says how right the output is, see [Checker script](#checker-script);
 - an **output file** of a test: its name and expected content; the test passes when the output and the file the program
   wrote are both right (compared in the same way). An empty content is filled in from the solution. Only for programs
-  graded on the CodeLab runner (not SQL or HTML), since Jobe returns no files;
+  graded on the CodeLab runner (not SQL or HTML), since Jobe returns no files. A **binary** file (CodeLab runner 0.48.0)
+  is written as hexadecimal digits, `01 00 C0 3F`, and compared byte by byte; input files can be binary in the same way;
 - a **time limit per test** in seconds (0.1 to 30): with the CodeLab runner 0.9.0 or later, Run tests and the feedback
   show the time of each test, and a test over the limit fails as too slow; Jobe reports no times, so there the field
   has no effect;

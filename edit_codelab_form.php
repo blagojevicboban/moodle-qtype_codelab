@@ -29,6 +29,7 @@ use qtype_codelab\local\grader;
 use qtype_codelab\local\params;
 use qtype_codelab\local\quality;
 use qtype_codelab\local\question_jobe;
+use tiny_codelab\local\binary;
 
 /**
  * CodeLab question editing form: the language, the code (starting code, solution, hidden code before and after) and
@@ -204,10 +205,12 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('files', 'tiny_codelab'),
                 ['rows' => 4, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
             ),
+            $mform->createElement('advcheckbox', 'filebinary', '', get_string('binaryfile', 'tiny_codelab')),
         ];
         $fileoptions = [
             'filename' => ['type' => PARAM_RAW_TRIMMED],
             'filetext' => ['type' => PARAM_RAW],
+            'filebinary' => ['type' => PARAM_BOOL],
         ];
         $filecount = max(1, count($this->question->options->filelist ?? []));
         $this->repeat_elements(
@@ -300,6 +303,7 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('testoutexpected', 'qtype_codelab'),
                 ['rows' => 3, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
             ),
+            $mform->createElement('advcheckbox', 'testoutbinary', '', get_string('testoutbinary', 'qtype_codelab')),
             $mform->createElement('group', 'testoptions', '', [
                 $mform->createElement('advcheckbox', 'testhidden', '', get_string('testhidden', 'qtype_codelab')),
                 $mform->createElement('advcheckbox', 'teststatecheck', '', get_string('teststatecheck', 'qtype_codelab')),
@@ -320,6 +324,8 @@ class qtype_codelab_edit_form extends question_edit_form {
             'testoutfile' => ['type' => PARAM_RAW_TRIMMED, 'helpbutton' => ['testoutfile', 'qtype_codelab'],
                 'hideif' => ['language', 'eq', 'mysql']],
             'testoutexpected' => ['type' => PARAM_RAW, 'hideif' => ['language', 'eq', 'mysql']],
+            'testoutbinary' => ['type' => PARAM_BOOL, 'helpbutton' => ['testoutbinary', 'qtype_codelab'],
+                'hideif' => ['language', 'eq', 'mysql']],
             // No default here: it would win over the saved weights; data_preprocessing() fills in 1.
             'testweight' => ['type' => PARAM_FLOAT],
         ];
@@ -483,7 +489,8 @@ class qtype_codelab_edit_form extends question_edit_form {
         }
         foreach ($question->options->filelist ?? [] as $i => $file) {
             $question->filename[$i] = $file['name'];
-            $question->filetext[$i] = $file['text'];
+            $question->filebinary[$i] = isset($file['encoding']) ? 1 : 0;
+            $question->filetext[$i] = isset($file['encoding']) ? binary::to_hex(binary::bytes($file)) : $file['text'];
         }
         foreach ($question->options->testlist ?? [] as $i => $tc) {
             $question->teststdin[$i] = $tc['stdin'];
@@ -494,6 +501,7 @@ class qtype_codelab_edit_form extends question_edit_form {
             $question->teststatecheck[$i] = empty($tc['statecheck']) ? 0 : 1;
             $question->testoutfile[$i] = $tc['outfile'] ?? '';
             $question->testoutexpected[$i] = $tc['outexpected'] ?? '';
+            $question->testoutbinary[$i] = empty($tc['outbinary']) ? 0 : 1;
             $question->testhidden[$i] = $tc['hidden'] ? 1 : 0;
             $question->testweight[$i] = $tc['weight'];
         }
@@ -609,6 +617,11 @@ class qtype_codelab_edit_form extends question_edit_form {
                 $errors["testoutfile[$i]"] = get_string('outfileneedsrunner', 'qtype_codelab');
             } else if ($outfile !== '' && $outexpected === '' && !$hassolution) {
                 $errors["testoutexpected[$i]"] = get_string('noexpected', 'qtype_codelab');
+            } else if ($outfile !== '' && !empty($data['testoutbinary'][$i])) {
+                // A mark of a parameter stands for digits: the variants are checked when saving.
+                if (binary::from_hex(preg_replace('/\{\{\w+\}\}/', '', $outexpected)) === null) {
+                    $errors["testoutexpected[$i]"] = get_string('badhex', 'tiny_codelab', s($outfile));
+                }
             } else if ($regex && $outexpected !== '' && !grader::regex_valid($outexpected)) {
                 $errors["testoutexpected[$i]"] = get_string('badregex', 'qtype_codelab');
             }
@@ -660,7 +673,12 @@ class qtype_codelab_edit_form extends question_edit_form {
                 $errors["filename[$i]"] = get_string('badfilename', 'tiny_codelab');
             } else if (isset($seenfiles[$name])) {
                 $errors["filename[$i]"] = get_string('samefilename', 'tiny_codelab', $name);
-            } else if (strlen(grader::unix($text)) > \tiny_codelab\local\jobe::MAX_SIZE) {
+            } else if (!empty($data['filebinary'][$i]) && binary::from_hex($text) === null) {
+                $errors["filetext[$i]"] = get_string('badhex', 'tiny_codelab', s($name));
+            } else if (
+                strlen(empty($data['filebinary'][$i]) ? grader::unix($text) : binary::from_hex($text))
+                    > \tiny_codelab\local\jobe::MAX_SIZE
+            ) {
                 $errors["filetext[$i]"] = get_string('filetoolarge', 'tiny_codelab', $name);
             }
             $seenfiles[$name] = true;

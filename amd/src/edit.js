@@ -23,6 +23,7 @@
  */
 import {getString} from 'core/str';
 import {createEditor} from 'tiny_codelab/monaco';
+import {fromBase64, readUpload, toHex} from 'tiny_codelab/hexview-lazy';
 import {exampleFor} from 'qtype_codelab/checker';
 
 /**
@@ -128,7 +129,50 @@ const wireChecker = (editor) => {
     });
 };
 
+/**
+ * A button under each input file that fills it from a file of the computer: a text as text, everything else as bytes in
+ * hexadecimal digits.
+ */
+const wireFiles = async() => {
+    const label = await getString('attachfile', 'tiny_codelab');
+    for (const text of document.querySelectorAll('textarea[name^="filetext["]')) {
+        const index = /\[(\d+)\]/.exec(text.name)[1];
+        const name = document.querySelector(`[name="filename[${index}]"]`);
+        const binary = document.querySelector(`[type="checkbox"][name="filebinary[${index}]"]`);
+        const chooser = document.createElement('input');
+        chooser.type = 'file';
+        chooser.hidden = true;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-sm btn-outline-secondary mt-1';
+        button.textContent = label;
+        const error = document.createElement('div');
+        error.className = 'text-danger';
+        error.setAttribute('role', 'alert');
+        button.addEventListener('click', () => chooser.click());
+        chooser.addEventListener('change', async() => {
+            const [chosen] = chooser.files;
+            chooser.value = '';
+            if (!chosen) {
+                return;
+            }
+            const file = await readUpload(chosen);
+            error.textContent = file ? '' : await getString('filetoolarge', 'tiny_codelab', chosen.name);
+            if (file) {
+                name.value = name.value.trim() || file.name;
+                binary.checked = Boolean(file.encoding);
+                text.value = file.encoding ? toHex(fromBase64(file.text)) : file.text;
+            }
+        });
+        const box = document.createElement('div');
+        box.className = 'w-100';
+        box.append(button, chooser, error);
+        text.after(box);
+    }
+};
+
 export const init = async() => {
+    wireFiles().catch(() => null);
     const select = document.getElementById('id_language');
     const checkerlang = document.getElementById('id_checkerlang');
     const editors = [];

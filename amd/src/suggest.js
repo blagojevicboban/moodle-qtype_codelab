@@ -27,6 +27,7 @@ import Ajax from 'core/ajax';
 import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
+import {fromHex, toBase64} from 'tiny_codelab/hexview-lazy';
 
 /**
  * The value of a field of the form by its name.
@@ -50,7 +51,10 @@ const questionText = () => window.tinyMCE?.get('id_questiontext')?.getContent() 
  */
 const files = () => JSON.stringify([...document.querySelectorAll('[name^="filename["]')].map((input) => {
     const i = /\[(\d+)\]/.exec(input.name)[1];
-    return {name: input.value.trim(), text: field(`filetext[${i}]`)};
+    const text = field(`filetext[${i}]`);
+    const binary = document.querySelector(`[type="checkbox"][name="filebinary[${i}]"]`)?.checked;
+    return binary ? {name: input.value.trim(), text: toBase64(fromHex(text) || new Uint8Array(0)), encoding: 'base64'}
+        : {name: input.value.trim(), text};
 }).filter((file) => file.name !== ''));
 
 /**

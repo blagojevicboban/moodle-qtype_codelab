@@ -109,7 +109,8 @@ class qtype_codelab_renderer extends qtype_renderer {
             foreach ($question->tests as $tc) {
                 if (!$tc['hidden'] && empty($tc['unknown'])) {
                     $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? '',
-                        'args' => $tc['args'] ?? '', 'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? ''];
+                        'args' => $tc['args'] ?? '', 'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? '',
+                        'outbinary' => !empty($tc['outbinary'])];
                 }
             }
         }
@@ -501,16 +502,24 @@ class qtype_codelab_renderer extends qtype_renderer {
             $gotfile = '';
             if (($tc['outfile'] ?? '') !== '') {
                 $text = $r['file'] ?? null;
-                $line = empty($r['filepassed']) && $text !== null
+                $isbinary = !empty($r['filebinary']) || !empty($tc['outbinary']);
+                $view = $isbinary ? grader::byte_lines($tc['outexpected'], (string) $text) : null;
+                $line = !$isbinary && empty($r['filepassed']) && $text !== null
                     ? grader::first_difference($tc['outexpected'], $text, $question->comparison) : null;
                 $title = html_writer::div(
                     s(get_string('outfilename', 'qtype_codelab', $tc['outfile'])),
                     'qtype_codelab-outfile small fw-bold'
                 );
-                $wantfile = $title . $this->output_lines($tc['outexpected'], $line);
-                $gotfile = $title . ($text === null
-                    ? html_writer::div(s(get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])), 'text-danger')
-                    : $this->output_lines($text, $line));
+                $wantfile = $title . ($isbinary ? $this->byte_lines($view['expected'])
+                    : $this->output_lines($tc['outexpected'], $line));
+                if ($text === null) {
+                    $gotfile = $title . html_writer::div(s(grader::no_file($tc, $r)), 'text-danger');
+                } else if ($isbinary) {
+                    $gotfile = $title . $this->byte_lines($view['got'])
+                        . html_writer::nonempty_tag('div', s(grader::byte_note($view)), ['class' => 'text-danger']);
+                } else {
+                    $gotfile = $title . $this->output_lines($text, $line);
+                }
             }
             $table->data[] = array_merge(
                 [$i + 1],
@@ -652,6 +661,16 @@ class qtype_codelab_renderer extends qtype_renderer {
      */
     protected function output_lines(string $text, ?int $differs): string {
         return $this->render_from_template('qtype_codelab/output', ['lines' => grader::display_lines($text, $differs)]);
+    }
+
+    /**
+     * Lines of a binary file: the offset, the bytes and their characters.
+     *
+     * @param array $lines of grader::byte_lines()
+     * @return string HTML
+     */
+    protected function byte_lines(array $lines): string {
+        return $this->render_from_template('qtype_codelab/output', ['lines' => $lines]);
     }
 
     /**

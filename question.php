@@ -197,6 +197,9 @@ class qtype_codelab_question extends question_graded_automatically {
                     $this->tests[$i][$field] = $row[$outputs][$i];
                 }
             }
+            if (in_array($i, $row['binary'] ?? [], true)) {
+                $this->tests[$i]['outbinary'] = true;
+            }
         }
     }
 

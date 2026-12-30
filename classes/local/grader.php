@@ -16,6 +16,7 @@
 
 namespace qtype_codelab\local;
 
+use tiny_codelab\local\binary;
 use tiny_codelab\local\jobe;
 
 /**
@@ -80,7 +81,8 @@ class grader {
      * Input files from their JSON, validated.
      *
      * @param string|null $json
-     * @return array list of ['name' => string, 'text' => string]
+     * @return array list of ['name' => string, 'text' => string]; a binary file also has 'encoding' => 'base64', and its
+     *     text is the base64 of its bytes
      */
     public static function decode_files(?string $json): array {
         $files = json_decode((string) $json, true);
@@ -91,12 +93,17 @@ class grader {
                 continue;
             }
             $name = trim((string) ($file['name'] ?? ''));
-            $text = self::unix((string) ($file['text'] ?? ''));
-            if (!self::valid_file_name($name) || isset($seen[$name]) || strlen($text) > jobe::MAX_SIZE) {
+            $raw = ['name' => $name, 'text' => (string) ($file['text'] ?? ''), 'encoding' => (string) ($file['encoding'] ?? '')];
+            if (!self::valid_file_name($name) || isset($seen[$name]) || !binary::valid($raw)) {
+                continue;
+            }
+            $bytes = $raw['encoding'] === '' ? self::unix($raw['text']) : binary::bytes($raw);
+            if (strlen($bytes) > jobe::MAX_SIZE) {
                 continue;
             }
             $seen[$name] = true;
-            $out[] = ['name' => $name, 'text' => $text];
+            $out[] = $raw['encoding'] === '' ? ['name' => $name, 'text' => $bytes]
+                : ['name' => $name, 'text' => base64_encode($bytes), 'encoding' => 'base64'];
         }
         return $out;
     }
@@ -109,7 +116,8 @@ class grader {
      *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
      *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string,
      *     'args' => string (command line arguments of the program, one per line)]; a test whose output could not be computed
-     *     from the solution also has 'unknown' => true (see qtype_codelab::fill_expected)
+     *     from the solution also has 'unknown' => true (see qtype_codelab::fill_expected); a test of a binary output file
+     *     has 'outbinary' => true, and 'outexpected' is then its bytes in hexadecimal digits
      */
     public static function decode_tests(?string $json): array {
         $tests = json_decode((string) $json, true);
@@ -130,7 +138,7 @@ class grader {
                 'outfile' => trim((string) ($tc['outfile'] ?? '')),
                 'outexpected' => self::unix((string) ($tc['outexpected'] ?? '')),
                 'args' => rtrim(self::unix((string) ($tc['args'] ?? '')), "\n"),
-            ] + (empty($tc['unknown']) ? [] : ['unknown' => true]);
+            ] + (empty($tc['unknown']) ? [] : ['unknown' => true]) + (empty($tc['outbinary']) ? [] : ['outbinary' => true]);
         }
         return $out;
     }
@@ -590,12 +598,129 @@ class grader {
      * @return string|null null when there is no such file
      */
     public static function file_after(array $run, array $files, string $name): ?string {
+        $file = self::entry_after($run, $files, $name);
+        if (!$file) {
+            return null;
+        }
+        if (isset($file['encoding']) || (($file['type'] ?? '') === binary::TYPE && $file['text'] === '')) {
+            // Bytes compared as a text: what is no UTF-8 becomes a question mark.
+            return mb_scrub(isset($file['encoding']) ? binary::bytes($file) : (string) base64_decode($file['data'] ?? ''), 'UTF-8');
+        }
+        return (string) $file['text'];
+    }
+
+    /**
+     * A file after a run as the server sent it, or the input file of this name.
+     *
+     * @param array $run
+     * @param array $files
+     * @param string $name
+     * @return array|null null when there is no such file
+     */
+    protected static function entry_after(array $run, array $files, string $name): ?array {
         foreach (array_merge($run['files'] ?? [], $files) as $file) {
             if ($file['name'] === $name) {
-                return (string) $file['text'];
+                return $file;
             }
         }
         return null;
+    }
+
+    /**
+     * The output file of a test compared byte by byte.
+     *
+     * @param array $tc decoded test
+     * @param array $run
+     * @param array $files
+     * @return array|null null when the file of the test is compared as text; otherwise 'file' (its bytes in hexadecimal
+     *     digits, null when there is no file or only a part of it came), 'filebinary' => true, 'filesame', and 'filelarge'
+     */
+    protected static function binary_result(array $tc, array $run, array $files): ?array {
+        $file = self::entry_after($run, $files, $tc['outfile']);
+        // Without an expected content the file is to become it (qtype_codelab::fill_expected): the program says what it is.
+        $isbinary = $file && $file['text'] === '' && ($file['type'] ?? '') === binary::TYPE && ($tc['outexpected'] ?? '') === '';
+        if (empty($tc['outbinary']) && !$isbinary) {
+            return null;
+        }
+        $bytes = $file ? binary::bytes_after($file) : null;
+        return [
+            'file' => $bytes === null ? null : binary::to_hex($bytes),
+            'filebinary' => true,
+            'filesame' => $bytes !== null && $bytes === binary::from_hex($tc['outexpected'] ?? ''),
+            'filelarge' => $file && $bytes === null,
+        ];
+    }
+
+    /** Lines shown of two binary files, from a few lines before the first difference. */
+    const BYTE_LINES = 12;
+
+    /** Bytes in a line of that display: the two files stand side by side. */
+    const BYTE_ROW = 8;
+
+    /**
+     * Two binary files for the display of a test: the lines around the first different byte.
+     *
+     * @param string $expected bytes in hexadecimal digits
+     * @param string $got bytes in hexadecimal digits
+     * @return array ['at' => first different byte or null, 'sizes' => ['got' => int, 'expected' => int],
+     *     'expected' => lines, 'got' => lines], lines as from display_lines()
+     */
+    public static function byte_lines(string $expected, string $got): array {
+        $both = ['expected' => (string) binary::from_hex($expected), 'got' => (string) binary::from_hex($got)];
+        $shorter = min(array_map('strlen', $both));
+        $at = null;
+        if ($both['expected'] !== $both['got']) {
+            // The first byte that is not zero in the bitwise difference; without one, the longer file goes on there.
+            $at = strspn(substr($both['expected'], 0, $shorter) ^ substr($both['got'], 0, $shorter), "\0");
+        }
+        $row = $at === null ? null : intdiv($at, self::BYTE_ROW);
+        $from = max(0, ($row ?? 0) - 3);
+        $view = ['at' => $at, 'sizes' => array_map('strlen', $both)];
+        foreach ($both as $key => $bytes) {
+            $lines = array_slice(binary::lines($bytes, self::BYTE_ROW), $from, self::BYTE_LINES, true);
+            if ($row !== null) {
+                $lines += [$row => ''];
+            }
+            $view[$key] = array_map(
+                fn($i) => ['text' => $lines[$i], 'differs' => $i === $row],
+                array_keys($lines)
+            );
+        }
+        return $view;
+    }
+
+    /**
+     * Why there is no output file to compare.
+     *
+     * @param array $tc
+     * @param array $result of run_tests()
+     * @return string
+     */
+    public static function no_file(array $tc, array $result): string {
+        return empty($result['filelarge']) ? get_string('outfilemissing', 'qtype_codelab', $tc['outfile'])
+            : get_string('filetoolarge', 'tiny_codelab', $tc['outfile']);
+    }
+
+    /**
+     * The first different byte of two binary files, in words.
+     *
+     * @param array $view of byte_lines()
+     * @return string empty when the files are the same
+     */
+    public static function byte_note(array $view): string {
+        return $view['at'] === null ? '' : get_string('bytediffers', 'qtype_codelab', ['at' => $view['at']] + $view['sizes']);
+    }
+
+    /**
+     * What a program wrote into a binary file, as a text for the teacher.
+     *
+     * @param string $expected bytes in hexadecimal digits
+     * @param string $got bytes in hexadecimal digits
+     * @return string
+     */
+    public static function bytes_text(string $expected, string $got): string {
+        $view = self::byte_lines($expected, $got);
+        return rtrim(self::byte_note($view) . "\n" . implode("\n", array_column($view['got'], 'text')));
     }
 
     /**
@@ -611,7 +736,7 @@ class grader {
      * @param string $std C/C++ language standard
      * @return array list of ['status', 'passed', 'got', 'cmpinfo', 'stderr', 'time'] in the order of the tests; time is the
      *     seconds of the run when the server reports it (the CodeLab runner 0.9.0), otherwise null. A test with an output
-     *     file also has 'file' (its text, or null) and 'filepassed'.
+     *     file also has 'file' (its text, or null) and 'filepassed'; a file compared byte by byte see binary_result().
      */
     public function run_tests(
         string $lang,
@@ -661,9 +786,11 @@ class grader {
             ];
             if (($tc['outfile'] ?? '') !== '') {
                 $last = count($results) - 1;
-                $text = self::file_after($run, $files, $tc['outfile']);
+                $bytes = self::binary_result($tc, $run, $files);
+                $text = $bytes ? $bytes['file'] : self::file_after($run, $files, $tc['outfile']);
                 $filepassed = $run['status'] === 'ok' && $text !== null
-                    && self::matches($tc['outexpected'] ?? '', $text, $comparison, $tolerance);
+                    && ($bytes ? $bytes['filesame'] : self::matches($tc['outexpected'] ?? '', $text, $comparison, $tolerance));
+                $results[$last] += $bytes ? array_diff_key($bytes, ['filesame' => 0]) : [];
                 $results[$last]['file'] = $text;
                 $results[$last]['filepassed'] = $filepassed;
                 $results[$last]['passed'] = $results[$last]['passed'] && $filepassed;

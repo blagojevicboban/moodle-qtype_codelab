@@ -30,7 +30,10 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 // The module imports Moodle and tiny_codelab modules, which Node cannot load. The functions tested here use none of
 // them and nothing runs when the module loads, so the module is loaded without its import lines.
-const source = read('../../amd/src/attempt.js').replace(/^import .*;$/gm, '');
+// Only the two names of tiny_codelab/hexview-lazy that fileAfter() needs are given here.
+const hexview = `const BINARY_TYPE = 'application/octet-stream';
+const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));\n`;
+const source = hexview + read('../../amd/src/attempt.js').replace(/^import .*;$/gm, '');
 const {program, testProgram, prefixLines, matches, firstDifference, displayLines, runPool, PARALLEL_TESTS, tooSlow,
     seconds, megabytes, isUnitTest, blockPasting,
     fileAfter} =
@@ -198,6 +201,11 @@ test('fileAfter(): the file the program wrote, or the input file it left unchang
     assert.equal(fileAfter(result, given, 'in.csv'), 'a');
     assert.equal(fileAfter({}, given, 'out.csv'), null);
     assert.equal(fileAfter({}, undefined, 'out.csv'), null);
+    // Bytes compared as a text, and a .dat file that is a text.
+    const bytes = {type: 'application/octet-stream', size: 2, data: 'NDI='};
+    assert.equal(fileAfter({files: [{name: 'a.x', text: '', ...bytes}]}, [], 'a.x'), '42');
+    assert.equal(fileAfter({files: [{name: 'a.dat', text: '42', ...bytes}]}, [], 'a.dat'), '42');
+    assert.equal(fileAfter({}, [{name: 'in.bin', text: 'NDI=', encoding: 'base64'}], 'in.bin'), '42');
 });
 
 test('JavaScript assertions: the program of a test runs and compares by value', () => {
