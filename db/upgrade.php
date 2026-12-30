@@ -292,5 +292,15 @@ function xmldb_qtype_codelab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122705, 'qtype', 'codelab');
     }
 
+    if ($oldversion < 2026123001) {
+        // C# (ADO.NET): the SQL that makes the database of the program.
+        $table = new xmldb_table('qtype_codelab_options');
+        $field = new xmldb_field('dbsetup', XMLDB_TYPE_TEXT, null, null, null, null, null, 'warningpenalty');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026123001, 'qtype', 'codelab');
+    }
+
     return true;
 }

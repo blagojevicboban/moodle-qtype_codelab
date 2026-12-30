@@ -106,11 +106,12 @@ class qtype_codelab_renderer extends qtype_renderer {
         // Only the tests that are not hidden reach the browser.
         $tests = [];
         if ($question->showtests && !$options->readonly) {
-            foreach ($question->tests as $tc) {
+            foreach ($question->tests_to_run() as $tc) {
                 if (!$tc['hidden'] && empty($tc['unknown'])) {
                     $tests[] = ['stdin' => $tc['stdin'], 'expected' => $tc['expected'], 'code' => $tc['code'] ?? '',
                         'args' => $tc['args'] ?? '', 'outfile' => $tc['outfile'] ?? '', 'outexpected' => $tc['outexpected'] ?? '',
-                        'outbinary' => !empty($tc['outbinary'])];
+                        'outbinary' => !empty($tc['outbinary']),
+                        'setup' => $question->language === 'csharp' ? $tc['setup'] ?? '' : ''];
                 }
             }
         }
@@ -167,6 +168,8 @@ class qtype_codelab_renderer extends qtype_renderer {
             'lockframe' => (bool) $question->lockframe,
             'prefix' => (string) $question->prefix,
             'suffix' => (string) $question->suffix,
+            // C#: the tables and data of the program, for Run and for the list of the tables.
+            'dbsetup' => (string) $question->dbsetup,
             'files' => $question->files,
             'compiler' => (string) $question->compiler,
             'std' => (string) $question->std,

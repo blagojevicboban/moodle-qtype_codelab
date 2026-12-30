@@ -73,7 +73,7 @@ class qtype_codelab extends question_type {
             'comparison', 'tolerance', 'cputime', 'memorylimit', 'noassist', 'parsons', 'distractors', 'aihints',
             'nopaste', 'timelimit', 'ordercheck', 'files', 'gaps', 'compiler', 'std', 'rules', 'history', 'findbug', 'bugline',
             'lockframe', 'bugsafe', 'predict', 'checker', 'checkerlang',
-            'params', 'variants', 'safetypenalty', 'warningpenalty'];
+            'params', 'variants', 'safetypenalty', 'warningpenalty', 'dbsetup'];
     }
 
     /**
@@ -234,6 +234,9 @@ class qtype_codelab extends question_type {
             $question->tests = json_encode($tests);
         }
         $question->checkerlang = checker::language($question->checkerlang ?? '');
+        // Only a C# program has a database of its own (SQL questions have their tables in the code before the answer).
+        $question->dbsetup = ($question->language ?? '') === 'csharp'
+            ? rtrim(grader::unix((string) ($question->dbsetup ?? ''))) : '';
         foreach (['prefix', 'suffix', 'template', 'solution', 'distractors', 'checker'] as $field) {
             $question->$field = grader::unix((string) ($question->$field ?? ''));
         }
@@ -327,7 +330,7 @@ class qtype_codelab extends question_type {
         $files = params::apply_files($files, $values);
         $limits = [$data->cputime ?? 0, $data->memorylimit ?? 0, $data->compiler ?? '', $data->std ?? ''];
         $key = sha1(json_encode([$data->language ?? '', $data->prefix ?? '', $data->solution ?? '', $data->suffix ?? '',
-            self::comparison($data), $tests, $files, $limits]));
+            $data->dbsetup ?? '', self::comparison($data), $tests, $files, $limits]));
         if (isset(self::$variantcache[$key])) {
             return ['values' => $values] + self::$variantcache[$key];
         }
@@ -483,12 +486,14 @@ class qtype_codelab extends question_type {
             $lang
         );
         $subset = array_map(fn($i) => array_diff_key($tests[$i], ['unknown' => true]), $missing);
+        $subset = grader::with_database($lang, $subset, (string) ($question->dbsetup ?? ''));
+        $database = grader::needs_database($lang, $subset);
         $files = $files ?? self::files_from_form($question);
         // A checker script may judge the output without an expected one.
         $byscript = checker::of($question) !== null;
         $key = $grader ? '' : sha1(json_encode([$lang, $program, $subset, $files, $question->compiler ?? '', $question->std ?? '',
             self::limit($question->cputime ?? 0), self::limit($question->memorylimit ?? 0)]));
-        $results = self::$fillcache[$key] ?? ($grader ?? new grader(self::jobe_for($question)))->run_tests(
+        $results = self::$fillcache[$key] ?? ($grader ?? new grader(self::jobe_for($question, $database)))->run_tests(
             (string) $question->language,
             $program,
             $subset,
@@ -577,11 +582,12 @@ class qtype_codelab extends question_type {
             (string) ($data['suffix'] ?? ''),
             $lang
         );
-        $grader = $grader ?? new grader(self::jobe_for((object) $data));
+        $torun = grader::with_database($lang, array_values($tests), (string) ($data['dbsetup'] ?? ''));
+        $grader = $grader ?? new grader(self::jobe_for((object) $data, grader::needs_database($lang, $torun)));
         $results = $grader->run_tests(
             (string) ($data['language'] ?? 'c'),
             $program,
-            array_values($tests),
+            $torun,
             self::comparison((object) $data),
             self::tolerance($data['tolerance'] ?? null),
             self::files_from_form((object) $data),
@@ -713,13 +719,15 @@ class qtype_codelab extends question_type {
      * Jobe client with the limits of a question or of form data, or null for the default client.
      *
      * @param stdClass $data
+     * @param bool $database the program has a database
      * @return \tiny_codelab\local\jobe|null
      */
-    protected static function jobe_for($data): ?\tiny_codelab\local\jobe {
+    protected static function jobe_for($data, bool $database = false): ?\tiny_codelab\local\jobe {
         return question_jobe::client_for(
             (string) ($data->language ?? ''),
             self::limit($data->cputime ?? 0),
-            self::limit($data->memorylimit ?? 0)
+            self::limit($data->memorylimit ?? 0),
+            $database
         );
     }
 

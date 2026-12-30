@@ -274,4 +274,42 @@ final class questiontype_test extends \advanced_testcase {
         $this->assertSame('', $question->get_validation_error(['answer' => 'x']));
         $this->assertNotSame('', $question->get_validation_error(['answer' => '  ']));
     }
+
+    /**
+     * The database of a C# question: saved, used for the outputs of the solution, exported and dropped for other languages.
+     */
+    public function test_database_of_a_csharp_question(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        grader_test::site_with_database();
+        $jobe = grader_test::fake_jobe(fn(...$args) => ['stdout' => strlen($args[6]) . "\n"]);
+        $sql = 'CREATE TABLE t (id INT);';
+        $question = (object) ['language' => 'csharp', 'solution' => 'class P {}', 'dbsetup' => $sql];
+        $tests = grader::decode_tests('[{"stdin":"1"},{"setup":"abc"}]');
+        $filled = \qtype_codelab::fill_expected($question, $tests, new grader($jobe));
+        $this->assertSame(["24\n", "28\n"], array_column($filled, 'expected'));
+        // The tests keep only their own data.
+        $this->assertSame(['', 'abc'], array_column($filled, 'setup'));
+        $data = ['language' => 'csharp', 'solution' => 'class P {}', 'dbsetup' => $sql, 'comparison' => 'spaces',
+            'teststdin' => ['', ''], 'testexpected' => ['24', '24'], 'testsetup' => ['', 'abc']];
+        $this->assertSame([1 => "28\n"], \qtype_codelab::check_solution($data, new grader($jobe))['failed']);
+
+        $category = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question_category();
+        $save = fn(string $language) => \question_bank::load_question(\question_bank::get_qtype('codelab')->save_question(
+            (object) ['category' => $category->id, 'qtype' => 'codelab'],
+            (object) ['category' => $category->id . ',' . $category->contextid, 'name' => 'Db',
+                'questiontext' => ['text' => 'Db', 'format' => FORMAT_HTML, 'itemid' => 0],
+                'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0],
+                'defaultmark' => 1, 'penalty' => 0.1, 'language' => $language, 'template' => '', 'solution' => '',
+                'prefix' => '', 'suffix' => '', 'comparison' => 'spaces', 'dbsetup' => $sql . "\r\n", 'teststdin' => [''],
+                'testexpected' => ['1'], 'testsetup' => ['INSERT INTO t VALUES (1);']]
+        )->id);
+        $loaded = $save('csharp');
+        $this->assertSame($sql, $loaded->dbsetup);
+        $this->assertSame([$sql . "\nINSERT INTO t VALUES (1);"], array_column($loaded->tests_to_run(), 'setup'));
+        $key = $loaded->results_key('x');
+        $loaded->dbsetup = 'CREATE TABLE t (id BIGINT);';
+        $this->assertNotSame($key, $loaded->results_key('x'));
+        $this->assertSame('', $save('c')->dbsetup);
+    }
 }

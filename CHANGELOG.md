@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.41.0 (2026-12-30)
+
+- C# questions with a database (ADO.NET): the form has a field with the SQL that makes the tables and data, with the ER
+  diagram, and each test can add data of its own. The program gets a MariaDB database of its own in every test and connects
+  with MySqlConnector; the connection string is in the environment variable CODELAB_DB.
+- Works in Run, Step, Run the tests, grading, the check of the solutions, Predict the output, parameters and the generator of
+  tests. Students see the tables with the button Tables, as in SQL questions.
+- Such a program is graded on the CodeLab runner, also on sites that grade with Jobe. When the runner gives no database,
+  the form says so, and the teacher grades the answers.
+- Needs tiny_codelab 1.63.0 and the CodeLab runner 0.49.0 with MariaDB. New field dbsetup in the table of options.
+
 ## 1.40.0 (2026-12-30)
 
 - Binary files: an input file of a question and the expected output file of a test can be binary, written as hexadecimal

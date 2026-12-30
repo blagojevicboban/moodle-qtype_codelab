@@ -154,7 +154,7 @@ class suggest {
     /**
      * Run the model solution on inputs: the output of each, or why it failed.
      *
-     * @param \stdClass $q language, solution, prefix, suffix, files (list), compiler, std, values (of the parameters of
+     * @param \stdClass $q language, solution, prefix, suffix, files (list), compiler, std, dbsetup, values (of the parameters of
      *     the question, put in place of their marks)
      * @param string[] $inputs
      * @param grader|null $grader
@@ -162,13 +162,14 @@ class suggest {
      */
     public static function run_solution(\stdClass $q, array $inputs, ?grader $grader = null): array {
         $lang = (string) $q->language;
-        $grader = $grader ?? new grader(question_jobe::client_for($lang, 0, 0));
         $tests = array_map(fn($stdin) => ['stdin' => $stdin, 'expected' => '', 'code' => '', 'hidden' => true,
             'weight' => 1.0, 'setup' => '', 'statecheck' => false], $inputs);
         $values = $q->values ?? [];
         $program = grader::program((string) $q->prefix, (string) $q->solution, (string) $q->suffix, $lang);
         $program = params::apply($program, $values);
+        $tests = grader::with_database($lang, $tests, (string) ($q->dbsetup ?? ''));
         $tests = params::apply_tests($tests, $values);
+        $grader = $grader ?? new grader(question_jobe::client_for($lang, 0, 0, grader::needs_database($lang, $tests)));
         $results = $grader->run_tests(
             $lang,
             $program,

@@ -104,7 +104,7 @@ const addRun = async(host, editor, config) => {
             await showRunning(panel);
             try {
                 await showResult(panel, await run(config.lang, program(), test().stdin, config.contextid, files, compiler, std,
-                    argsFromText(test().args)), {lang: config.lang});
+                    argsFromText(test().args), config.lang === 'csharp' ? test().setup : ''), {lang: config.lang});
             } catch (e) {
                 await showError(panel, e);
             } finally {
@@ -123,6 +123,7 @@ const addRun = async(host, editor, config) => {
         std: () => std,
         offset: 0,
         args: () => argsFromText(test().args),
+        setup: () => (config.lang === 'csharp' ? test().setup : ''),
         onState: (state) => {
             choice.box.disabled = state !== 'idle';
             runButton.disabled = state === 'running';

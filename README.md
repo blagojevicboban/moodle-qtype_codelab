@@ -169,6 +169,25 @@ and data; the student writes the SQL; a test may have *test code*, a query that 
 (for INSERT, UPDATE, DELETE). Expected outputs come from the solution, as the result tables of the mysql client.
 Choose *Lines in any order* when the rows of the result may come in any order (a query without ORDER BY).
 
+## C# questions with a database (ADO.NET)
+
+With a CodeLab runner 0.49.0 or newer that has MariaDB, a **C#** question can have a **Database of the program (SQL)**: the SQL
+that makes the tables and data, with an ER diagram under it. In each test the program gets a database of its own, made by this
+SQL and then by the **Data for this test (SQL)**, and connects to it with `MySqlConnector`:
+
+```csharp
+using (var connection = new MySqlConnection(Environment.GetEnvironmentVariable("CODELAB_DB")))
+{
+    connection.Open();
+    // MySqlCommand, MySqlDataReader, ...
+}
+```
+
+The output of the program is compared, as in other questions: to check INSERT, UPDATE or DELETE, let the *code after* read
+the table and print it. Different data in each test keeps an answer that only prints the expected rows from passing.
+Students see the tables (button *Tables*), but not the data of hidden tests. These programs are graded on the runner, also on
+a site that grades with Jobe.
+
 ## Parsons problems
 
 With **Answer by putting the lines of the solution in order** the student does not type the program: the lines of the

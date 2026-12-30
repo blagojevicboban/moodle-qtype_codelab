@@ -54,7 +54,7 @@ class params {
     const TEST_FIELDS = ['stdin', 'expected', 'code', 'setup', 'outexpected', 'args'];
 
     /** Fields of the question with code that may have marks. */
-    const CODE_FIELDS = ['template', 'solution', 'prefix', 'suffix', 'distractors', 'checker'];
+    const CODE_FIELDS = ['template', 'solution', 'prefix', 'suffix', 'distractors', 'checker', 'dbsetup'];
 
     /** Repeated fields of the editing form that may have marks. */
     const FORM_FIELDS = ['teststdin', 'testexpected', 'testcode', 'testsetup', 'testoutexpected', 'testargs', 'filetext'];
