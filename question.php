@@ -51,6 +51,8 @@ class qtype_codelab_question extends question_graded_automatically {
     public $prefix = '';
     /** @var string code added after the student's code */
     public $suffix = '';
+    /** @var string C#: SQL that makes the database of the program, empty for a program without one */
+    public $dbsetup = '';
     /** @var array decoded tests: stdin, expected, hidden, weight */
     public $tests = [];
     /** @var bool students may run the tests that are not hidden */
@@ -309,6 +311,15 @@ class qtype_codelab_question extends question_graded_automatically {
     }
 
     /**
+     * The tests as they are run: those of a C# question with a database have its whole SQL (see grader::with_database()).
+     *
+     * @return array
+     */
+    public function tests_to_run(): array {
+        return grader::with_database((string) $this->language, $this->tests, (string) $this->dbsetup);
+    }
+
+    /**
      * Key of the results of an answer in the cache: everything that changes them.
      *
      * @param string $answer
@@ -316,7 +327,7 @@ class qtype_codelab_question extends question_graded_automatically {
      */
     public function results_key(string $answer): string {
         $program = grader::program((string) $this->prefix, $answer, (string) $this->suffix, (string) $this->language);
-        $parts = [$this->language, $program, $this->tests, $this->comparison, (float) $this->tolerance,
+        $parts = [$this->language, $program, $this->tests_to_run(), $this->comparison, (float) $this->tolerance,
             (int) $this->cputime, (int) $this->memorylimit, $this->files, (string) $this->compiler, (string) $this->std];
         // Only with a checker script, so that the kept results of other questions stay valid.
         if ($this->comparison === 'checker') {
@@ -352,11 +363,13 @@ class qtype_codelab_question extends question_graded_automatically {
         $cache = \cache::make('qtype_codelab', 'results');
         $results = $cache->get($key);
         if ($results === false) {
-            $jobe = question_jobe::client_for((string) $this->language, (int) $this->cputime, (int) $this->memorylimit);
+            $tests = $this->tests_to_run();
+            $database = grader::needs_database((string) $this->language, $tests);
+            $jobe = question_jobe::client_for((string) $this->language, (int) $this->cputime, (int) $this->memorylimit, $database);
             $results = (new grader($jobe))->run_tests(
                 $this->language,
                 $program,
-                $this->tests,
+                $tests,
                 $this->comparison,
                 (float) $this->tolerance,
                 $this->files,

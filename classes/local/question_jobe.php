@@ -65,10 +65,11 @@ class question_jobe extends jobe {
      * @param string $lang
      * @param int $cputime
      * @param int $memorylimit
+     * @param bool $database the program has a database (C#), which only the runner gives
      * @return jobe|null
      */
-    public static function client_for(string $lang, int $cputime, int $memorylimit): ?jobe {
-        if (\tiny_codelab\local\backend::on_runner($lang)) {
+    public static function client_for(string $lang, int $cputime, int $memorylimit, bool $database = false): ?jobe {
+        if ($database || \tiny_codelab\local\backend::on_runner($lang)) {
             $cpu = $cputime > 0 ? min($cputime, self::max_cputime()) : null;
             $mem = $memorylimit > 0 ? min($memorylimit, self::max_memory()) : 0;
             return new \tiny_codelab\local\runner_client($cpu, $mem);

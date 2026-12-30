@@ -36,7 +36,7 @@ const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 const source = hexview + read('../../amd/src/attempt.js').replace(/^import .*;$/gm, '');
 const {program, testProgram, prefixLines, matches, firstDifference, displayLines, runPool, PARALLEL_TESTS, tooSlow,
     seconds, megabytes, isUnitTest, blockPasting,
-    fileAfter} =
+    fileAfter, runSetup} =
     await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 const {functionCall} = await import('data:text/javascript;base64,' +
@@ -233,3 +233,9 @@ test('functionCall() writes one assertion in the syntax of the language', () => 
     assert.equal(functionCall('python', 'f', '1', ' '), '');
 });
 
+
+test('runSetup(): the database of Run is that of the question, or of the first visible test with its own', () => {
+    assert.equal(runSetup({dbsetup: 'A', tests: [{setup: 'A\nB'}]}), 'A');
+    assert.equal(runSetup({dbsetup: '', tests: [{setup: ''}, {setup: 'B'}]}), 'B');
+    assert.equal(runSetup({dbsetup: '', tests: []}), '');
+});

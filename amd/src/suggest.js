@@ -119,6 +119,7 @@ const ask = async(region, state, mode) => {
             contextid: Number(region.dataset.contextid), mode, language: field('language'), questiontext: questionText(),
             solution: field('solution'), prefix: field('prefix'), suffix: field('suffix'), files: files(),
             generator: field('generator'), params: field('params'), seed: Number(field('paramseed')) || 1,
+            dbsetup: field('language') === 'csharp' ? field('dbsetup') : '',
         }}])[0];
         state.items = result.items;
         state.message = result.message;

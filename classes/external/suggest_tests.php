@@ -53,6 +53,7 @@ class suggest_tests extends external_api {
             'count' => new external_value(PARAM_INT, 'Random inputs', VALUE_DEFAULT, suggest::RANDOM),
             'params' => new external_value(PARAM_RAW, 'Parameters of the question', VALUE_DEFAULT, ''),
             'seed' => new external_value(PARAM_INT, 'Seed of the variants', VALUE_DEFAULT, 1),
+            'dbsetup' => new external_value(PARAM_RAW, 'SQL of the database of a C# program', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -71,6 +72,7 @@ class suggest_tests extends external_api {
      * @param int $count
      * @param string $params parameters of the question: the solution runs with the values of the first variant
      * @param int $seed
+     * @param string $dbsetup
      * @return array
      */
     public static function execute(
@@ -85,7 +87,8 @@ class suggest_tests extends external_api {
         string $generator = '',
         int $count = suggest::RANDOM,
         string $params = '',
-        int $seed = 1
+        int $seed = 1,
+        string $dbsetup = ''
     ): array {
         global $USER, $CFG;
         require_once($CFG->dirroot . '/question/type/codelab/questiontype.php');
@@ -101,7 +104,8 @@ class suggest_tests extends external_api {
             'generator',
             'count',
             'params',
-            'seed'
+            'seed',
+            'dbsetup'
         );
         $params = self::validate_parameters(self::execute_parameters(), $given);
         $context = \context::instance_by_id($params['contextid']);
@@ -112,7 +116,8 @@ class suggest_tests extends external_api {
         if (!in_array($params['language'], \qtype_codelab::LANGUAGES, true) || trim($params['solution']) === '') {
             return ['items' => [], 'message' => get_string('suggestnosolution', 'qtype_codelab')];
         }
-        $q = (object) ['language' => $params['language'], 'solution' => $params['solution'], 'prefix' => $params['prefix'],
+        $q = (object) ['dbsetup' => $params['dbsetup'], 'language' => $params['language'],
+            'solution' => $params['solution'], 'prefix' => $params['prefix'],
             'suffix' => $params['suffix'], 'files' => grader::decode_files($params['files']),
             'values' => params::pick(params::parse($params['params'])['groups'], $params['seed'], 1)[0] ?? []];
         if ($params['mode'] === 'random') {

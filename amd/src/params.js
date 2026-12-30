@@ -53,7 +53,7 @@ export const undeclared = (texts, names) => {
  */
 const texts = () => {
     const fields = [...document.querySelectorAll('#id_template, #id_solution, #id_prefix, #id_suffix, #id_distractors, ' +
-        '#id_checker, [name^="teststdin["], [name^="testexpected["], [name^="testcode["], [name^="testsetup["], ' +
+        '#id_dbsetup, #id_checker, [name^="teststdin["], [name^="testexpected["], [name^="testcode["], [name^="testsetup["], ' +
         '[name^="testargs["], [name^="testoutexpected["], [name^="filetext["]')].map((field) => field.value);
     const question = window.tinyMCE?.get('id_questiontext')?.getContent() ??
         document.getElementById('id_questiontext')?.value ?? '';

@@ -79,7 +79,7 @@ final class grader_test extends \advanced_testcase {
                 $this->runs++;
                 return array_merge(
                     ['status' => 'ok', 'outcome' => 15, 'cmpinfo' => '', 'stdout' => '', 'stderr' => ''],
-                    ($this->answer)($lang, $code, $stdin, $files, $compiler, $std)
+                    ($this->answer)($lang, $code, $stdin, $files, $compiler, $std, $setup)
                 );
             }
         };
@@ -538,5 +538,56 @@ final class grader_test extends \advanced_testcase {
         $this->assertFalse(grader::valid_args(implode("\n", array_fill(0, 17, 'a'))));
         $this->assertFalse(grader::valid_args(str_repeat('a', 257)));
         $this->assertFalse(grader::valid_args("a\0b"));
+    }
+
+    /**
+     * Make the site one whose runner gives C# programs a database.
+     */
+    public static function site_with_database(): void {
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        \cache::make('tiny_codelab', 'languages')->set((new \tiny_codelab\local\runner_client())->cache_key(), [
+            'ok' => true, 'versions' => ['csharp' => '6.8'], 'error' => '', 'time' => time(), 'csharpdb' => true,
+        ]);
+    }
+
+    /**
+     * C# with a database: every test gets the SQL of the question and its own data; no server, no grade.
+     */
+    public function test_database_of_a_csharp_program(): void {
+        $this->resetAfterTest();
+        $tests = grader::decode_tests(json_encode([
+            ['expected' => 'x'], ['expected' => 'x', 'setup' => 'INSERT INTO t VALUES (1);'],
+        ]));
+        $this->assertFalse(grader::needs_database('csharp', [$tests[0]]));
+        $this->assertTrue(grader::needs_database('csharp', $tests));
+        $this->assertFalse(grader::needs_database('mysql', $tests));
+        $this->assertSame($tests, grader::with_database('csharp', $tests, " \n"));
+        $this->assertSame($tests, grader::with_database('python', $tests, 'CREATE TABLE t (id INT);'));
+        $both = grader::with_database('csharp', $tests, "CREATE TABLE t (id INT);\r\n");
+        $setups = ['CREATE TABLE t (id INT);', "CREATE TABLE t (id INT);\nINSERT INTO t VALUES (1);"];
+        $this->assertSame($setups, array_column($both, 'setup'));
+
+        $seen = [];
+        $jobe = self::fake_jobe(function (...$args) use (&$seen) {
+            $seen[] = $args[6];
+            return ['stdout' => "x\n"];
+        });
+        set_config('runnerurl', '', 'tiny_codelab');
+        $results = (new grader($jobe))->run_tests('csharp', 'class P {}', $both);
+        $this->assertTrue(grader::sandbox_failed($results));
+        $this->assertSame(0, $jobe->runs);
+        self::site_with_database();
+        $results = (new grader($jobe))->run_tests('csharp', 'class P {}', $both);
+        $this->assertSame([true, true], array_column($results, 'passed'));
+        $this->assertSame($setups, $seen);
+        // The data of SQL tests is in the program, as before.
+        (new grader($jobe))->run_tests('mysql', grader::DATA_MARKER . "\nSELECT 1;\n", [$tests[1]]);
+        $this->assertSame('', end($seen));
+        // Also on a site that grades with Jobe the runner runs such a program.
+        set_config('backend', 'jobe', 'tiny_codelab');
+        $this->assertNull(question_jobe::client_for('csharp', 0, 0));
+        $this->assertInstanceOf(\tiny_codelab\local\runner_client::class, question_jobe::client_for('csharp', 0, 0, true));
     }
 }

@@ -113,7 +113,7 @@ class grader {
      *
      * @param string|null $json
      * @return array list of ['stdin' => string, 'expected' => string, 'code' => string, 'hidden' => bool,
-     *     'weight' => float, 'setup' => string (SQL data of the test), 'statecheck' => bool (SQL: only the output of the
+     *     'weight' => float, 'setup' => string (SQL of the test's data), 'statecheck' => bool (SQL: only the output of the
      *     test code counts), 'outfile' => string (a file the program must write, or ''), 'outexpected' => string,
      *     'args' => string (command line arguments of the program, one per line)]; a test whose output could not be computed
      *     from the solution also has 'unknown' => true (see qtype_codelab::fill_expected); a test of a binary output file
@@ -579,6 +579,43 @@ class grader {
     }
 
     /**
+     * Whether a C# program of this site can have a database (CodeLab runner 0.49.0).
+     *
+     * @return bool
+     */
+    public static function has_database(): bool {
+        return in_array('csharp', \tiny_codelab\local\languages::databases(), true);
+    }
+
+    /**
+     * The tests of a C# question with the whole SQL of their database in 'setup': the tables and data of the question,
+     * then the data of the test. Tests of other languages do not change.
+     *
+     * @param string $lang
+     * @param array $tests decoded tests
+     * @param string $dbsetup SQL of the question
+     * @return array
+     */
+    public static function with_database(string $lang, array $tests, string $dbsetup): array {
+        $dbsetup = rtrim(self::unix($dbsetup));
+        if ($lang !== 'csharp' || $dbsetup === '') {
+            return $tests;
+        }
+        return array_map(fn($tc) => array_merge($tc, ['setup' => rtrim($dbsetup . "\n" . ($tc['setup'] ?? ''))]), $tests);
+    }
+
+    /**
+     * Whether a test of a C# question has a database (see with_database()).
+     *
+     * @param string $lang
+     * @param array $tests
+     * @return bool
+     */
+    public static function needs_database(string $lang, array $tests): bool {
+        return $lang === 'csharp' && (bool) array_filter($tests, fn($tc) => trim($tc['setup'] ?? '') !== '');
+    }
+
+    /**
      * Whether HTTP servers of programs of a language can be tested: the helper that sends the requests is part of the
      * CodeLab runner.
      *
@@ -749,11 +786,13 @@ class grader {
         string $std = ''
     ): array {
         $results = [];
-        // Without the runner a test of an output file or of an HTTP server cannot be checked: the teacher grades the
-        // answer.
+        // Without the runner a test of an output file, of an HTTP server or with a database cannot be checked: the teacher
+        // grades the answer.
         $needsfiles = array_filter($tests, fn($tc) => ($tc['outfile'] ?? '') !== '');
+        $nodatabase = self::needs_database($lang, $tests) && !self::has_database();
         $needsserver = array_filter($tests, fn($tc) => unittest::is_http_test($lang, $tc['code'] ?? ''));
-        if (($needsfiles && !self::checks_files($lang)) || ($needsserver && !self::tests_servers($lang))) {
+        $nofiles = $needsfiles && !self::checks_files($lang);
+        if ($nodatabase || $nofiles || ($needsserver && !self::tests_servers($lang))) {
             return array_map(fn() => ['status' => 'notconfigured', 'passed' => false, 'got' => '', 'cmpinfo' => '',
                 'stderr' => '', 'time' => null, 'memory' => null], $tests);
         }
@@ -769,6 +808,7 @@ class grader {
                 $files,
                 $compiler,
                 $std,
+                $lang === 'csharp' ? (string) ($tc['setup'] ?? '') : '',
                 args: self::args_of($tc)
             );
             $isunit = unittest::is_unit_test($lang, $tc['code'] ?? '') && trim($tc['expected']) === '';

@@ -55,6 +55,7 @@ class predict_renderer extends \qtype_renderer {
                 'title' => $several ? get_string('test', 'qtype_codelab') . ' ' . ($i + 1) : '',
                 'code' => $tc['code'],
                 'args' => $tc['args'],
+                'setup' => $question->language === 'csharp' ? $tc['setup'] : '',
                 'stdin' => rtrim($tc['stdin'], "\n"),
                 'name' => $name,
                 // A browser drops a line end right after the tag.
@@ -69,6 +70,7 @@ class predict_renderer extends \qtype_renderer {
         $out .= $this->render_from_template('qtype_codelab/predict', [
             'id' => $id,
             'program' => $question->whole_program(),
+            'dbsetup' => (string) $question->dbsetup,
             'files' => array_map(fn($file) => ['name' => $file['name'], 'text' => isset($file['encoding'])
                 ? implode("\n", binary::lines(binary::bytes($file))) : $file['text']], $question->files),
             'rows' => $rows,
@@ -86,8 +88,8 @@ class predict_renderer extends \qtype_renderer {
             'contextid' => $context->id,
             'run' => $canrun ? [
                 'tests' => array_map(
-                    fn($tc) => ['stdin' => $tc['stdin'], 'args' => $tc['args'], 'code' => $tc['code']],
-                    $question->tests
+                    fn($tc) => ['stdin' => $tc['stdin'], 'args' => $tc['args'], 'code' => $tc['code'], 'setup' => $tc['setup']],
+                    $question->tests_to_run()
                 ),
                 'files' => $question->files,
                 'compiler' => (string) $question->compiler,

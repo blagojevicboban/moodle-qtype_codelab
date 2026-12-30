@@ -81,6 +81,16 @@ class qtype_codelab_edit_form extends question_edit_form {
             $mform->setType($field, PARAM_RAW);
             $mform->addHelpButton($field, $field, 'qtype_codelab');
         }
+        // C# (ADO.NET): the tables and data of the program, where the runner gives a database or the question has one.
+        $options = $this->question->options ?? null;
+        $hasdatabase = grader::has_database() || (($options->language ?? '') === 'csharp'
+            && grader::needs_database('csharp', array_merge([['setup' => $options->dbsetup ?? '']], $options->testlist ?? [])));
+        if ($hasdatabase) {
+            $mform->addElement('textarea', 'dbsetup', get_string('dbsetup', 'qtype_codelab'), $code);
+            $mform->setType('dbsetup', PARAM_RAW);
+            $mform->addHelpButton('dbsetup', 'dbsetup', 'qtype_codelab');
+            $mform->hideIf('dbsetup', 'language', 'neq', 'csharp');
+        }
         $mform->setAdvanced('prefix');
         $mform->setAdvanced('suffix');
         $mform->addElement(
@@ -265,7 +275,7 @@ class qtype_codelab_edit_form extends question_edit_form {
                 get_string('testcoden', 'qtype_codelab'),
                 ['rows' => 2, 'cols' => 60, 'spellcheck' => 'false', 'class' => 'font-monospace']
             ),
-            // SQL: data of this test, run after the hidden code and before the answer.
+            // SQL: data of this test, run after the hidden code and before the answer; C#: after the SQL of the question.
             $mform->createElement(
                 'textarea',
                 'testsetup',
@@ -310,6 +320,8 @@ class qtype_codelab_edit_form extends question_edit_form {
                 $mform->createElement('text', 'testweight', get_string('testweight', 'qtype_codelab'), ['size' => 4]),
             ], ' ', false),
         ];
+        // SQL, and C# with a database.
+        $nodata = array_diff(array_keys($languages), $hasdatabase ? ['mysql', 'csharp'] : ['mysql']);
         $options = [
             'testfunction' => ['type' => PARAM_RAW],
             'testarguments' => ['type' => PARAM_RAW],
@@ -317,7 +329,7 @@ class qtype_codelab_edit_form extends question_edit_form {
             'testcall' => ['helpbutton' => ['testcalln', 'qtype_codelab']],
             'testcode' => ['type' => PARAM_RAW, 'helpbutton' => ['testcode', 'qtype_codelab']],
             'testsetup' => ['type' => PARAM_RAW, 'helpbutton' => ['testsetupn', 'qtype_codelab'],
-                'hideif' => ['language', 'neq', 'mysql']],
+                'hideif' => ['language', 'in', implode('|', $nodata)]],
             'teststdin' => ['type' => PARAM_RAW],
             'testargs' => ['type' => PARAM_RAW, 'hideif' => ['language', 'eq', 'mysql']],
             'testexpected' => ['type' => PARAM_RAW],
@@ -687,6 +699,13 @@ class qtype_codelab_edit_form extends question_edit_form {
         if (quality::of((object) $data) && !quality::available()) {
             $field = quality::of((object) $data)->safety > 0 ? 'safetypenalty' : 'warningpenalty';
             $errors[$field] = get_string('quality_needsrunner', 'qtype_codelab');
+        }
+
+        // Without the database nothing can be checked (the server may only be down: Save anyway lets it through).
+        $sqltests = array_map(fn($sql) => ['setup' => (string) $sql], (array) ($data['testsetup'] ?? []));
+        $sqltests[] = ['setup' => (string) ($data['dbsetup'] ?? '')];
+        if (empty($data['savefailing']) && grader::needs_database($lang, $sqltests) && !grader::has_database()) {
+            $errors['dbsetup'] = get_string('dbneedsrunner', 'qtype_codelab');
         }
 
         // The solution must pass the tests; it runs on Jobe only when the rest of the form is right.

@@ -67,6 +67,7 @@ class restore_qtype_codelab_plugin extends restore_qtype_extrafields_plugin {
         $data['variants'] = $data['variants'] ?? '';
         $data['safetypenalty'] = $data['safetypenalty'] ?? 0;
         $data['warningpenalty'] = $data['warningpenalty'] ?? 0;
+        $data['dbsetup'] = $data['dbsetup'] ?? '';
         $data['compiler'] = $data['compiler'] ?? '';
         $data['std'] = $data['std'] ?? '';
         $this->really_process_extra_question_fields($data);

@@ -23,22 +23,28 @@
     Context variables required for this template:
     * id - id of the region
     * program - the whole program
+    * dbsetup - SQL of the database of the program, empty without one
     * files - input files: list of {name, text}
-    * rows - list of {title, code, args, stdin, name, value, readonly, graded, right}; title is empty for one test, value
+    * rows - list of {title, code, args, setup, stdin, name, value, readonly, graded, right}; title is empty for one test, value
       starts with a line end that the browser drops
 
     Example context (json):
     {
         "id": "predict1",
         "program": "n = int(input())\nprint(n * 2)\n",
+        "dbsetup": "",
         "files": [{"name": "data.txt", "text": "1 2"}],
-        "rows": [{"title": "Test 1", "code": "", "args": "", "stdin": "3", "name": "q1:1_p0", "value": "\n6",
+        "rows": [{"title": "Test 1", "code": "", "args": "", "setup": "", "stdin": "3", "name": "q1:1_p0", "value": "\n6",
             "readonly": false, "graded": false, "right": false}]
     }
 }}
 <div class="qtype_codelab-predict" id="{{id}}">
     <p class="mb-2">{{#str}}predict_instruction, qtype_codelab{{/str}}</p>
     <div data-region="program"><pre class="qtype_codelab-predict-code border rounded p-2">{{program}}</pre></div>
+    {{#dbsetup}}
+    <div class="mt-2">{{#str}}dbsetup, qtype_codelab{{/str}}</div>
+    <pre class="qtype_codelab-predict-code border rounded p-2">{{dbsetup}}</pre>
+    {{/dbsetup}}
     {{#files}}
     <details class="mt-2">
         <summary>{{name}}</summary>
@@ -49,6 +55,7 @@
     <fieldset class="qtype_codelab-predict-row mt-3">
         <legend class="fs-6 fw-bold mb-1{{^title}} visually-hidden{{/title}}">{{title}}{{^title}}{{#str}}predict_output, qtype_codelab{{/str}}{{/title}}</legend>
         {{#code}}<pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{code}}</pre>{{/code}}
+        {{#setup}}<div>{{#str}}testsetupn, qtype_codelab{{/str}}</div><pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{setup}}</pre>{{/setup}}
         {{#args}}<div>{{#str}}args, tiny_codelab{{/str}}</div><pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{args}}</pre>{{/args}}
         {{#stdin}}<div>{{#str}}teststdin, qtype_codelab{{/str}}</div><pre class="qtype_codelab-predict-code border rounded p-2 mb-2">{{stdin}}</pre>{{/stdin}}
         <label for="{{name}}">{{#str}}predict_output, qtype_codelab{{/str}}</label>

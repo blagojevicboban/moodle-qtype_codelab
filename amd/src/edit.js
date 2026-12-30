@@ -35,18 +35,19 @@ import {exampleFor} from 'qtype_codelab/checker';
 const editorLanguage = (lang) => (lang === 'web' ? 'html' : lang);
 
 /**
- * Attach a lazy-loaded ER diagram editor next to the SQL prefix editor when language is MySQL.
+ * Attach a lazy-loaded ER diagram editor under an editor with SQL: the prefix of a SQL question, the database of a C# program.
  *
  * @param {HTMLElement} afterEl element to place the toggle and ER host after
  * @param {HTMLSelectElement|null} select language select element
- * @param {Object} prefixEditor CodeEditor instance for id_prefix
- * @param {HTMLTextAreaElement} textarea underlying id_prefix textarea
+ * @param {Object} sqlEditor CodeEditor instance of the SQL
+ * @param {HTMLTextAreaElement} textarea underlying textarea
+ * @param {string} lang language of the question whose SQL this is
  */
-const wirePrefixEr = async(afterEl, select, prefixEditor, textarea) => {
+const wireEr = async(afterEl, select, sqlEditor, textarea, lang) => {
     const label = await getString('erdiagram', 'tiny_codelab');
     const wrap = document.createElement('div');
     wrap.className = 'mt-2';
-    wrap.hidden = !select || select.value !== 'mysql';
+    wrap.hidden = !select || select.value !== lang;
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
@@ -79,23 +80,23 @@ const wirePrefixEr = async(afterEl, select, prefixEditor, textarea) => {
                 lockSetup: false,
                 onSqlEdit: (edit) => {
                     if (edit.range) {
-                        prefixEditor.replaceRange(edit.range.start, edit.range.end, edit.replacement);
+                        sqlEditor.replaceRange(edit.range.start, edit.range.end, edit.replacement);
                     } else {
-                        prefixEditor.replaceRange(0, prefixEditor.getValue().length, edit.sql);
+                        sqlEditor.replaceRange(0, sqlEditor.getValue().length, edit.sql);
                     }
-                    textarea.value = prefixEditor.getValue();
+                    textarea.value = sqlEditor.getValue();
                 },
-                getSql: () => prefixEditor.getValue(),
+                getSql: () => sqlEditor.getValue(),
                 getSetup: () => '',
             });
             await diagram.init();
         } else {
-            diagram.update(prefixEditor.getValue(), '');
+            diagram.update(sqlEditor.getValue(), '');
             diagram.fitToView();
         }
     });
 
-    prefixEditor.onChange((val) => {
+    sqlEditor.onChange((val) => {
         if (!diagram || host.hidden) {
             return;
         }
@@ -104,7 +105,7 @@ const wirePrefixEr = async(afterEl, select, prefixEditor, textarea) => {
     });
 
     select?.addEventListener('change', () => {
-        wrap.hidden = select.value !== 'mysql';
+        wrap.hidden = select.value !== lang;
     });
 };
 
@@ -176,17 +177,20 @@ export const init = async() => {
     const select = document.getElementById('id_language');
     const checkerlang = document.getElementById('id_checkerlang');
     const editors = [];
-    const fields = ['id_template', 'id_solution', 'id_prefix', 'id_suffix', 'id_checker'].map((id) => document.getElementById(id));
+    const fields = ['id_template', 'id_solution', 'id_prefix', 'id_suffix', 'id_dbsetup', 'id_checker']
+        .map((id) => document.getElementById(id));
     for (const textarea of fields.filter(Boolean)) {
         const host = document.createElement('div');
         host.className = 'qtype_codelab-editor border rounded w-100';
         textarea.after(host);
         const ischecker = textarea.id === 'id_checker';
+        const issql = textarea.id === 'id_dbsetup';
+        const lang = editorLanguage(issql ? 'mysql' : select?.value || 'c');
         try {
             const label = document.querySelector(`label[for="${textarea.id}"]`);
             const editor = await createEditor(host, {
                 value: textarea.value,
-                lang: ischecker ? checkerlang.value : editorLanguage(select?.value || 'c'),
+                lang: ischecker ? checkerlang.value : lang,
                 minLines: 6,
                 maxLines: 25,
                 label: label ? label.textContent.trim() : '',
@@ -197,11 +201,11 @@ export const init = async() => {
             });
             if (ischecker) {
                 wireChecker(editor);
-            } else {
+            } else if (!issql) {
                 editors.push(editor);
             }
-            if (textarea.id === 'id_prefix') {
-                await wirePrefixEr(host, select, editor, textarea);
+            if (issql || textarea.id === 'id_prefix') {
+                await wireEr(host, select, editor, textarea, issql ? 'csharp' : 'mysql');
             }
         } catch (e) {
             // The editor could not be loaded: the text area stays.

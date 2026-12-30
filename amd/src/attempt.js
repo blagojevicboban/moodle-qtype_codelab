@@ -577,6 +577,14 @@ export const testProgram = (lang, whole, testcode) => {
 };
 
 /**
+ * C#: the SQL of the database for Run and Step: that of the question, or of the first visible test that has its own.
+ *
+ * @param {Object} config of init()
+ * @returns {string} empty for a program without a database
+ */
+export const runSetup = (config) => config.dbsetup || config.tests.find((tc) => tc.setup)?.setup || '';
+
+/**
  * Lines of the hidden code before the student's code in program().
  *
  * @param {string} prefix
@@ -1131,7 +1139,9 @@ const renderTestItem = async({i, tc, result, unitFail, config, s, verdict}) => {
  * @returns {{tablesButton: ?HTMLButtonElement, schemaPanel: ?HTMLElement}}
  */
 const setupSqlSchema = (config, s, {editor, getMain}) => {
-    if (config.lang !== 'mysql') {
+    // SQL, and C# whose program has a database: then the tables are those of the question, not of the answer.
+    const sql = config.lang === 'mysql';
+    if (!sql && !config.dbsetup) {
         return {tablesButton: null, schemaPanel: null};
     }
     const tablesButton = button(s.sqlschema, 'btn-secondary');
@@ -1150,10 +1160,9 @@ const setupSqlSchema = (config, s, {editor, getMain}) => {
         tablesButton.setAttribute('aria-expanded', 'true');
         if (!controller) {
             controller = await mountSqlSchemaPanel(schemaPanel, {
-                setup: config.prefix || '',
-                getCode: getMain,
-                editor,
-                editable: !config.readonly,
+                setup: (sql ? config.prefix : config.dbsetup) || '',
+                ...(sql ? {getCode: getMain, editor} : {}),
+                editable: sql && !config.readonly,
                 storageKey: `q_${config.questionid || ''}`,
             });
         } else {
@@ -1544,6 +1553,9 @@ export const init = async(config) => {
             options.program = () => testProgram(config.lang, program('', getMain(), config.suffix),
                 config.tests.find((tc) => tc.code)?.code || '');
             options.offset = 0;
+        } else {
+            // C# with a database: its tables and data (tiny_codelab 1.63).
+            options.setup = () => runSetup(config);
         }
         session = browser
             ? new PythonSession({base: config.pyodide, ...options})
@@ -1590,7 +1602,8 @@ export const init = async(config) => {
             // A question with function tests has no main of its own: Run calls the function as the first test does.
             const first = config.tests.find((tc) => tc.code)?.code || '';
             await showResult(panel, await run(config.lang, testProgram(config.lang, code(), first), stdin.value,
-                config.contextid, questionFiles, config.compiler || '', config.std || '', getArgs()), hintOptions);
+                config.contextid, questionFiles, config.compiler || '', config.std || '', getArgs(),
+                runSetup(config)), hintOptions);
         } catch (e) {
             await showError(panel, e);
         } finally {
@@ -1622,7 +1635,7 @@ export const init = async(config) => {
             // rate limit, a server problem) stops the tests that have not started, and is shown once.
             const results = await runPool(tests,
                 (tc) => run(config.lang, testProgram(config.lang, answer, tc.code), tc.stdin, config.contextid,
-                    questionFiles, config.compiler || '', config.std || '', argsFromText(tc.args)),
+                    questionFiles, config.compiler || '', config.std || '', argsFromText(tc.args), tc.setup || ''),
                 PARALLEL_TESTS, (result) => result.status !== 'ok' && !isAssertFail(result));
             const verdicts = await checkOutputs(config.checker, tests.map((tc, at) => ({
                 test: indexes[at], result: results[at],
