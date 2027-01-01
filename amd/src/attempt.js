@@ -38,7 +38,7 @@ import Ajax from 'core/ajax';
 import Templates from 'core/templates';
 import {addClassWork} from './classwork';
 import {mountSqlSchemaPanel} from 'tiny_codelab/sqlschema';
-import {watchErrors} from 'tiny_codelab/aihint';
+import {watchErrors, consoleText} from 'tiny_codelab/aihint';
 import {showWebPreview} from 'tiny_codelab/webpreview';
 import {blanksFrame, wrapBlanks} from 'qtype_codelab/blanks';
 import {framed, wrapFrame} from 'qtype_codelab/lockframe';
@@ -49,6 +49,35 @@ import {mountNotes} from 'qtype_codelab/notes';
 import {checkOutputs, partial} from 'qtype_codelab/checker';
 import {showQuality} from 'qtype_codelab/quality';
 import {bytesAfter, compareBytes} from 'qtype_codelab/filebytes';
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) on a CodeLab question when opted in via aihints.
+ *
+ * @param {HTMLElement} host
+ * @param {HTMLElement} panel
+ * @param {Object} config
+ * @param {function(): string} code
+ */
+const addTutor = (host, panel, config, code) => {
+    if (!config.tutor || config.noassist) {
+        return;
+    }
+    import('local_labtutor/avatar').then(({mount: mountTutor}) => mountTutor(host.parentElement, {
+        contextid: config.tutor.contextid,
+        kind: 'codelab',
+        name: config.tutor.name,
+        ai: config.tutor.ai,
+        openquiz: config.tutor.openquiz || '',
+        speech: Boolean(config.tutor.speech),
+        speechlang: config.tutor.speechlang || '',
+        questionid: config.questionid,
+        lang: () => config.lang,
+        getWork: () => code(),
+        getProblem: () => consoleText(panel),
+        getOutcome: () => (panel.querySelector('.tiny_codelab-err, .text-danger, .alert-danger') ? 'error' : ''),
+        runFirst: true,
+    })).catch(() => null);
+};
 
 /**
  * The language of the editor: an HTML/CSS/JS question (web) is written as HTML.
@@ -1502,6 +1531,8 @@ export const init = async(config) => {
         watchErrors(panel, {contextid: config.contextid, lang: () => config.lang, code: () => code(),
             questionid: config.questionid});
     }
+    // Optional Lab Tutor character (local_labtutor), only when the teacher opted in via aihints.
+    addTutor(host, panel, config, code);
     // The editor, its buttons and the console on the whole screen (the block of the answer).
     tools.insertBefore(fullscreenButton({root: host.parentElement, editor, label: s.fullscreen,
         exitLabel: s.exitfullscreen}), panel);

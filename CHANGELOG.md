@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.0 (2027-01-01)
+
+- Lab Tutor in quizzes: with the plugin `local_labtutor` installed and switched on, students get its hints on questions where the teacher allows AI hints.
+
 ## 1.41.0 (2026-12-30)
 
 - C# questions with a database (ADO.NET): the form has a field with the SQL that makes the tables and data, with the ER
