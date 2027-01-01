@@ -192,6 +192,9 @@ class qtype_codelab_renderer extends qtype_renderer {
             // AI explanations of errors, when the question allows them and the site offers them here.
             'aihints' => !$options->readonly && $question->aihints
                 && \tiny_codelab\local\ai_hint::available($context, (int) $question->id),
+            // Optional Lab Tutor character (local_labtutor), only when the teacher opted in via aihints.
+            'tutor' => !$options->readonly && $question->aihints && class_exists('\\local_labtutor\\local\\tutor')
+                ? \local_labtutor\local\tutor::config($context, (int) $question->id) : null,
             'questionid' => (int) $question->id,
             // Model solution for side-by-side diff in review, only when Moodle's review options allow rightanswer.
             'solution' => $options->readonly && $options->rightanswer && trim((string) $question->solution) !== ''
